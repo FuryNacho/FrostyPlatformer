@@ -13,8 +13,14 @@ namespace UnitTest.Fakes
     {
         private readonly Dictionary<string, UserMapScore> _records = new Dictionary<string, UserMapScore>();
 
+        /// <summary>Antal anrop till GetRecord — i spelet är varje anrop en filläsning.</summary>
+        public int GetRecordCallCount { get; private set; }
+
         public UserMapScore? GetRecord(string slotId)
-            => _records.TryGetValue(slotId, out var r) ? r : null;
+        {
+            GetRecordCallCount++;
+            return _records.TryGetValue(slotId, out var r) ? r : null;
+        }
 
         public void SaveRecord(string slotId, string handle, TimeSpan time)
         {

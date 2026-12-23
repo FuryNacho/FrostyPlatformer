@@ -30,6 +30,8 @@ namespace FrostyPlatformer.States
         private readonly IRenderContext _rc;
 
         private List<string> _slots = new List<string>();
+        // Rekorden i samma ordning som _slots. Hämtas i Enter, för varje hämtning läser från disken.
+        private List<UserMapScore?> _records = new List<UserMapScore?>();
         private int          _selectedIndex;
         private string       _message      = "";
         private float        _messageTimer;
@@ -43,6 +45,7 @@ namespace FrostyPlatformer.States
         public void Enter(GameContext context)
         {
             _slots         = BuildSlotList();
+            _records       = _slots.ConvertAll(id => _services.UserMapScores.GetRecord(id));
             _selectedIndex = 0;
             _services.Input.ButtonsHasGoneIdle = false;
         }
@@ -140,9 +143,7 @@ namespace FrostyPlatformer.States
 
             for (int i = 0; i < _slots.Count; i++)
             {
-                string slotId = _slots[i];
-                var    record = _services.UserMapScores.GetRecord(slotId);
-                DrawRow(cx, startY + i * RowHeight, FormatSlotLabel(slotId, record), i == _selectedIndex);
+                DrawRow(cx, startY + i * RowHeight, FormatSlotLabel(_slots[i], _records[i]), i == _selectedIndex);
             }
 
             // Back-rad sist — samma markör-stil som kartraderna.
