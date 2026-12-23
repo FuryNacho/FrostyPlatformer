@@ -25,7 +25,6 @@ namespace FrostyPlatformer.Commands
         {
         }
 
-        //public static Program Engine { get; set; }
         public static Program Engine { get
             {
                 return Core.Aggregate.Instance.ThisGame!;

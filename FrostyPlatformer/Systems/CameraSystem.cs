@@ -44,7 +44,6 @@ namespace FrostyPlatformer.Systems
 
         // Framåtblick: kameran tittar LookAheadAmount tiles framåt i rörelseriktningen.
         // LookAheadLerp styr hur snabbt offset-en easer in/ut — lägre = mjukare.
-        //private const float LookAheadAmount = 1.5f;
         private const float LookAheadAmount = 0f;
         private const float LookAheadLerp   = 0.06f;
 

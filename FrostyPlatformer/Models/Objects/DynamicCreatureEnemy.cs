@@ -50,10 +50,6 @@ namespace FrostyPlatformer.Models.Objects
                         Ticker = 0;
 
                         vx = (fTargetX / fDistance) * 2.0f;
-                        // vy = (fTargetY / fDistance) * 2.0f;
-
-                        //if (fDistance < 1.5f) // för att attakera med projektil
-                        //    PerformAttack();
                     }
                     else
                     {
@@ -69,7 +65,6 @@ namespace FrostyPlatformer.Models.Objects
                     if (Ticker > 7)
                     {
                         var vändåt = GetFacingDirection();
-                        //FacingDirection = Enum.Direction.EAST;
 
                         if (vändåt == 1)
                         {
@@ -337,7 +332,6 @@ namespace FrostyPlatformer.Models.Objects
                 vy = 0;
                 SolidVsDynamic = false;
                 IsAttackable = false;
-                // Patrol = Enum.Actions.Left;
                 return;
             }
 

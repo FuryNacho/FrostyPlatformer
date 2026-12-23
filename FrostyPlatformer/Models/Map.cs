@@ -1937,7 +1937,6 @@ namespace FrostyPlatformer.Models
                     Core.Aggregate.Instance.Settings!.ActivePlayer.StageCompleted = 8;
 
                     // Flag this is final stage
-                    //Core.Aggregate.Instance.Settings!.ActivePlayer.ShowEnd = true;
                     Core.Aggregate.Instance.HasSwitchedState = true;
 
                 }

@@ -73,60 +73,29 @@ namespace FrostyPlatformer.Models.Objects
             }
             else
             {
-                //if (IsHero)
-                //{
-
-
                 // En bubbla av tid som förflyttar sig oberoende av resten av spelets state. Skapar ett slags pendel, gissar jag på.
                 Timer += elapsedTime;
                 if (Timer <= 0.1f)
                 {
-                    //GraphicCounter = 0;
                     GraphicCounter = 1;
 
                 }
                 else if (Timer <= 0.2f)
                 {
-                    //GraphicCounter = 1;
                     GraphicCounter = 2;
 
                 }
                 else if (Timer <= 0.3f)
                 {
-                    //GraphicCounter = 2;
                     GraphicCounter = 3;
 
                 }
-                //else if (Timer <= 0.4f)
-                //{
-                //    //GraphicCounter = 3;
-                //    GraphicCounter = 4;
-
-                //}
-                //else if (Timer <= 0.5f)
-                //{
-                //    GraphicCounter = 4;
-                //    Timer = 0.0f;
-                //}
                 else
                 {
                     GraphicCounter = 4;
                     Timer = 0.0f;
 
                 }
-                //Timer += elapsedTime;
-                //if (Timer >= 0.2f)
-                //{
-                //    Timer -= 0.2f;
-
-                    //    // tänkt att "ocilera" (vad fan det nu är på svenska). ticka mellan 0 och 1
-                    //    GraphicCounter++;
-                    //    GraphicCounter %= 2;
-                    //}
-
-
-                    //   }
-
 
                 if (Math.Abs(vy) > 0 && !IsIdle)
                 {
@@ -202,13 +171,6 @@ namespace FrostyPlatformer.Models.Objects
 
                         if (IsIdle)
                         {
-
-                            //var asdf = this is DynamicCreatureHero;
-                            //if (asdf) // IsHero
-                            //{
-                            //    var qwer = true;
-                            //}
-
                             // Idle-flapp: Timer cyklar 0→0.4s. Dela halvt/halvt → 2.5 flap/sek.
                             // Tidigare GraphicCounter % 2 gav 10 Hz (var 0.1s) — för snabbt och glitchigt.
                             int oscillera = (int)TurnedTo == 0 ? 0 : 2;
@@ -257,7 +219,6 @@ namespace FrostyPlatformer.Models.Objects
 
                     case Enum.GraphicsState.Walking:
                         //SheetOffsetX = (int)FacingDirection * 16; // så typ den övre raden är åt vilket håll, sen switcha mellan övre raden och undre raden i hans sprite.
-                        //SheetOffsetY = (int)FacingDirection * 16;
                         SheetOffsetX = GraphicCounter * 16;
                         SheetOffsetY = (int)TurnedTo * 16;
                         break;

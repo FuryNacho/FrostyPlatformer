@@ -48,15 +48,6 @@ namespace FrostyPlatformer
             Load,
             Save,
             CreditsMenu
-
-            /*"Start New Game",
-"Load Saved Game",
-"View High Score",
-"Settings",
-"Exit",*/
-            /*"Resume",
-            "Save",
-            "Exit"*/
         }
 
         public enum Direction

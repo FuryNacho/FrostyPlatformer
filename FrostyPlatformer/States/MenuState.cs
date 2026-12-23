@@ -139,8 +139,6 @@ namespace FrostyPlatformer.States
                     {
                         "Developer:", "FuryNacho",
                         "Music and Sound:", "Fiskifickorna",
-                        //"olcPixelGameEngine:", "Javidx9",
-                        //"Game Engine Port:", "DevChrome", //(Not used when upgrading to .net 8)
                         "",
                         "", "Back"
                     };

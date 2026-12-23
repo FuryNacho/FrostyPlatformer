@@ -69,10 +69,6 @@ namespace FrostyPlatformer.Models.Objects
 
         public bool IsAttackable { get; set; }
         
-
-
-        //public bool SwitchX { get; set; }
-
         public bool IsTempEnergi { get; set; }
 
         public bool IsHero { get; set; } = false;
