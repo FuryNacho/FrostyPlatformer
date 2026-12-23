@@ -168,6 +168,13 @@ namespace FrostyPlatformer.Models.Objects
 
     public class DynamicCreatureEnemyFrost : Creature
     {
+        // Frostens räknare är gjorda för 60 bilder per sekund. De räknar därför 60-delar av en sekund, inte bilder.
+        private const float StepsPerSecond = 60f;
+        // Så nära 60 bilder per sekund räknas varje bild som exakt ett steg, annars ger små ojämnheter 0 eller 2 ibland.
+        private const float OneStepTolerance = 0.15f;
+
+        private int   _steps = 1;      // steg att räkna den här bilden, från förra bildens tid
+        private float _stepRemainder;  // tid som inte räknats än, i steg
 
         public DynamicCreatureEnemyFrost() : base("enemythree", SpriteId.EnemyFrost)
         {
@@ -180,6 +187,23 @@ namespace FrostyPlatformer.Models.Objects
 
 
 
+        }
+
+        // Körs sist varje bild, även när frosten knuffas. OnWallCollision och OnStuckCheck använder stegen nästa bild.
+        public override void Update(float elapsedTime, DynamicGameObject? player = null)
+        {
+            CountSteps(elapsedTime);
+            base.Update(elapsedTime, player);
+        }
+
+        private void CountSteps(float elapsedTime)
+        {
+            float steps = elapsedTime * StepsPerSecond;
+            if (Math.Abs(steps - 1f) <= OneStepTolerance) { _steps = 1; return; }
+
+            _stepRemainder += steps;
+            _steps = (int)MathF.Round(_stepRemainder);
+            _stepRemainder -= _steps;
         }
 
         public override void Behaviour(float fElapsedTime, DynamicGameObject? player = null)
@@ -226,7 +250,7 @@ namespace FrostyPlatformer.Models.Objects
 
         public override void OnWallCollision(ref float newX, bool turnPatrol, bool movingLeft, IMapData map, float fBorder)
         {
-            Ticker++;
+            Ticker += _steps;
 
             if (DoSpecialAction)
             {
@@ -262,6 +286,11 @@ namespace FrostyPlatformer.Models.Objects
         }
 
         public override void OnStuckCheck()
+        {
+            for (int i = 0; i < _steps; i++) StuckCheckStep();
+        }
+
+        private void StuckCheckStep()
         {
             if (PrevTick == 10)      SampleOne   = px;
             else if (PrevTick == 30) SampleTow   = px;

@@ -1,0 +1,13 @@
+# Bana 7 i 144 bilder per sekund: frosten ska hoppa som vid 60. Platserna är uppmätta vid 60, mitt i hopp 2-5.
+seed 1
+fps 144
+start map mapseven 3 18
+god on
+wait 216
+expect near DynamicCreatureEnemyFrost 21.57 17.59 0.4
+wait 136
+expect near DynamicCreatureEnemyFrost 22.52 17.59 0.4
+wait 137
+expect near DynamicCreatureEnemyFrost 23.47 17.59 0.4
+wait 137
+expect near DynamicCreatureEnemyFrost 24.42 17.59 0.4
