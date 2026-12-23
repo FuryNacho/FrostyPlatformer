@@ -8,8 +8,6 @@ namespace FrostyPlatformer.Models
         Penguin,
         Walrus,
         Frost,
-        Icicle,
-        Boss,
         Wind
     }
 }

@@ -39,8 +39,7 @@ namespace UnitTest
                 userMaps: maps, dialog: new FakeDialogSystem(), quests: null!, items: null!,
                 worldMap: new FakeWorldMapSystem(), saveLoad: null!, parallax: new ParallaxSystem(),
                 userMapScores: _scores, changeMap: (_, _, _) => { }, reset: null!, exitGame: null!,
-                setScreenMode: null!, checkAndClearSwitchedState: () => false, clearSwitchedState: () => { },
-                triggerBossCheck: null!, getBossObjectX: null!);
+                setScreenMode: null!, checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
             _state = new UserMapsState(_services);
         }
 

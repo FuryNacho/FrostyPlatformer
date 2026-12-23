@@ -86,11 +86,9 @@ namespace FrostyPlatformer.Core
             Spr(SpriteRef.Font);
             Spr(SpriteRef.Hero);
             Spr(SpriteRef.Items);
-            Spr(SpriteRef.EnemyIcicle);
             Spr(SpriteRef.EnemyPenguin);
             Spr(SpriteRef.EnemyWalrus);
             Spr(SpriteRef.EnemyFrost);
-            Spr(SpriteRef.EnemyBoss);
             Spr(SpriteRef.MirrorScarlet);
             Spr(SpriteRef.SwarmCopy);
             Spr(SpriteRef.GiantBody);
@@ -141,9 +139,6 @@ namespace FrostyPlatformer.Core
             MapMaps.Add(MapName.MapSeven, lvl7);
             var lvl8 = new MapEight(this, enemyFactory, itemFactory);
             MapMaps.Add(MapName.MapEight, lvl8);
-
-            var lvl9 = new MapNine(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapNine, lvl9);
 
             var lvl10 = new MapTen(this, enemyFactory, itemFactory);
             MapMaps.Add(MapName.MapTen, lvl10);
@@ -256,79 +251,6 @@ namespace FrostyPlatformer.Core
             return Random.Next(SmallNumber, BigNumber);
         }
 
-
-        #region SwitchX
-        public bool IsUnderGround { get; set; } = false;
-        public bool IsAboveGround { get; set; } = false;
-        public bool IsMoving { get; set; } = false;
-        public bool HasBeenOnTheTop { get; set; } = true;
-
-        public bool HasBeenOnTheBottom { get; set; } = false;
-
-
-        public void CheckSwitchX()
-        {
-            if (IsUnderGround && HasBeenOnTheTop && !IsMoving)
-            {
-                IsMoving = false;
-                HasBeenOnTheTop = false;
-                HasBeenOnTheBottom = true;
-
-                ChangeX();
-            }
-
-            if (IsAboveGround && HasBeenOnTheBottom && !IsMoving)
-            {
-                IsMoving = false;
-                HasBeenOnTheTop = true;
-                HasBeenOnTheBottom = false;
-            }
-
-        }
-
-
-        public void ChangeX()
-        {
-            var a = 0;
-            var b = 0;
-            var c = 0;
-
-            var idx = 0;
-            Random rand = GameRandom.Create(nameof(ChangeX));
-            do
-            {
-                idx++;
-                a = rand.Next(0, 7);
-                b = rand.Next(0, 7);
-                c = rand.Next(0, 7);
-            } while ((a == b) || (b == c) || (a == c) || (idx > 25));
-
-            if (idx > 25)
-            {
-                ValueXArray = new int[] { 2, 4, 6 };
-            }
-            else
-            {
-                ValueXArray = new int[] { PossibleValueForX[a], PossibleValueForX[b], PossibleValueForX[c] };
-            }
-
-
-        }
-
-        int[] PossibleValueForX = new int[] { 2, 4, 6, 8, 10, 12, 14 };
-
-
-        int[] ValueXArray = new int[] { 2, 4, 6 };
-
-        public int GetMyX(int id)
-        {
-            return ValueXArray[id-1];
-        }
-
-
-        #endregion
-
-      
 
         #region Snow
         public class MakeItSnow

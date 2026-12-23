@@ -17,7 +17,7 @@ namespace FrostyPlatformer.Models
     /// MÖNSTER: Template Method (specialisering av Map)
     ///
     /// MOTIVERING:
-    /// Spelkartor (MapOne–MapNine) har hårdkodade PopulateDynamics-metoder.
+    /// Spelkartor (MapOne–MapEight, MapTen) har hårdkodade PopulateDynamics-metoder.
     /// Editorkartor vet inte sina objekt förrän i runtime — de läses ur
     /// LevelObj.Objects (Tiled JSON Objects-lager). UserMap bridgar
     /// det dynamiska editorformatet till spelets fasta Map-arkitektur utan

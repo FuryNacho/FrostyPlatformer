@@ -518,7 +518,7 @@ namespace UnitTest
             var repo = new TiledMapRepository(_tempDir ?? ".");
             var ids  = new List<string>(repo.GetAvailableMapIds());
 
-            Assert.AreEqual(10, ids.Count);
+            Assert.AreEqual(9, ids.Count);
         }
 
         // ── ParseTiledJson — PlacedObject (E4b) ─────────────────────────────
@@ -800,12 +800,12 @@ namespace UnitTest
         // ── GetAvailableMapIds ────────────────────────────────────────────────
 
         [TestMethod]
-        public void GetAvailableMapIds_ContainsTenMaps()
+        public void GetAvailableMapIds_ContainsNineMaps()
         {
             var repo = new TiledMapRepository(_tempDir ?? ".");
             var ids  = new System.Collections.Generic.List<string>(repo.GetAvailableMapIds());
 
-            Assert.AreEqual(10, ids.Count);
+            Assert.AreEqual(9, ids.Count);
         }
 
         [TestMethod]

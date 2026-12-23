@@ -28,7 +28,7 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         /// <summary>Banor 5–6 (mapfive, mapsix): orange och röda höstfärger.</summary>
         Fall,
 
-        /// <summary>Banor 7–9 (mapseven, mapeight, mapnine): snö, is och vintermörker.</summary>
+        /// <summary>Banor 7–8 (mapseven, mapeight): snö, is och vintermörker.</summary>
         Winter,
 
         /// <summary>Användarbyggda banor (slot1–slotN): mörk nattbakgrund med snöstämning.</summary>
@@ -54,7 +54,7 @@ namespace FrostyPlatformer.Global.GlobalNamespace
             MapName.MapOne   or MapName.MapTwo                              => Season.Spring,
             MapName.MapThree or MapName.MapFour                             => Season.Summer,
             MapName.MapFive  or MapName.MapSix                              => Season.Fall,
-            MapName.MapSeven or MapName.MapEight or MapName.MapNine         => Season.Winter,
+            MapName.MapSeven or MapName.MapEight                            => Season.Winter,
             MapName.MapTen                                                   => Season.Boss,
             _ when mapName != null && mapName.StartsWith("slot")            => Season.Custom,
             _                                                                => null,

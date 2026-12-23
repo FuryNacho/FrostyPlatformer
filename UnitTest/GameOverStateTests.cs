@@ -25,8 +25,7 @@ namespace UnitTest
             dialog: null!, quests: null!, items: null!, worldMap: null!,
             saveLoad: null!, parallax: null!, userMapScores: null!,
             changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,
-            checkAndClearSwitchedState: null!, clearSwitchedState: null!,
-            triggerBossCheck: null!, getBossObjectX: null!);
+            checkAndClearSwitchedState: null!, clearSwitchedState: null!);
 
         [TestMethod]
         public void Enter_StopsBossMusic_Acts1To3()

@@ -56,10 +56,6 @@ namespace UnitTest
             => Assert.AreEqual(Season.Winter, SeasonHelper.FromMapName(MapName.MapEight));
 
         [TestMethod]
-        public void FromMapName_MapNine_ReturnsWinter()
-            => Assert.AreEqual(Season.Winter, SeasonHelper.FromMapName(MapName.MapNine));
-
-        [TestMethod]
         public void FromMapName_MapTen_ReturnsBoss()
             => Assert.AreEqual(Season.Boss, SeasonHelper.FromMapName(MapName.MapTen));
 

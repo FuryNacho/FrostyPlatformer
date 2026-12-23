@@ -38,12 +38,6 @@ namespace FrostyPlatformer.Rendering
         /// <summary>Fiendetyp 3: frost-fienden.</summary>
         EnemyFrost,
 
-        /// <summary>Fiendetyp 0: icicle-projektilet (oförstörbart).</summary>
-        EnemyIcicle,
-
-        /// <summary>Bossen och boss-överläggsgrafikens sprite-ark.</summary>
-        EnemyBoss,
-
         /// <summary>Vind-fiendens sprite-ark.</summary>
         EnemyWind,
 

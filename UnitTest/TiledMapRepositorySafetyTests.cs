@@ -295,8 +295,7 @@ namespace UnitTest
                 userMaps: Repo(), dialog: new FakeDialogSystem(), quests: null!, items: null!,
                 worldMap: new FakeWorldMapSystem(), saveLoad: null!, parallax: new ParallaxSystem(),
                 userMapScores: new FakeUserMapScoreRepository(), changeMap: (_, _, _) => { }, reset: null!, exitGame: null!,
-                setScreenMode: null!, checkAndClearSwitchedState: () => false, clearSwitchedState: () => { },
-                triggerBossCheck: null!, getBossObjectX: null!);
+                setScreenMode: null!, checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
             var editor = new EditorState(services);
             editor.Enter(context);
             input.IsConfirmPressed = true;    // öppnar slot1

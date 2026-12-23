@@ -62,8 +62,6 @@ namespace UnitTest.Fakes
                 EnemyType.Penguin => new DynamicCreatureEnemyPenguin(),
                 EnemyType.Walrus  => new DynamicCreatureEnemyWalrus(),
                 EnemyType.Frost   => new DynamicCreatureEnemyFrost(),
-                EnemyType.Icicle  => new DynamicCreatureEnemyIcicle(),
-                EnemyType.Boss    => new DynamicCreatureEnemyBoss(),
                 EnemyType.Wind    => new DynamicCreatureEnemyWind(),
                 _                 => new DynamicCreatureEnemyPenguin()
             };

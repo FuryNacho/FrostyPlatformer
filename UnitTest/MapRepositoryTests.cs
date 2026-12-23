@@ -226,17 +226,17 @@ namespace UnitTest
         // ── MapRepository — GetAvailableMapIds innehåller alla spelmappar ─────
 
         [TestMethod]
-        public void MapRepository_GetAvailableMapIds_ContainsAllTenMaps()
+        public void MapRepository_GetAvailableMapIds_ContainsAllNineMaps()
         {
             // MapRepository.KnownMapIds är private — vi verifierar via interfacet
-            // att alla tio kartnamn som spelet använder finns med.
+            // att alla nio kartnamn som spelet använder finns med.
             // En FakeMapRepository används för att verifiera att Load fungerar
             // för var och ett av dessa ID:n.
             var expectedIds = new[]
             {
                 "worldmap",
                 "mapone", "maptwo", "mapthree", "mapfour", "mapfive",
-                "mapsix", "mapseven", "mapeight", "mapnine"
+                "mapsix", "mapseven", "mapeight"
             };
 
             var repo = new FakeMapRepository();

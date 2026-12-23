@@ -120,7 +120,7 @@ namespace FrostyPlatformer.Models.Objects
         /// </summary>
         /// <summary>
         /// Sant om objektet inte kan förstöras av hoppspark.
-        /// Åsidosätts i subklasser som DynamicCreatureEnemyIcicle.
+        /// Åsidosätts i subklasser som DynamicCreatureBossIcicle.
         /// </summary>
         public virtual bool IsIndestructible => false;
 

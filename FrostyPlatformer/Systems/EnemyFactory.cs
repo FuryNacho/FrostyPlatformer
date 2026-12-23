@@ -31,8 +31,6 @@ namespace FrostyPlatformer.Systems
             EnemyType.Penguin => new DynamicCreatureEnemyPenguin(),
             EnemyType.Walrus  => new DynamicCreatureEnemyWalrus(),
             EnemyType.Frost   => new DynamicCreatureEnemyFrost(),
-            EnemyType.Icicle  => new DynamicCreatureEnemyIcicle(),
-            EnemyType.Boss    => new DynamicCreatureEnemyBoss(),
             EnemyType.Wind    => new DynamicCreatureEnemyWind(),
             _                 => throw new ArgumentOutOfRangeException(nameof(type), type, $"Okänd fiendetyp: {type}")
         };

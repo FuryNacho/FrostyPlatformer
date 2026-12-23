@@ -1,0 +1,71 @@
+# Gamla sparfiler: plats 1 har klarat bana 1-8, plats 2 hela spelet. Slutnoden heter fortfarande mapnine men startar mapten.
+seed 1
+settings gammal-sparfil
+start menu
+wait 30
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap enter
+wait 20
+expect state SettingsState
+shot 1-platser
+tap enter
+wait 40
+expect state WorldMapState
+expect map worldmap
+expect stage 8
+expect energi 3
+expect near DynamicCreatureHero 18 9 0.01
+shot 2-plats1
+hold right 10
+wait 60
+expect state WorldMapState
+expect near DynamicCreatureHero 20 9 0.01
+shot 3-slutnoden
+tap enter
+wait 40
+expect state GameplayState
+expect map mapten
+expect act Mirror
+expect count Teleport 0
+expect count DynamicCreatureMirrorScarlet 1
+shot 4-mapten
+tap p
+wait 10
+expect state PauseState
+tap down
+tap enter
+wait 40
+expect state WorldMapState
+expect map worldmap
+expect stage 8
+expect near DynamicCreatureHero 20 9 0.01
+shot 5-tillbaka
+tap p
+wait 10
+tap down
+tap down
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap enter
+wait 20
+expect state SettingsState
+tap down
+shot 6-valj-plats2
+tap enter
+wait 40
+expect state WorldMapState
+expect map worldmap
+expect stage 9
+expect energi 5
+expect near DynamicCreatureHero 20 9 0.01
+shot 7-plats2
+tap enter
+wait 40
+expect state GameplayState
+expect map mapten
+shot 8-mapten-igen

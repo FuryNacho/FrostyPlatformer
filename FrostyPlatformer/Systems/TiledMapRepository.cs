@@ -48,7 +48,7 @@ namespace FrostyPlatformer.Systems
             MapName.WorldMap,
             MapName.MapOne,   MapName.MapTwo,   MapName.MapThree,
             MapName.MapFour,  MapName.MapFive,  MapName.MapSix,
-            MapName.MapSeven, MapName.MapEight, MapName.MapNine
+            MapName.MapSeven, MapName.MapEight
         };
 
         /// <summary>

@@ -45,22 +45,6 @@ namespace UnitTest
         }
 
         [TestMethod]
-        public void Create_Icicle_ReturnsDynamicCreatureEnemyIcicle()
-        {
-            var factory = new EnemyFactory();
-            var enemy = factory.Create(EnemyType.Icicle, _assets);
-            Assert.IsInstanceOfType(enemy, typeof(DynamicCreatureEnemyIcicle));
-        }
-
-        [TestMethod]
-        public void Create_Boss_ReturnsDynamicCreatureEnemyBoss()
-        {
-            var factory = new EnemyFactory();
-            var enemy = factory.Create(EnemyType.Boss, _assets);
-            Assert.IsInstanceOfType(enemy, typeof(DynamicCreatureEnemyBoss));
-        }
-
-        [TestMethod]
         public void Create_Wind_ReturnsDynamicCreatureEnemyWind()
         {
             var factory = new EnemyFactory();
@@ -102,14 +86,6 @@ namespace UnitTest
         }
 
         [TestMethod]
-        public void Create_Icicle_IsIndestructible()
-        {
-            var factory = new EnemyFactory();
-            var enemy = factory.Create(EnemyType.Icicle, _assets);
-            Assert.IsTrue(enemy.IsIndestructible);
-        }
-
-        [TestMethod]
         public void Create_Wind_IsFriendly()
         {
             var factory = new EnemyFactory();
@@ -133,8 +109,8 @@ namespace UnitTest
         {
             var fake = new FakeEnemyFactory();
             fake.Create(EnemyType.Penguin, _assets);
-            fake.Create(EnemyType.Boss, _assets);
-            Assert.AreEqual(EnemyType.Boss, fake.LastCreatedType);
+            fake.Create(EnemyType.Frost, _assets);
+            Assert.AreEqual(EnemyType.Frost, fake.LastCreatedType);
         }
 
         [TestMethod]

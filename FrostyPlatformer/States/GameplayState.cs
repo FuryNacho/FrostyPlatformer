@@ -15,7 +15,7 @@ namespace FrostyPlatformer.States
 {
     /// <summary>
     /// Hanterar gameplay-fasen — fysik, kollision, fiende-AI, kamerarendering och HUD
-    /// för alla spel-banor (mapone–mapnine).
+    /// för alla spel-banor (mapone–mapeight och mapten).
     /// </summary>
     /// <remarks>
     /// MÖNSTER: State Machine (konkret tillstånd)
@@ -255,29 +255,9 @@ namespace FrostyPlatformer.States
                 HandleInput(context, elapsed);
 
             // Fysik + kollision per objekt
-            bool bossAlive = context.CurrentLevel?.IsBossArena == true &&
-                             context.ActiveObjects.Any(x => x is DynamicCreatureEnemyBoss);
-
             foreach (var obj in context.ActiveObjects)
             {
                 obj.detHarBallatUr = false;
-
-                // Speciell boss-bana-logik (boss-arenor)
-                if (context.CurrentLevel?.IsBossArena == true)
-                {
-                    if (!bossAlive)
-                    {
-                        if (obj is Teleport)
-                        { obj.px = context.Player.px; obj.py = context.Player.py; }
-                    }
-                    else
-                    {
-                        if (obj is DynamicCreatureEnemyBoss)
-                            _services.TriggerBossCheck();
-                        if (obj.Id > 0)
-                            obj.px = _services.GetBossObjectX(obj.Id);
-                    }
-                }
 
                 if (!obj.Redundant)
                 {
@@ -774,7 +754,7 @@ namespace FrostyPlatformer.States
             _rememberJumpCollision = rjc;
 
             // Luftmotstånd
-            bool isIcy = map.Name == MapName.MapSeven || map.Name == MapName.MapEight || map.Name == MapName.MapNine || map.Name == MapName.MapTen;
+            bool isIcy = map.Name == MapName.MapSeven || map.Name == MapName.MapEight || map.Name == MapName.MapTen;
             bool anyDir = _services.Input.IsLeftDown || _services.Input.IsRightDown;
             PhysicsSystem.ApplyDrag(obj, _bPower, isIcy, anyDir, elapsed);
 
@@ -824,19 +804,16 @@ namespace FrostyPlatformer.States
             }
             else
             {
-                if (obj is not DynamicCreatureEnemyBoss && obj is not DynamicCreatureEnemyIcicle)
+                var (adjY, _, grounded) = CollisionSystem.ResolveVertical(newX, newY, obj.vy, map);
+                if (grounded)
                 {
-                    var (adjY, _, grounded) = CollisionSystem.ResolveVertical(newX, newY, obj.vy, map);
-                    if (grounded)
+                    newY = adjY; obj.vy = 0; obj.Grounded = true;
+                    if (obj.IsHero)
                     {
-                        newY = adjY; obj.vy = 0; obj.Grounded = true;
-                        if (obj.IsHero)
-                        {
-                            _fallCounter = 0f; _allowCoyoteTime = true;
-                            if (context.HeroLandedState < 3) context.HeroLandedState++;
-                            if (context.HeroLandedState <= 1)
-                                _services.Audio.Play(Global.GlobalNamespace.SoundRef.Land);
-                        }
+                        _fallCounter = 0f; _allowCoyoteTime = true;
+                        if (context.HeroLandedState < 3) context.HeroLandedState++;
+                        if (context.HeroLandedState <= 1)
+                            _services.Audio.Play(Global.GlobalNamespace.SoundRef.Land);
                     }
                 }
                 if (obj.IsHero)
@@ -939,7 +916,7 @@ namespace FrostyPlatformer.States
                     {
                         if (!other.Friendly)
                         {
-                            if (other is DynamicCreatureEnemyIcicle || other is DynamicCreatureBossIcicle)
+                            if (other is DynamicCreatureBossIcicle)
                                 DamageHero((Creature)other, (Creature)context.Player!, "1");
                             else
                             { context.Player!.vy = -5.5f; context.Player.Grounded = true; JumpDamage((Creature)context.Player, (Creature)other, context); }
@@ -1275,14 +1252,7 @@ namespace FrostyPlatformer.States
                 return;
             }
 
-            if (victim is DynamicCreatureEnemyBoss)
-            {
-                if (!victim.IsAttackable) return;
-                victim.IsAttackable = false;
-                victim.Health -= 10;
-                if (victim.Health <= 0) { victim.Health = 0; victim.Redundant = true; victim.RemoveCount = 1; _enemyJump = GameConstants.EnemyStompWindowSeconds; }
-            }
-            else if (!victim.IsIndestructible)
+            if (!victim.IsIndestructible)
             {
                 victim.Health = 0; victim.Redundant = true; victim.RemoveCount = 1; _enemyJump = GameConstants.EnemyStompWindowSeconds;
             }

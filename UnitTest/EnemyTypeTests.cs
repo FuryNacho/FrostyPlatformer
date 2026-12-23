@@ -19,19 +19,11 @@ namespace UnitTest
         // ─────────────────────────────────────────────
 
         [TestMethod]
-        public void DynamicCreatureEnemyIcicle_IsIndestructible_IsTrue()
+        public void DynamicCreatureBossIcicle_IsIndestructible_IsTrue()
         {
-            var icicle = new DynamicCreatureEnemyIcicle();
+            var icicle = new DynamicCreatureBossIcicle();
             Assert.IsTrue(icicle.IsIndestructible,
-                "Icicle-fienden ska vara oförstörbar — hoppspark ska inte döda den.");
-        }
-
-        [TestMethod]
-        public void DynamicCreatureEnemyBoss_IsIndestructible_IsFalse()
-        {
-            var boss = new DynamicCreatureEnemyBoss();
-            Assert.IsFalse(boss.IsIndestructible,
-                "Bossen är inte oförstörbar — den ska kunna ta hoppsparks-skada.");
+                "Istappen i akt 3 ska vara oförstörbar — hoppspark ska inte döda den.");
         }
 
         [TestMethod]
@@ -71,37 +63,6 @@ namespace UnitTest
         {
             var frost = new DynamicCreatureEnemyFrost();
             Assert.IsInstanceOfType(frost, typeof(Creature));
-        }
-
-        [TestMethod]
-        public void DynamicCreatureEnemyIcicle_IsCreature()
-        {
-            var icicle = new DynamicCreatureEnemyIcicle();
-            Assert.IsInstanceOfType(icicle, typeof(Creature));
-        }
-
-        [TestMethod]
-        public void DynamicCreatureEnemyBoss_IsCreature()
-        {
-            var boss = new DynamicCreatureEnemyBoss();
-            Assert.IsInstanceOfType(boss, typeof(Creature));
-        }
-
-        [TestMethod]
-        public void DynamicCreatureOverlayIce_IsCreature()
-        {
-            var overlay = new DynamicCreatureOverlayIce();
-            Assert.IsInstanceOfType(overlay, typeof(Creature));
-        }
-
-        [TestMethod]
-        public void DynamicCreatureOverlayIce_IsNotDynamicCreatureOverlay()
-        {
-            // OverlayIce och Overlay är separata typer — garanterar att
-            // typbaserad dispatch skiljer dem åt korrekt.
-            var ice = new DynamicCreatureOverlayIce();
-            Assert.IsNotInstanceOfType(ice, typeof(DynamicCreatureOverlay),
-                "DynamicCreatureOverlayIce ska inte ärva från DynamicCreatureOverlay.");
         }
     }
 }

@@ -19,7 +19,6 @@ namespace FrostyPlatformer.Models.Objects
     /// markör på marken (rättvist), faller sedan i sin kolumn och krossas mot första ytan (golv
     /// ELLER plattform). Vid nedslaget smulas den till skärvor som skingras och försvinner (ingen
     /// kvarliggande plotter). Oförstörbar (kan inte stampas); skadar vid kontakt likt en is-spik.
-    /// Den gamla DynamicCreatureEnemyIcicle är hårdkodad mot mapnine-geometrin, därför en egen typ.
     ///
     /// ANVÄNDNING:
     /// Spawnas av GameplayState.ManageHazards under Giant-akten. Skadar hjälten via den vanliga

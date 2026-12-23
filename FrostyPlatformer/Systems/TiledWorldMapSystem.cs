@@ -116,6 +116,8 @@ namespace FrostyPlatformer.Systems
             return (defaultTileX, defaultTileY);
         }
 
+        // Slutnoden heter fortfarande "mapnine" i worldmap.json, fast den startar mapten (se GetStageEntry).
+        // Nummer 9 står i spelarnas sparfiler (StageCompleted, SpawnAtWorldMap) och måste ge samma nod som förut.
         /// <inheritdoc/>
         public int GetStageIndex(string subType) => subType switch
         {

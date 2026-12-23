@@ -52,11 +52,9 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         public const string Items = "items";
 
         // Fiender
-        public const string EnemyIcicle  = "enemyzero";
         public const string EnemyPenguin = "enemyone";
         public const string EnemyWalrus  = "enemytwo";
         public const string EnemyFrost   = "enemythree";
-        public const string EnemyBoss    = "enemyboss";
         public const string EnemyWind    = "enemywind";
 
         // Slutboss-sprites (placeholder-art; byts mot riktig pixelart i samma rutnät).
@@ -128,6 +126,7 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         public const string MapSix   = "mapsix";
         public const string MapSeven = "mapseven";
         public const string MapEight = "mapeight";
+        /// <summary>Bara namnet på världskartans slutnod, som startar <see cref="MapTen"/>. Ingen egen bana, men worldmap.json använder namnet.</summary>
         public const string MapNine  = "mapnine";
         public const string MapTen   = "mapten";
     }

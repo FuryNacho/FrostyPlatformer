@@ -46,8 +46,7 @@ namespace UnitTest
                 dialog: new FakeDialogSystem(), quests: null!, items: null!, worldMap: new FakeWorldMapSystem(),
                 saveLoad: null!, parallax: new ParallaxSystem(), userMapScores: null!,
                 changeMap: (name, _, _) => LoadMap(name), reset: null!, exitGame: null!, setScreenMode: null!,
-                checkAndClearSwitchedState: () => false, clearSwitchedState: () => { },
-                triggerBossCheck: null!, getBossObjectX: null!);
+                checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
             _context.Player = new DynamicCreatureHero();
         }
 

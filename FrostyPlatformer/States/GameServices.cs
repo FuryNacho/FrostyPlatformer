@@ -110,15 +110,6 @@ namespace FrostyPlatformer.States
         public Action ClearSwitchedState { get; }
 
         /// <summary>
-        /// Uppdaterar bossbanans X-switch-mekanik (CheckSwitchX i Aggregate).
-        /// Anropas varje frame för Boss-objektet på mapnine.
-        /// </summary>
-        public Action TriggerBossCheck { get; }
-
-        /// <summary>Returnerar X-positionen för ett boss-objekt med givet id (GetMyX).</summary>
-        public Func<int, int> GetBossObjectX { get; }
-
-        /// <summary>
         /// Skapar ett nytt GameServices med alla beroenden och callbacks.
         /// </summary>
         public GameServices(
@@ -146,9 +137,7 @@ namespace FrostyPlatformer.States
             Action exitGame,
             Action<FrostyPlatformer.Models.ScreenMode> setScreenMode,
             Func<bool> checkAndClearSwitchedState,
-            Action clearSwitchedState,
-            Action triggerBossCheck,
-            Func<int, int> getBossObjectX)
+            Action clearSwitchedState)
         {
             Input                    = input;
             Camera                   = camera;
@@ -175,8 +164,6 @@ namespace FrostyPlatformer.States
             SetScreenMode            = setScreenMode;
             CheckAndClearSwitchedState = checkAndClearSwitchedState;
             ClearSwitchedState       = clearSwitchedState;
-            TriggerBossCheck         = triggerBossCheck;
-            GetBossObjectX           = getBossObjectX;
         }
     }
 }

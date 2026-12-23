@@ -291,9 +291,7 @@ namespace FrostyPlatformer
                 () => Exit(),
                 SetScreenMode,
                 () => { bool v = Core.Aggregate.Instance.HasSwitchedState; Core.Aggregate.Instance.HasSwitchedState = false; return v; },
-                () => Core.Aggregate.Instance.HasSwitchedState = false,
-                () => Core.Aggregate.Instance.CheckSwitchX(),
-                id  => Core.Aggregate.Instance.GetMyX(id)
+                () => Core.Aggregate.Instance.HasSwitchedState = false
             );
             _stateManager.SetInitial(new States.SplashState(_services), _context);
 
@@ -497,8 +495,6 @@ namespace FrostyPlatformer
             Reg(Rendering.SpriteId.EnemyPenguin,      agg.GetSpritePath(SpriteRef.EnemyPenguin));
             Reg(Rendering.SpriteId.EnemyWalrus,       agg.GetSpritePath(SpriteRef.EnemyWalrus));
             Reg(Rendering.SpriteId.EnemyFrost,        agg.GetSpritePath(SpriteRef.EnemyFrost));
-            Reg(Rendering.SpriteId.EnemyIcicle,       agg.GetSpritePath(SpriteRef.EnemyIcicle));
-            Reg(Rendering.SpriteId.EnemyBoss,         agg.GetSpritePath(SpriteRef.EnemyBoss));
             Reg(Rendering.SpriteId.EnemyWind,         agg.GetSpritePath(SpriteRef.EnemyWind));
             Reg(Rendering.SpriteId.EnemyMirrorScarlet, agg.GetSpritePath(SpriteRef.MirrorScarlet));
             Reg(Rendering.SpriteId.EnemySwarmCopy,     agg.GetSpritePath(SpriteRef.SwarmCopy));

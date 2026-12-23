@@ -29,8 +29,8 @@ namespace FrostyPlatformer.Models
         public Season? MapSeason { get; set; }
 
         /// <summary>
-        /// Sant om banan är en boss-arena. Ersätter spridda strängjämförelser mot
-        /// "mapnine" så att boss-beteende styrs av en egenskap, inte ett magiskt namn.
+        /// Sant om banan är en boss-arena. Ersätter spridda jämförelser av
+        /// banans namn så att boss-beteende styrs av en egenskap, inte ett magiskt namn.
         /// MÖNSTER: Tillståndsflagga (ersätter typ-/namn-switchande).
         /// MOTIVERING: OCP/DIP — nya boss-banor kan flaggas utan att röra konsumerande kod.
         /// ANVÄNDNING: Sätts i kartans konstruktor; läses i GameplayState m.fl.
@@ -1949,182 +1949,9 @@ namespace FrostyPlatformer.Models
         }
     }
 
-    public class MapNine : Map
-    {
-        //TODO
-        public CreateObj CreateObj { get; set; }
-
-        public MapNine(IAssets assets, IEnemyFactory enemyFactory, IItemFactory itemFactory)
-        {
-            Assets = assets;
-            EnemyFactory = enemyFactory;
-            ItemFactory = itemFactory;
-            this.CreateObj = new CreateObj()
-            {
-                levelObj = assets.GetMapData(MapName.MapNine),
-                spritePath = assets.GetSpritePath(SpriteRef.TileSheetWinter),
-                name = MapName.MapNine,
-            };
-
-            CreateFromChild();
-
-            // mapnine är spelets nuvarande boss-arena — flaggan bevarar tidigare
-            // beteende nu när boss-logiken styrs av IsBossArena istället för kartnamnet.
-            IsBossArena = true;
-        }
-
-        public void CreateFromChild()
-        {
-            this.Create(CreateObj);
-        }
-
-        public override bool PopulateDynamics(List<DynamicGameObject> ListDynamicObjs)
-        {
-
-            DynamicGameObject ice1 = EnemyFactory!.Create(EnemyType.Icicle, Assets!);
-            ListDynamicObjs.Add(ice1);
-            ice1.px = 3;
-            ice1.py = 12;
-            ice1.Name = "ice";
-            ice1.FromCor = 11;
-            ice1.ToCor = 14;
-            ice1.Attr = 3;
-            ice1.Id = 3;
-
-            //ice
-            DynamicGameObject ice2 = EnemyFactory!.Create(EnemyType.Icicle, Assets!);
-            ListDynamicObjs.Add(ice2);
-            ice2.px = 7;
-            ice2.py = 12;
-            ice2.Name = "ice";
-            ice2.FromCor = 11;
-            ice2.ToCor = 14;
-            ice2.Attr = 2;
-            ice2.Id = 2;
-
-            //boss
-            DynamicGameObject boss = EnemyFactory!.Create(EnemyType.Boss, Assets!);
-            ListDynamicObjs.Add(boss);
-            boss.px = 11;
-            boss.py = 12;
-            boss.Name = "boss";
-            boss.FromCor = 11;
-            boss.ToCor = 14;
-            boss.Attr = 1;
-            boss.Id = 1;
-
-
-            //Overlay
-            DynamicGameObject overlay1ice = new DynamicCreatureOverlayIce();
-            ListDynamicObjs.Add(overlay1ice);
-            overlay1ice.px = 1;
-            overlay1ice.py = 13;
-
-            DynamicGameObject overlay2ice = new DynamicCreatureOverlayIce();
-            ListDynamicObjs.Add(overlay2ice);
-            overlay2ice.px = 3;
-            overlay2ice.py = 13;
-
-            DynamicGameObject overlay3ice = new DynamicCreatureOverlayIce();
-            ListDynamicObjs.Add(overlay3ice);
-            overlay3ice.px = 5;
-            overlay3ice.py = 13;
-
-            DynamicGameObject overlay4ice = new DynamicCreatureOverlayIce();
-            ListDynamicObjs.Add(overlay4ice);
-            overlay4ice.px = 7;
-            overlay4ice.py = 13;
-
-            DynamicGameObject overlay5ice = new DynamicCreatureOverlayIce();
-            ListDynamicObjs.Add(overlay5ice);
-            overlay5ice.px = 9;
-            overlay5ice.py = 13;
-
-            DynamicGameObject overlay6ice = new DynamicCreatureOverlayIce();
-            ListDynamicObjs.Add(overlay6ice);
-            overlay6ice.px = 11;
-            overlay6ice.py = 13;
-
-            DynamicGameObject overlay7ice = new DynamicCreatureOverlayIce();
-            ListDynamicObjs.Add(overlay7ice);
-            overlay7ice.px = 13;
-            overlay7ice.py = 13;
-            //
-
-            DynamicGameObject overlay1 = new DynamicCreatureOverlay();
-            ListDynamicObjs.Add(overlay1);
-            overlay1.px = 2;
-            overlay1.py = 13;
-            overlay1.Name = "overlay";
-
-            DynamicGameObject overlay2 = new DynamicCreatureOverlay();
-            ListDynamicObjs.Add(overlay2);
-            overlay2.px = 4;
-            overlay2.py = 13;
-            overlay2.Name = "overlay";
-
-            DynamicGameObject overlay3 = new DynamicCreatureOverlay();
-            ListDynamicObjs.Add(overlay3);
-            overlay3.px = 6;
-            overlay3.py = 13;
-            overlay3.Name = "overlay";
-
-            DynamicGameObject overlay4 = new DynamicCreatureOverlay();
-            ListDynamicObjs.Add(overlay4);
-            overlay4.px = 8;
-            overlay4.py = 13;
-            overlay4.Name = "overlay";
-
-            DynamicGameObject overlay5 = new DynamicCreatureOverlay();
-            ListDynamicObjs.Add(overlay5);
-            overlay5.px = 10;
-            overlay5.py = 13;
-            overlay5.Name = "overlay";
-
-            DynamicGameObject overlay6 = new DynamicCreatureOverlay();
-            ListDynamicObjs.Add(overlay6);
-            overlay6.px = 12;
-            overlay6.py = 13;
-            overlay6.Name = "overlay";
-
-
-
-            DynamicGameObject overlay7 = new DynamicCreatureOverlay();
-            ListDynamicObjs.Add(overlay7);
-            overlay7.px = 14;
-            overlay7.py = 13;
-            overlay7.Name = "overlay";
-
-
-            ListDynamicObjs.Add(new Teleport(0.0f, 0.0f, MapName.WorldMap, 2.0f, 5.0f));
-
-            return true;
-        }
-
-
-        public override bool OnInteraction(List<DynamicGameObject> ListDynamicObjs, DynamicGameObject target, Enum.NATURE nature)
-        {
-
-            if (target.Name == "Teleport")
-            {
-                if (Core.Aggregate.Instance.Settings!.ActivePlayer.StageCompleted < 9)
-                {
-                    Core.Aggregate.Instance.Settings!.ActivePlayer.StageCompleted = 9;
-
-                    // Flag this is final stage
-                    Core.Aggregate.Instance.Settings!.ActivePlayer.ShowEnd = true;
-                }
-                Core.Aggregate.Instance.Settings!.ActivePlayer.SpawnAtWorldMap = 9;
-                Script.AddCommand(new CommandChangeMap((target as Teleport)!.MapName, (target as Teleport)!.MapPosX, (target as Teleport)!.MapPosY));
-            }
-
-            return false;
-        }
-    }
-
     /// <summary>
     /// Slutboss-arenan ("Spegeln"). Bred vinterarena med stup i kanterna.
-    /// MÖNSTER: Konkret Map-subklass (samma mönster som MapOne..MapNine).
+    /// MÖNSTER: Konkret Map-subklass (samma mönster som MapOne..MapEight).
     /// MOTIVERING: SRP — varje bana äger sin egen data/spawn-uppsättning.
     /// ANVÄNDNING: Registreras i Aggregate; laddas via världskartans slutnod.
     /// </summary>
@@ -2147,8 +1974,6 @@ namespace FrostyPlatformer.Models
             CreateFromChild();
 
             // Boss-arena: BossPhaseController driver stridslogiken (skapas i GameplayState).
-            // Legacy boss-bana-logiken (mapnine) no-oppar här eftersom inga Teleport- eller
-            // DynamicCreatureEnemyBoss-objekt finns — spegel-Scarlet är en egen typ.
             IsBossArena = true;
         }
 
