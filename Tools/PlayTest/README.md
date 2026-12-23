@@ -49,6 +49,7 @@ och fart, liv, bossens akt, antal objekt av varje sort, ett kontrollvärde för 
 | `seed 1` | Vilken låst slump som används |
 | `fps 60` | Bilder per sekund i spelets tid |
 | `usermaps tva-banor` | Lägg in egna banor från `Data/tva-banor` före körningen |
+| `settings trasig-sparfil` | Lägg in sparfiler från `Data/trasig-sparfil` före körningen |
 | `start menu` | Börja på startskärmen |
 | `start map mapone 2 23` | Börja direkt på en bana, på ruta x y |
 | `start boss Swarm` | Börja i en bossakt: `Mirror`, `Swarm`, `Giant`, `Acceptance` |

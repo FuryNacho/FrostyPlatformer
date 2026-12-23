@@ -164,6 +164,8 @@ namespace FrostyPlatformer.Core
             if (Settings.Log)
             {
                 ReadWrite = new ReadWrite(EnableWriteToLog);
+                // Loggen var av vid första läsningen. Läs igen, så att en använd reservkopia syns i loggen.
+                Settings = ReadWrite.ReadJson<SettingsObj>(PathSettings, DataFile.Settings, FileExt.Json) ?? Settings;
             }
         }
 

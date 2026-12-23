@@ -1,0 +1,27 @@
+# Sparfilen är klippt på mitten, som efter ett strömavbrott. Spelet ska använda reservkopian: 3 klarade banor och 2 energi.
+seed 1
+settings trasig-sparfil
+start menu
+wait 30
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap enter
+wait 20
+expect state SettingsState
+shot 1-ladda
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 3
+expect energi 2
+shot 2-laddat
+tap p
+wait 10
+tap down
+tap enter
+wait 10
+tap enter
+wait 10
+shot 3-sparat

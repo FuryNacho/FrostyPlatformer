@@ -1,0 +1,29 @@
+{
+  "ActivePlayer": {
+    "DateTime": "2020-01-01T00:00:00",
+    "Time": "00:01:23",
+    "IsUsed": true,
+    "HeroEnergi": 7,
+    "StageCompleted": 4,
+    "SpawnAtWorldMap": 4,
+    "ShowEnd": false,
+    "EnergiCollected": [
+      1,
+      2,
+      3
+    ]
+  },
+  "AudioOn": false,
+  "EditorAudioOn": false,
+  "SaveSlotsObjs": {
+    "SlotOne": {
+      "DateTime": "2020-01-01T00:00:00",
+      "Time": "00:01:23",
+      "IsUsed": true,
+      "HeroEnergi": 7,
+      "StageCompleted": 4,
+      "SpawnAtWorldMap": 4,
+      "ShowEnd": false,
+      "EnergiCollected": [
+        1,
+    

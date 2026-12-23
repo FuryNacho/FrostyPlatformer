@@ -59,7 +59,7 @@ namespace PlayTest
                          .Append(Path.Combine(outDir, ResultFile)).Append(Path.Combine(outDir, TraceFile)))
                 File.Delete(old);
 
-            UseCleanSettings();
+            UseCleanSettings(scenario.Settings);
             UseCleanUserMaps(scenario.UserMaps);
             GameRandom.UseSeed(scenario.Seed);   // före spelet: Aggregate skapar slump direkt
 
@@ -87,8 +87,9 @@ namespace PlayTest
         }
 
         // Spelet sparar bredvid sin egen exe. PlayTest har en egen bin-mapp, så spelarens
-        // riktiga sparfiler rörs aldrig. Ljudet är av och varje körning börjar från noll.
-        private static void UseCleanSettings()
+        // riktiga sparfiler rörs aldrig. Ljudet är av och varje körning börjar från noll,
+        // eller från de sparfiler manuset ber om (versionerat under Tools/PlayTest/Data).
+        private static void UseCleanSettings(string? source)
         {
             string dir = Path.Combine(AppContext.BaseDirectory, "Resources", "Settings");
             if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
@@ -96,6 +97,7 @@ namespace PlayTest
 
             var settings = new SettingsObj { AudioOn = false, EditorAudioOn = false, ScreenMode = ScreenMode.Windowed };
             File.WriteAllText(Path.Combine(dir, "settings.json"), JsonSerializer.Serialize(settings));
+            if (source != null) CopyFiles(source, dir);
         }
 
         // Editorn och My Maps skriver egna banor och rekord. Mappen töms före varje körning
@@ -105,10 +107,13 @@ namespace PlayTest
             string dir = Path.Combine(AppContext.BaseDirectory, "Resources", "Assets", "MapData", "UserMaps");
             if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
             Directory.CreateDirectory(dir);
-            if (source == null) return;
+            if (source != null) CopyFiles(source, dir);
+        }
 
-            foreach (string file in Directory.GetFiles(source))
-                File.Copy(file, Path.Combine(dir, Path.GetFileName(file)));
+        private static void CopyFiles(string from, string to)
+        {
+            foreach (string file in Directory.GetFiles(from))
+                File.Copy(file, Path.Combine(to, Path.GetFileName(file)), overwrite: true);
         }
 
         private static int Compare(string before, string after)

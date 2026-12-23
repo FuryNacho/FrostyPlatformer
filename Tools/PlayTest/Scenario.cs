@@ -17,7 +17,7 @@ namespace PlayTest
 
     /// <summary>
     /// Ett manus för en provkörning, läst från en textfil. Kommandona beskrivs i README.md.
-    /// seed, fps, usermaps och start är inställningar för hela körningen; resten körs uppifrån och ned.
+    /// seed, fps, usermaps, settings och start är inställningar för hela körningen; resten körs uppifrån och ned.
     /// </summary>
     internal sealed class Scenario
     {
@@ -27,6 +27,8 @@ namespace PlayTest
         public Step?      Start { get; }
         /// <summary>Mapp med egna banor som läggs in före körningen. Null = inga egna banor.</summary>
         public string?    UserMaps { get; }
+        /// <summary>Mapp med sparfiler som läggs in före körningen. Null = nya, tomma inställningar.</summary>
+        public string?    Settings { get; }
         public List<Step> Steps { get; } = new();
 
         public Scenario(string path)
@@ -45,12 +47,14 @@ namespace PlayTest
                     case "seed":  Seed  = step.Int(0); break;
                     case "fps":   Fps   = step.Int(0); break;
                     case "start": Start = step;        break;
-                    case "usermaps":
-                        UserMaps = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "..", "Data", step.Args[0]);
-                        break;
+                    case "usermaps": UserMaps = DataDir(path, step.Args[0]); break;
+                    case "settings": Settings = DataDir(path, step.Args[0]); break;
                     default:      Steps.Add(step);     break;
                 }
             }
         }
+
+        private static string DataDir(string scenarioPath, string name)
+            => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "Data", name);
     }
 }
