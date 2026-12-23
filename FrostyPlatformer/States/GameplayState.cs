@@ -1054,7 +1054,7 @@ namespace FrostyPlatformer.States
         /// kvarvarande hälsa. Två egenskaper följer av detta:
         ///
         ///  • Antalet är ALLTID mindre än skadan som togs (när skada &gt; 0). Även om spelaren
-        ///    plockar upp varenda utkastad energi nettoförlorar hen minst 1 hälsa — en träff
+        ///    plockar upp varenda utkastad energi nettoförlorar spelaren minst 1 hälsa — en träff
         ///    kan aldrig bli "gratis".
         ///  • Nära döden (lågt healthRemaining) kapas kaskaden ned mot noll: lite hälsa kvar
         ///    innebär lite energi att spilla.
@@ -1560,7 +1560,7 @@ namespace FrostyPlatformer.States
                     var next = arms.FirstOrDefault(a => a.IsLeft == _giantSlamLeftNext) ?? arms[0];
 
                     // Hammarslag om hjälten CAMPAR på en plattform: står på en plattform (ovanför
-                    // huvudgolvet) OCH på samma nivå som vid förra slaget. Tvingar ner hen → bryter
+                    // huvudgolvet) OCH på samma nivå som vid förra slaget. Tvingar ner hjälten → bryter
                     // platå-loopen. På golvet (eller efter att ha bytt nivå) blir det vanligt rakt slag.
                     var player = context.Player!;
                     var map    = context.CurrentLevel!;
@@ -1579,7 +1579,7 @@ namespace FrostyPlatformer.States
             }
         }
 
-        // Ytan (rad) DIREKT under hjälten i hens kolumn — golv eller plattformstopp. Används för att
+        // Ytan (rad) DIREKT under hjälten i hjältens kolumn — golv eller plattformstopp. Används för att
         // avgöra hjältens "nivå" (camp-detektering för hammarslag).
         private static int SurfaceUnderHero(DynamicGameObject player, IMapData map)
         {

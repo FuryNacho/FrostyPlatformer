@@ -14,7 +14,7 @@ namespace FrostyPlatformer.Models.Objects
     /// MOTIVERING:
     /// Stridens akt-progression/hälsa bor i den testbara BossPhaseController (SRP). Här bor
     /// akt 1-duellens rörelse: ett robotiskt, avsiktligt mönster som JAGAR hjältens nivå.
-    /// Hjälten ovanför → rör dig mot hen och b-power-språng uppåt (står du rakt under sveper du
+    /// Hjälten ovanför → rör dig mot hjälten och b-power-språng uppåt (står du rakt under sveper du
     /// i committade skurar för att nå en plattformskant); fear of heights så hon inte trillar av
     /// vunnen höjd. Hjälten på samma/lägre nivå → jaga på marken, stampa när nära, trilla ner
     /// från plattformar för att följa efter. Efter att ha tagit/gett skada drar hon sig undan

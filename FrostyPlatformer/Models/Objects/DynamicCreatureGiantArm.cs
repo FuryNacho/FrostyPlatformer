@@ -200,7 +200,7 @@ namespace FrostyPlatformer.Models.Objects
             ApplyPos();
         }
 
-        // Låser målet till spelarens kolumn och ytan (golv/plattform) under hen.
+        // Låser målet till spelarens kolumn och ytan (golv/plattform) under spelaren.
         private void LockTarget(DynamicGameObject player)
         {
             int w = Arena!.Width, h = Arena.Height;
