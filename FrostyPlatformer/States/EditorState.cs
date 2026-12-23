@@ -919,7 +919,9 @@ namespace FrostyPlatformer.States
                 return;
             }
 
-            _services.UserMaps.Save(_mapId, _levelObj);
+            // Banan är kvar i editorn och räknas fortfarande som osparad, så det går att försöka igen.
+            try { _services.UserMaps.Save(_mapId, _levelObj); }
+            catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException) { ShowMessage($"Could not save '{_mapId}'"); return; }
             _isDirty            = false;
             _escapePendingDirty = false;
             ShowMessage($"Saved: UserMaps/{_mapId}.json");

@@ -1,11 +1,8 @@
 ﻿#nullable enable
 using System;
-using System.Collections.Concurrent;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Text.Json;
-using System.Threading;
 
 namespace FrostyPlatformer.Core
 {
@@ -17,21 +14,7 @@ namespace FrostyPlatformer.Core
             PropertyNameCaseInsensitive = true,
         };
 
-        // Extrafilerna ligger bredvid huvudfilen. De får inte sluta på .json: allt som gör det i UserMaps räknas som en bana.
-        private const string BackupSuffix = ".bak";        // den förra hela versionen
-        private const string NewSuffix    = ".ny";         // håller på att skrivas, läses aldrig
-        private const string BrokenSuffix = ".trasig";     // gick inte att förstå, sparas för säkerhets skull
-        private const string UnreadSuffix = ".undanlagd";  // hel, men var låst när spelet ville läsa den
-        private const int MaxSetAside  = 9;    // högst så många undanlagda filer av varje sort
-        private const int DiskAttempts = 10;   // ett virusskydd kan hålla en fil låst en kort stund
-        private const int DiskRetryMs  = 25;
-
-        // Filer som var låsta när spelet ville läsa dem. Delas av alla ReadWrite, för Aggregate byter objekt när loggen slås på.
-        private static readonly ConcurrentDictionary<string, bool> _neverRead = new();
-
-        private enum FileState { Empty, Whole, Broken, Unreadable }   // Empty = saknas, 0 byte eller bara nollbyte
-
-        private sealed record LoadedFile<T>(FileState State, byte[] Bytes, T? Value = default, Exception? Error = null);
+        private readonly SafeFile _files = new();
 
         private string Root { get; set; }
         public string GetRoot { get { return Root; } }
@@ -52,11 +35,12 @@ namespace FrostyPlatformer.Core
             Root = root;
         }
 
-        /// <summary>
-        /// För tester: anropas före varje ändring på disken med filen som strax ändras.
-        /// Kastar testet ett fel här ser disken ut som om spelet dött just då.
-        /// </summary>
-        internal Action<string>? BeforeDiskChange { get; set; }
+        /// <summary>För tester: se <see cref="SafeFile.BeforeDiskChange"/>.</summary>
+        internal Action<string>? BeforeDiskChange
+        {
+            get => _files.BeforeDiskChange;
+            set => _files.BeforeDiskChange = value;
+        }
 
         private string GetCorrectPath()
         {
@@ -75,21 +59,7 @@ namespace FrostyPlatformer.Core
             try
             {
                 CreateIfNotExists(FilePath, FileName, FileExtension, CreateFile);
-                string path = FullPathTo(FilePath, FileName, FileExtension);
-
-                foreach (string candidate in new[] { path, path + BackupSuffix })
-                {
-                    var file = Load<T>(candidate);
-                    if (file.State == FileState.Unreadable) _neverRead[candidate] = true;
-                    else                                    _neverRead.TryRemove(candidate, out _);
-
-                    if (file.State == FileState.Whole)
-                    {
-                        if (candidate != path) WriteToLog($"ReadJson - Använder reservkopian {candidate}");
-                        return file.Value;
-                    }
-                    WriteToLog($"ReadJson - {file.State}: {candidate} {file.Error}");
-                }
+                return _files.Read(FullPathTo(FilePath, FileName, FileExtension), Parse<T>, msg => WriteToLog("ReadJson - " + msg));
             }
             catch (Exception ex)
             {
@@ -100,36 +70,15 @@ namespace FrostyPlatformer.Core
 
         /// <summary>Sparar till filen. Går något fel är den gamla filen orörd och svaret false.</summary>
         /// <remarks>
-        /// MÖNSTER: Skriv bredvid och byt plats, med reservkopia.
-        ///
-        /// MOTIVERING:
-        /// Skrivs filen över direkt och datorn dör mitt i är alla sparplatser borta. Här skrivs den nya
-        /// versionen färdigt i en egen fil, och sedan byts bara namnet. Huvudfilen ändras först i allra sista
-        /// steget, så den är alltid antingen den gamla eller den nya. Innan dess sparas det som annars skulle
-        /// gå förlorat: en hel huvudfil blir reservkopia, och en trasig läggs undan utan att röra reservkopian.
-        ///
-        /// File.Move med overwrite är ett namnbyte på både Windows och Linux. File.Replace används inte:
-        /// på Linux tar den bort reservkopian innan den gör en ny.
-        ///
-        /// ANVÄNDNING:
-        /// Används för settings.json, highscore.json och scores.json. Anroparen behöver inte veta något om extrafilerna.
+        /// Används för settings.json, highscore.json och scores.json. Hur filen skyddas står i <see cref="SafeFile"/>.
         /// </remarks>
         public bool WriteJson<T>(string FilePath, string FileName, string FileExtension, T obj)
         {
             try
             {
                 CreateIfNotExists(FilePath, FileName, FileExtension, CreateFile: false);   // skapar mappen
-                string path   = FullPathTo(FilePath, FileName, FileExtension);
-                string backup = path + BackupSuffix;
-                byte[] json   = new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(obj, _jsonOptions));
-
-                var current = SetAsideIfNeeded<T>(path, path);
-                if (current.State == FileState.Whole)
-                {
-                    SetAsideIfNeeded<T>(backup, path);
-                    ReplaceFile(backup, current.Bytes);
-                }
-                ReplaceFile(path, json);
+                byte[] json = new UTF8Encoding(false).GetBytes(JsonSerializer.Serialize(obj, _jsonOptions));
+                _files.Write(FullPathTo(FilePath, FileName, FileExtension), json, Parse<T>);
             }
             catch (Exception ex)
             {
@@ -139,83 +88,7 @@ namespace FrostyPlatformer.Core
             return true;
         }
 
-        private static LoadedFile<T> Load<T>(string path)
-        {
-            byte[] bytes;
-            try
-            {
-                // Var filen låst redan förra gången väntar vi inte igen, annars hackar spelet.
-                bytes = Retry(() => File.ReadAllBytes(path), _neverRead.ContainsKey(path) ? 1 : DiskAttempts);
-            }
-            catch (Exception ex) when (IsMissing(ex)) { return new(FileState.Empty, Array.Empty<byte>()); }
-            catch (Exception ex) when (IsDiskError(ex)) { return new(FileState.Unreadable, Array.Empty<byte>(), Error: ex); }
-
-            if (bytes.All(b => b == 0)) return new(FileState.Empty, bytes);
-            try
-            {
-                using var reader = new StreamReader(new MemoryStream(bytes));   // klarar BOM, precis som File.ReadAllText
-                T? value = JsonSerializer.Deserialize<T>(reader.ReadToEnd(), _jsonOptions);
-                return new(value == null ? FileState.Broken : FileState.Whole, bytes, value);
-            }
-            catch (JsonException ex) { return new(FileState.Broken, bytes, Error: ex); }
-        }
-
-        // Anropas innan file skrivs över. Sparar en kopia om innehållet är trasigt, eller helt men aldrig kom med in i spelet.
-        private LoadedFile<T> SetAsideIfNeeded<T>(string file, string mainPath)
-        {
-            var loaded = Load<T>(file);
-            if (loaded.State == FileState.Unreadable)
-                throw new IOException($"{file} går inte att läsa just nu och skrivs därför inte över.", loaded.Error);
-
-            if (loaded.State == FileState.Broken)
-                SetAside(mainPath + BrokenSuffix, loaded.Bytes);
-            else if (loaded.State == FileState.Whole && _neverRead.ContainsKey(file))
-                SetAside(mainPath + UnreadSuffix, loaded.Bytes);
-            return loaded;
-        }
-
-        // Första lediga av namn, namn2 ... namn9. Samma innehåll sparas bara en gång. Är alla upptagna byts den sista
-        // ut: de äldsta är kvar, för där finns troligast spelarens riktiga framsteg, och sparandet slutar aldrig fungera.
-        private void SetAside(string name, byte[] bytes)
-        {
-            string target = name;
-            for (int number = 2; File.Exists(target); number++)
-            {
-                if (File.ReadAllBytes(target).AsSpan().SequenceEqual(bytes)) return;
-                if (number > MaxSetAside) break;
-                target = name + number;
-            }
-            ReplaceFile(target, bytes);
-        }
-
-        // target är hela tiden antingen den gamla eller den nya filen, aldrig en halv.
-        private void ReplaceFile(string target, byte[] bytes)
-        {
-            string newFile = target + NewSuffix;
-
-            BeforeDiskChange?.Invoke(newFile);
-            using (var stream = new FileStream(newFile, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                stream.Write(bytes);
-                stream.Flush(flushToDisk: true);   // innehållet måste ligga på disken före namnbytet
-            }
-
-            BeforeDiskChange?.Invoke(target);
-            Retry(() => { File.Move(newFile, target, overwrite: true); return true; }, DiskAttempts);
-            _neverRead.TryRemove(target, out _);
-        }
-
-        private static T Retry<T>(Func<T> action, int attempts)
-        {
-            for (int attempt = 1; ; attempt++)
-            {
-                try { return action(); }
-                catch (Exception ex) when (attempt < attempts && IsDiskError(ex) && !IsMissing(ex)) { Thread.Sleep(DiskRetryMs); }
-            }
-        }
-
-        private static bool IsMissing(Exception ex)   => ex is FileNotFoundException or DirectoryNotFoundException;
-        private static bool IsDiskError(Exception ex) => ex is IOException or UnauthorizedAccessException;
+        private static T? Parse<T>(string json) => JsonSerializer.Deserialize<T>(json, _jsonOptions);
 
         public void WriteToLog(string Msg)
         {
@@ -235,7 +108,7 @@ namespace FrostyPlatformer.Core
                         writer.WriteLine(line);
                 }
             }
-            catch (Exception ex) when (IsDiskError(ex)) { }   // en full disk får inte fälla spelet via loggen
+            catch (Exception ex) when (SafeFile.IsDiskError(ex)) { }   // en full disk får inte fälla spelet via loggen
         }
 
         private string FullPathTo(string FilePath, string FileName, string FileExtension)

@@ -1,0 +1,28 @@
+# En egen bana är klippt på mitten, som efter ett strömavbrott. Spelet ska använda reservkopian: banan startar och har 2 energi.
+seed 1
+usermaps trasig-bana
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state UserMapsState
+shot 1-listan
+tap enter
+wait 30
+expect state GameplayState
+expect map slot1
+hold right 100
+expect energi 2
+shot 2-banan
+tap p
+wait 20
+expect state UserMapsState
+shot 3-ute-igen

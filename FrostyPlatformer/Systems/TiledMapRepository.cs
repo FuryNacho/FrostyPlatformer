@@ -1,4 +1,5 @@
 #nullable enable
+using FrostyPlatformer.Core;
 using FrostyPlatformer.Global;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models;
@@ -6,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -26,12 +28,15 @@ namespace FrostyPlatformer.Systems
     /// ANVÄNDNING:
     /// Skapas i Aggregate.Load() med sökvägen till mappen med Tiled-kartor (MapData/Tiled/).
     /// Kartfiler genereras av Tools/ConvertMaps eller sparas direkt av in-game-editorn.
+    /// Filerna läses och skrivs genom SafeFile, så att ett avbrott mitt i en sparning inte förstör banan.
+    /// Saknas banans fil finns banan inte, även om en reservkopia ligger kvar: den hör till en borttagen bana.
     /// ParseTiledJson är internal för att kunna testas utan fil-I/O via InternalsVisibleTo.
     /// </remarks>
     public class TiledMapRepository : IMapRepository
     {
         private readonly string _basePath;
         private readonly bool   _scanDirectory;
+        private readonly SafeFile _files = new();
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -61,25 +66,30 @@ namespace FrostyPlatformer.Systems
             _scanDirectory = scanDirectory;
         }
 
+        /// <summary>För tester: se <see cref="SafeFile.BeforeDiskChange"/>.</summary>
+        internal Action<string>? BeforeDiskChange
+        {
+            get => _files.BeforeDiskChange;
+            set => _files.BeforeDiskChange = value;
+        }
+
         /// <summary>
-        /// Laddar och konverterar en Tiled JSON-kartfil till LevelObj.
-        /// Returnerar null om filen saknas eller om JSON-strukturen är ogiltig.
+        /// Laddar och konverterar en Tiled JSON-kartfil till LevelObj. Är filen trasig läses reservkopian.
+        /// Returnerar null om filen saknas eller om ingen av dem går att läsa. Ändrar aldrig något på disken.
         /// </summary>
         public LevelObj? Load(string mapId)
         {
-            var filePath = Path.Combine(_basePath, mapId + ".json");
-            if (!File.Exists(filePath))
-                return null;
+            string path = PathTo(mapId);
+            return File.Exists(path) ? _files.Read(path, ParseOrNull) : null;
+        }
 
-            try
-            {
-                var json = File.ReadAllText(filePath);
-                return ParseTiledJson(json);
-            }
-            catch
-            {
-                return null;
-            }
+        private string PathTo(string mapId) => Path.Combine(_basePath, mapId + ".json");
+
+        // En bana är hel om den går att läsa. Vilket fel det än är i en trasig fil är svaret null.
+        private static LevelObj? ParseOrNull(string json)
+        {
+            try { return ParseTiledJson(json); }
+            catch { return null; }
         }
 
         /// <summary>
@@ -157,23 +167,23 @@ namespace FrostyPlatformer.Systems
         /// <summary>
         /// Sparar ett LevelObj till disk i Tiled JSON-format.
         /// Skapar målmappen automatiskt om den inte finns.
+        /// Går något fel kastas felet och den gamla banan är orörd.
         /// </summary>
         public void Save(string mapId, LevelObj level)
         {
             Directory.CreateDirectory(_basePath);
-            var filePath = Path.Combine(_basePath, mapId + ".json");
-            File.WriteAllText(filePath, BuildTiledJson(level));
+            string path = PathTo(mapId);
+            byte[] json = new UTF8Encoding(false).GetBytes(BuildTiledJson(level));
+
+            // En ensam reservkopia hör till en borttagen bana och får inte bli den nya banans reservkopia.
+            if (!File.Exists(path)) _files.DeleteBackup(path);
+            _files.Write(path, json, ParseOrNull);
         }
 
         /// <summary>
-        /// Tar bort kartfilen för angiven kart-ID. Gör inget om filen saknas.
+        /// Tar bort kartfilen för angiven kart-ID och dess extrafiler. Gör inget om filen saknas.
         /// </summary>
-        public void Delete(string mapId)
-        {
-            var filePath = Path.Combine(_basePath, mapId + ".json");
-            if (File.Exists(filePath))
-                File.Delete(filePath);
-        }
+        public void Delete(string mapId) => _files.Delete(PathTo(mapId));
 
         // ── Konverteringslogik (internal för enhetstestning) ──────────────────
 
