@@ -1,0 +1,15 @@
+# Samma träff med paus mitt i regnet. MISSLYCKAS i dag: bara de 4 första kloten kommer (26 i stället för 32).
+seed 7
+start map mapseven 3 18
+wait 10
+health 100
+expect count DynamicItem 22
+place 22 19
+tap p
+expect state PauseState
+shot 1-paus
+tap p
+wait 4
+shot 2-regnet
+expect state GameplayState
+expect count DynamicItem 32

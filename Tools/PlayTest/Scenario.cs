@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Microsoft.Xna.Framework.Input;
 
 namespace PlayTest
 {
@@ -13,13 +12,12 @@ namespace PlayTest
     {
         public int   Int(int i)   => int.Parse(Args[i], CultureInfo.InvariantCulture);
         public float Float(int i) => float.Parse(Args[i], CultureInfo.InvariantCulture);
-        public Keys[] Keys(int i) => Args[i].Split('+').Select(k => Enum.Parse<Keys>(k, ignoreCase: true)).ToArray();
         public override string ToString() => $"rad {Line}: {Command} {string.Join(' ', Args)}";
     }
 
     /// <summary>
     /// Ett manus för en provkörning, läst från en textfil. Kommandona beskrivs i README.md.
-    /// seed, fps och start är inställningar för hela körningen; resten körs uppifrån och ned.
+    /// seed, fps, usermaps och start är inställningar för hela körningen; resten körs uppifrån och ned.
     /// </summary>
     internal sealed class Scenario
     {
@@ -27,6 +25,8 @@ namespace PlayTest
         public int        Seed  { get; } = 1;
         public int        Fps   { get; } = 60;
         public Step?      Start { get; }
+        /// <summary>Mapp med egna banor som läggs in före körningen. Null = inga egna banor.</summary>
+        public string?    UserMaps { get; }
         public List<Step> Steps { get; } = new();
 
         public Scenario(string path)
@@ -45,6 +45,9 @@ namespace PlayTest
                     case "seed":  Seed  = step.Int(0); break;
                     case "fps":   Fps   = step.Int(0); break;
                     case "start": Start = step;        break;
+                    case "usermaps":
+                        UserMaps = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!, "..", "Data", step.Args[0]);
+                        break;
                     default:      Steps.Add(step);     break;
                 }
             }

@@ -1,0 +1,21 @@
+# Hjälten dör på bana 3, Game Over visas, en knapp leder till menyn och ett nytt spel börjar om.
+seed 1
+start map mapthree 2 20
+wait 20
+health 1
+hold right 130
+shot 1-fore
+hold right 60
+wait 40
+expect state GameOverState
+shot 2-game-over
+tap enter
+wait 30
+expect state MenuState
+expect health 7
+shot 3-menyn
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 0
+shot 4-nytt-spel

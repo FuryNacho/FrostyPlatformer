@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using System.Text.Json;
 using FrostyPlatformer.Engine.MonoGame;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.States;
@@ -25,6 +26,9 @@ namespace PlayTest
         private const int TapDownFrames     = 2;
         private const int TapUpFrames       = 6;    // menyerna kräver att alla knappar släpps mellan tryck
 
+        // Sparplatsernas datum visas på skärmen. Låses så att körningar olika dagar blir lika.
+        private static readonly DateTime SaveDate = new DateTime(2020, 1, 1);
+
         private readonly Scenario     _scenario;
         private readonly string       _outDir;
         private readonly StreamWriter _trace;
@@ -37,6 +41,9 @@ namespace PlayTest
         private int    _frame;
         private bool   _started;
         private bool   _god;
+        private Point  _mouse;           // i spelets pixlar (480x270)
+        private bool   _leftButton, _rightButton;
+        private MonoGameInputProvider _input = null!;
 
         public List<string> Failures { get; } = new();
 
@@ -53,7 +60,18 @@ namespace PlayTest
         }
 
         protected override MonoGameInputProvider CreateInput()
-            => new(() => true, () => new KeyboardState(_keys), () => default, () => default);
+            => _input = new(() => true, () => new KeyboardState(_keys), () => default, ReadMouse);
+
+        private MouseState ReadMouse()
+        {
+            if (_input == null) return default;   // spelet läser musen redan medan inmatningen skapas
+            static ButtonState Button(bool down) => down ? ButtonState.Pressed : ButtonState.Released;
+            // Spelet räknar om från fönstrets pixlar, så vi räknar åt andra hållet (mitt i pixeln).
+            int x = _input.ViewportOffsetX + (int)((_mouse.X + 0.5f) * _input.ViewportScale);
+            int y = _input.ViewportOffsetY + (int)((_mouse.Y + 0.5f) * _input.ViewportScale);
+            return new MouseState(x, y, 0, Button(_leftButton), ButtonState.Released, Button(_rightButton),
+                                  ButtonState.Released, ButtonState.Released);
+        }
 
         protected override void Update(GameTime gameTime)
         {
@@ -65,12 +83,19 @@ namespace PlayTest
                 Run(_scenario.Steps[_next++]);
             }
 
-            if (_framesLeft == _releaseAfter) _keys = Array.Empty<Keys>();
+            if (_framesLeft == _releaseAfter) ReleaseAll();
             _framesLeft--;
             if (_god) Context.Player!.Health = Context.Player.MaxHealth;
 
             _frame++;
             base.Update(new GameTime(_frameTime * _frame, _frameTime));
+            LockSaveDates();
+        }
+
+        private void LockSaveDates()
+        {
+            var slots = GameServices.Settings.SaveSlots;
+            slots.SlotOne.DateTime = slots.SlotTwo.DateTime = slots.SlotThree.DateTime = SaveDate;
         }
 
         protected override void Draw(GameTime gameTime)
@@ -111,9 +136,12 @@ namespace PlayTest
         {
             switch (step.Command)
             {
-                case "wait":    Press(Array.Empty<Keys>(), step.Int(0), 0);                       break;
-                case "hold":    Press(step.Keys(0), step.Int(1), 0);                              break;
-                case "tap":     Press(step.Keys(0), TapDownFrames + TapUpFrames, TapUpFrames);    break;
+                case "wait":    Press("", step.Int(0), 0);                                        break;
+                case "hold":    Press(step.Args[0], step.Int(1), 0);                              break;
+                case "tap":     Press(step.Args[0], TapDownFrames + TapUpFrames, TapUpFrames);    break;
+                case "mouse":   _mouse = new Point(step.Int(0), step.Int(1));                     break;
+                case "place":   Place(step.Float(0), step.Float(1));                              break;
+                case "health":  Context.Player!.Health = step.Int(0);                             break;
                 case "god":     _god = step.Args[0] == "on";                                      break;
                 case "bosshit": Context.BossPhase!.TakeHit(step.Int(0));                          break;
                 case "shot":    SaveShot(step.Args[0]);                                           break;
@@ -122,26 +150,77 @@ namespace PlayTest
             }
         }
 
-        private void Press(Keys[] keys, int frames, int releaseAfter)
+        // Flyttar hjälten direkt, så att ett manus slipper spela sig fram till det som ska visas.
+        private void Place(float x, float y)
         {
-            _keys         = keys;
+            var hero = Context.Player!;
+            hero.px = x;
+            hero.py = y;
+            hero.vx = hero.vy = 0f;
+            GameServices.Camera.SnapTo(x, y);
+        }
+
+        // buttons är tangenter med + emellan. lmouse och rmouse är musens knappar.
+        private void Press(string buttons, int frames, int releaseAfter)
+        {
+            var names = buttons.Split('+', StringSplitOptions.RemoveEmptyEntries).ToList();
+            _leftButton   = names.Remove("lmouse");
+            _rightButton  = names.Remove("rmouse");
+            _keys         = names.Select(k => System.Enum.Parse<Keys>(k, ignoreCase: true)).ToArray();
             _framesLeft   = frames;
             _releaseAfter = releaseAfter;
         }
 
+        private void ReleaseAll()
+        {
+            _keys = Array.Empty<Keys>();
+            _leftButton = _rightButton = false;
+        }
+
         private void Expect(Step step)
         {
-            string actual = step.Args[0] switch
+            string[] args = step.Args;
+            if (args[0] == "near") { ExpectNear(step); return; }
+
+            var player = GameServices.Settings.ActivePlayer;
+            string actual = args[0] switch
             {
-                "state" => StateName,
-                "map"   => Context.CurrentLevel!.Name,
-                "act"   => Context.BossPhase?.CurrentAct.ToString() ?? "-",
-                "count" => Context.ActiveObjects.Count(o => o.GetType().Name == step.Args[1]).ToString(),
-                _       => throw new FormatException($"Okänd kontroll, {step}"),
+                "state"    => StateName,
+                "map"      => Context.CurrentLevel!.Name,
+                "act"      => Context.BossPhase?.CurrentAct.ToString() ?? "-",
+                "bosshealth" => Context.BossPhase?.BossHealth.ToString() ?? "-",
+                "count"    => Context.ActiveObjects.Count(o => o.GetType().Name == args[1]).ToString(),
+                "health"   => Context.Player!.Health.ToString(),
+                "stage"    => player.StageCompleted.ToString(),
+                "energi"   => Context.CollectedEnergiIds.Count.ToString(),
+                "saved"    => SavedSetting(args[1]),
+                "usermap"  => GameServices.UserMaps.Load(args[1])?.Objects.Count(o => o.ObjectType == args[2]).ToString() ?? "-",
+                "record"   => GameServices.UserMapScores.GetRecord(args[1])?.Handle ?? "-",
+                "topscore" => GameServices.Score.GetList()[0].Handle,
+                _          => throw new FormatException($"Okänd kontroll, {step}"),
             };
-            string wanted = step.Args[^1];
-            if (!string.Equals(actual, wanted, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(actual, args[^1], StringComparison.OrdinalIgnoreCase))
                 Failures.Add($"{step} -> var {actual} (bild {_frame})");
+        }
+
+        // expect near Klassnamn x y tolerans: minst ett objekt av sorten finns så nära rutan.
+        private void ExpectNear(Step step)
+        {
+            float x = step.Float(2), y = step.Float(3), tolerance = step.Float(4);
+            var found = Context.ActiveObjects.Where(o => o.GetType().Name == step.Args[1]).ToList();
+            if (found.Any(o => Math.Abs(o.px - x) <= tolerance && Math.Abs(o.py - y) <= tolerance)) return;
+
+            string places = found.Count == 0 ? "inget sådant objekt"
+                : string.Join(" ", found.Take(5).Select(o => FormattableString.Invariant($"({o.px:0.00}, {o.py:0.00})")));
+            Failures.Add($"{step} -> var {places} (bild {_frame})");
+        }
+
+        // Läser från disken, så att det syns att inställningen verkligen sparades.
+        private static string SavedSetting(string name)
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "Resources", "Settings", "settings.json");
+            using var json = JsonDocument.Parse(File.ReadAllText(path));
+            return json.RootElement.GetProperty(name).ToString();
         }
 
         private string StateName => GameServices.StateManager.Current!.GetType().Name;

@@ -1,0 +1,20 @@
+# Akt 2: svärmen kommer in, hjälten stampar en kopia och hoppar runt bland de andra.
+seed 1
+start boss Swarm
+god on
+wait 180
+shot 1-svarmen-kommer
+wait 180
+expect count DynamicCreatureSwarmCopy 4
+expect bosshealth 24
+place 11.6 8.5
+wait 30
+shot 2-stamp
+expect bosshealth 20
+hold space 20
+hold right+space 30
+wait 30
+hold left+space 30
+wait 60
+shot 3-strid
+expect act Swarm

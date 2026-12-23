@@ -1,0 +1,20 @@
+# Bana 3 utan god: pingviner som jagar, energirad i gropen.
+seed 1
+start map mapthree 2 20
+wait 20
+hold right 60
+hold right+space 25
+hold right 40
+shot 1-borjan
+expect near DynamicCreatureHero 13.31 22.04 0.5
+place 17 22
+hold right 30
+wait 60
+shot 2-pingvin
+expect near DynamicCreatureHero 19.00 23.00 0.5
+place 30 22
+hold right 90
+shot 3-energi
+expect near DynamicCreatureHero 34.00 23.00 0.5
+expect energi 4
+expect map mapthree

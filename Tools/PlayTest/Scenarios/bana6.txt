@@ -1,0 +1,23 @@
+# Bana 6 med god: pingviner och valrossar tätt, energi vid plattformarna.
+seed 1
+start map mapsix 2 22
+god on
+wait 20
+hold right 70
+hold right+space 25
+hold right 50
+hold right+space 25
+hold right 40
+shot 1-borjan
+expect near DynamicCreatureHero 17.34 20.78 0.5
+hold right 60
+shot 2-fiender
+expect near DynamicCreatureHero 15.65 20.12 0.5
+place 27 19
+hold right 60
+hold right+space 25
+hold right 60
+shot 3-energi
+expect near DynamicCreatureHero 32.69 18.92 0.5
+expect energi 3
+expect map mapsix

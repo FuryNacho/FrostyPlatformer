@@ -1,0 +1,26 @@
+# Bana 8 (hal is, hög bana) utan god: glider, möter valross och frost.
+seed 1
+start map mapeight 4 41
+wait 30
+hold right+z 40
+wait 30
+shot 1-glid
+expect near DynamicCreatureHero 9.95 41.00 0.5
+place 18 41
+hold right 40
+wait 120
+shot 2-frost
+expect near DynamicCreatureHero 22.68 41.00 0.5
+health 40
+place 27 41
+wait 25
+shot 3-krock
+expect near DynamicCreatureHero 25.55 40.50 0.5
+wait 30
+expect count DynamicCreatureEnemyFrost 9
+place 35 42
+hold right 12
+shot 4-energi
+expect near DynamicCreatureHero 35.41 42.00 0.5
+expect energi 1
+expect map mapeight

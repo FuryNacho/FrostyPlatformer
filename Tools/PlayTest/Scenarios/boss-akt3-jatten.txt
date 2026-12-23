@@ -1,0 +1,24 @@
+# Akt 3: jätten byggs upp, näven slår, hjälten stampar den fastnade näven och istappar faller.
+seed 1
+start boss Giant
+god on
+wait 60
+shot 1-energibollen
+wait 110
+expect count DynamicCreatureGiant 1
+expect count DynamicCreatureGiantArm 2
+shot 2-varning
+place 8 12
+wait 50
+shot 3-nave-fast
+expect count DynamicCreatureBossIcicle 1
+expect near DynamicCreatureGiantArm 13 10 0.2
+expect bosshealth 40
+place 13 8
+wait 30
+shot 4-stamp
+expect bosshealth 32
+wait 40
+shot 5-istappar
+expect count DynamicCreatureBossIcicle 1
+expect act Giant

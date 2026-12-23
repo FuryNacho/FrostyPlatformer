@@ -1,0 +1,38 @@
+# Akt 4 till slutet: hjälten går in i spegeln, slutövergången, EndState, namn på topplistan och tillbaka till menyn.
+seed 1
+start boss Acceptance
+god on
+wait 30
+place 15.65 12
+wait 30
+shot 1-spegeln
+hold right 40
+wait 40
+expect act Resolved
+wait 20
+shot 2-overgang
+wait 25
+shot 3-vit-cirkel
+wait 240
+shot 4-namn
+expect state EnterHighScoreState
+tap up
+tap right
+tap up
+tap up
+tap right
+tap right
+shot 5-namn-ifyllt
+tap enter
+wait 20
+shot 6-topplistan
+expect state HighScoreState
+expect topscore BCA
+tap enter
+wait 400
+shot 7-sluttext
+expect state EndState
+tap escape
+wait 20
+shot 8-menyn
+expect state MenuState

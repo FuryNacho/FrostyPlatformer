@@ -1,0 +1,25 @@
+# Bana 1 klaras: in i portalen, tillbaka till världskartan, vidare till bana 2.
+seed 1
+start map mapone 2 23
+wait 20
+place 54 20
+wait 30
+shot 1-framfor-portalen
+expect state GameplayState
+expect stage 0
+hold right 30
+wait 60
+shot 2-varldskartan
+expect state WorldMapState
+expect map worldmap
+expect stage 1
+expect near DynamicCreatureHero 4 9 0.1
+tap right
+wait 90
+shot 3-nasta-bana
+expect near DynamicCreatureHero 6 9 0.1
+tap enter
+wait 60
+shot 4-bana2
+expect state GameplayState
+expect map maptwo

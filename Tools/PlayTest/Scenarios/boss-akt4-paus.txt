@@ -1,0 +1,18 @@
+# Akt 4 med paus när spegeln har rört sig. MISSLYCKAS i dag: spegeln hoppar tillbaka till (22, 10) efter pausen.
+seed 1
+start boss Acceptance
+god on
+wait 60
+hold left 60
+wait 90
+shot 1-fore-paus
+expect near DynamicCreatureMirrorScarlet 28.71 12 0.3
+tap p
+wait 10
+expect state PauseState
+shot 2-paus
+tap p
+wait 30
+shot 3-efter-paus
+expect state GameplayState
+expect near DynamicCreatureMirrorScarlet 28.71 12 0.3

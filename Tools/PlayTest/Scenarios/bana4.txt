@@ -1,0 +1,22 @@
+# Bana 4 (många pingviner, flera höjder) med god: faller, går, hoppar, tar energirad.
+seed 1
+start map mapfour 2 3
+god on
+wait 40
+hold right 90
+hold right+space 25
+hold right 60
+shot 1-borjan
+expect near DynamicCreatureHero 14.68 3.42 0.5
+place 15 21
+hold right 90
+shot 2-energi
+expect near DynamicCreatureHero 22.71 22.00 0.5
+expect energi 4
+place 28 10
+wait 30
+hold right 40
+hold right+space 25
+shot 3-pingviner
+expect near DynamicCreatureHero 27.65 9.69 0.5
+expect map mapfour

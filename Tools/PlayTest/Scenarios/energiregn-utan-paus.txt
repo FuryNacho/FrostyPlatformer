@@ -1,0 +1,12 @@
+# Frost träffar hjälten och 10 energiklot regnar ut (22 låg på banan redan, alltså 32 efteråt).
+seed 7
+start map mapseven 3 18
+wait 10
+health 100
+expect count DynamicItem 22
+place 22 19
+wait 3
+shot 1-regnet-borjar
+wait 9
+shot 2-regnet
+expect count DynamicItem 32

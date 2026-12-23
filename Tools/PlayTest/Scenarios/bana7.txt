@@ -1,0 +1,24 @@
+# Bana 7 (hal is) med god: glider efter släppt tangent, möter frostfienden som hoppar.
+seed 1
+start map mapseven 3 18
+god on
+wait 20
+hold right+z 45
+wait 30
+shot 1-glid
+expect near DynamicCreatureHero 9.84 18.00 0.5
+hold right 45
+wait 120
+shot 2-frost
+expect near DynamicCreatureHero 15.43 18.00 0.5
+place 24 19
+wait 20
+shot 3-krock
+expect near DynamicCreatureHero 23.86 19.00 0.5
+hold right 40
+place 82 20
+hold right 20
+shot 4-energi
+expect near DynamicCreatureHero 81.61 20.25 0.5
+expect energi 1
+expect map mapseven

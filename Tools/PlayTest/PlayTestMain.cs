@@ -49,6 +49,7 @@ namespace PlayTest
             Directory.CreateDirectory(outDir);
 
             UseCleanSettings();
+            UseCleanUserMaps(scenario.UserMaps);
             GameRandom.UseSeed(scenario.Seed);   // före spelet: Aggregate skapar slump direkt
 
             using var game = new ScriptedGame(scenario, outDir);
@@ -69,6 +70,19 @@ namespace PlayTest
 
             var settings = new SettingsObj { AudioOn = false, EditorAudioOn = false, ScreenMode = ScreenMode.Windowed };
             File.WriteAllText(Path.Combine(dir, "settings.json"), JsonSerializer.Serialize(settings));
+        }
+
+        // Editorn och My Maps skriver egna banor och rekord. Mappen töms före varje körning
+        // och fylls bara med det manuset ber om (versionerat under Tools/PlayTest/Data).
+        private static void UseCleanUserMaps(string? source)
+        {
+            string dir = Path.Combine(AppContext.BaseDirectory, "Resources", "Assets", "MapData", "UserMaps");
+            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
+            Directory.CreateDirectory(dir);
+            if (source == null) return;
+
+            foreach (string file in Directory.GetFiles(source))
+                File.Copy(file, Path.Combine(dir, Path.GetFileName(file)));
         }
 
         private static int Compare(string before, string after)

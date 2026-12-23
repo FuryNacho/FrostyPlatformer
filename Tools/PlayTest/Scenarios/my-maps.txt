@@ -1,0 +1,54 @@
+# My Maps med två egna banor (en med rekord): startar, går ut med paustangenten, klarar bana 2 och skriver rekord.
+seed 1
+usermaps tva-banor
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state UserMapsState
+expect record slot1 ABC
+expect record slot2 -
+shot 1-listan
+tap enter
+wait 30
+expect state GameplayState
+expect map slot1
+hold right 100
+expect energi 2
+shot 2-bana1
+tap p
+wait 20
+expect state UserMapsState
+shot 3-ute-igen
+tap down
+tap enter
+wait 30
+expect map slot2
+shot 4-bana2
+place 12 15
+hold right 40
+wait 30
+expect state UserMapResultState
+shot 5-nytt-rekord
+tap enter
+wait 10
+expect state EnterHighScoreState
+tap up
+tap up
+tap right
+tap right
+tap right
+tap enter
+wait 30
+expect state UserMapsState
+expect record slot1 ABC
+expect record slot2 CAA
+shot 6-listan-efter

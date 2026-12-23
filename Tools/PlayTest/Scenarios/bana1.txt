@@ -1,0 +1,28 @@
+# Bana 1 utan god: går, hoppar upp på bron, tar energi, hoppar och springer, möter valrossen (skada och studs).
+seed 1
+start map mapone 2 23
+wait 20
+hold right 45
+hold right+space 20
+hold right 80
+hold right+space 20
+hold right 40
+shot 1-energi
+expect near DynamicCreatureHero 15.08 22.00 0.5
+hold right+z 30
+hold right+z+space 25
+hold right+z 30
+shot 2-framme
+expect near DynamicCreatureHero 28.32 21.03 0.5
+expect energi 1
+place 40 21
+hold left 30
+shot 3-valross
+expect near DynamicCreatureHero 39.60 20.69 0.5
+wait 20
+shot 4-skadad
+expect near DynamicCreatureHero 40.60 20.58 0.5
+expect count DynamicCreatureEnemyWalrus 1
+expect health 6
+expect state GameplayState
+expect map mapone

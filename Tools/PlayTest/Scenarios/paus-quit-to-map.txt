@@ -1,0 +1,35 @@
+# Tar en energi på bana 1, Quit to Map, går in igen: banan börjar om och den tagna energin är borta.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap enter
+wait 30
+tap enter
+wait 30
+expect map mapone
+place 19 23
+hold right 60
+expect energi 1
+expect count DynamicItem 3
+shot 1-fore-paus
+tap p
+wait 10
+expect state PauseState
+tap down
+shot 2-paus
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 0
+shot 3-varldskartan
+tap enter
+wait 40
+expect state GameplayState
+expect map mapone
+expect near DynamicCreatureHero 2 23 0.1
+expect near DynamicCreatureEnemyWalrus 36 21 1.5
+expect count DynamicItem 3
+expect energi 1
+shot 4-fran-borjan

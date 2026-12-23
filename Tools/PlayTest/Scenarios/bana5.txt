@@ -1,0 +1,21 @@
+# Bana 5 (höstbana, trappor nedåt) med god: går, hoppar, möter valrossar, tar energi.
+seed 1
+start map mapfive 2 33
+god on
+wait 20
+hold right 90
+hold right+space 25
+hold right+z 60
+hold right+z+space 25
+shot 1-borjan
+expect near DynamicCreatureHero 25.65 31.66 0.5
+place 45 38
+hold right 60
+shot 2-valross
+expect near DynamicCreatureHero 49.87 39.00 0.5
+place 53 39
+hold right 60
+shot 3-energi
+expect near DynamicCreatureHero 57.90 40.00 0.5
+expect energi 1
+expect map mapfive

@@ -1,0 +1,23 @@
+# Akt 1: spegeln vaknar när hjälten rör sig, jagar, och får ett riktigt stamp.
+seed 1
+start boss Mirror
+god on
+wait 30
+expect act Mirror
+expect bosshealth 30
+shot 1-sovande
+hold left 30
+wait 45
+shot 2-vaken
+place 17.6 10
+wait 30
+shot 3-stamp
+expect bosshealth 24
+wait 120
+shot 4-jakt
+hold right 40
+hold right+space 25
+wait 60
+shot 5-strid
+expect act Mirror
+expect count DynamicCreatureMirrorScarlet 1

@@ -1,0 +1,60 @@
+# Klarar bana 1 med en energi, sparar i plats 1, börjar ett nytt spel och laddar tillbaka framsteget.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap enter
+wait 30
+tap enter
+wait 30
+expect map mapone
+place 20 23
+wait 10
+expect energi 1
+place 54 20
+hold right 30
+wait 60
+expect state WorldMapState
+expect stage 1
+tap p
+wait 10
+tap down
+tap enter
+wait 10
+expect state SettingsState
+shot 1-tomma-platser
+tap enter
+wait 10
+shot 2-sparad
+tap escape
+wait 20
+expect state WorldMapState
+tap p
+wait 10
+tap down
+tap down
+tap enter
+wait 20
+expect state MenuState
+tap enter
+wait 30
+expect stage 0
+expect energi 0
+shot 3-nytt-spel
+tap p
+wait 10
+tap down
+tap down
+tap enter
+wait 20
+tap down
+tap enter
+wait 20
+shot 4-ladda
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 1
+expect energi 1
+shot 5-laddat

@@ -1,0 +1,38 @@
+# Menyn -> Settings -> Audio: slår på editorljudet, backar ut helt, går in igen och ser att valet ligger kvar.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap enter
+wait 10
+shot 1-settings
+tap enter
+wait 10
+expect state SettingsState
+expect saved EditorAudioOn False
+shot 2-audio-fore
+tap down
+tap enter
+wait 10
+expect saved EditorAudioOn True
+shot 3-audio-andrat
+tap escape
+wait 10
+tap escape
+wait 10
+expect state MenuState
+shot 4-huvudmenyn
+tap down
+tap down
+tap down
+tap enter
+tap enter
+wait 10
+expect state SettingsState
+expect saved EditorAudioOn True
+expect saved AudioOn False
+shot 5-ligger-kvar

@@ -1,0 +1,174 @@
+# Level editorn: ny bana, mark, kollision, start, mål, energi och fiende. Sparar, provspelar till mål och går ut.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+shot 1-valj-plats
+tap enter
+wait 10
+shot 2-ny-bana
+tap down
+tap down
+tap down
+tap enter
+wait 10
+# välj marktilen i paletten
+mouse 438 10
+tap lmouse
+# rita marken på rad 14 (dra med vänster knapp)
+mouse 8 232
+hold lmouse 1
+mouse 24 232
+hold lmouse 1
+mouse 40 232
+hold lmouse 1
+mouse 56 232
+hold lmouse 1
+mouse 72 232
+hold lmouse 1
+mouse 88 232
+hold lmouse 1
+mouse 104 232
+hold lmouse 1
+mouse 120 232
+hold lmouse 1
+mouse 136 232
+hold lmouse 1
+mouse 152 232
+hold lmouse 1
+mouse 168 232
+hold lmouse 1
+mouse 184 232
+hold lmouse 1
+mouse 200 232
+hold lmouse 1
+mouse 216 232
+hold lmouse 1
+mouse 232 232
+hold lmouse 1
+mouse 248 232
+hold lmouse 1
+mouse 264 232
+hold lmouse 1
+mouse 280 232
+hold lmouse 1
+mouse 296 232
+hold lmouse 1
+mouse 312 232
+hold lmouse 1
+mouse 328 232
+hold lmouse 1
+mouse 344 232
+hold lmouse 1
+wait 5
+shot 3-mark
+# samma rad görs fast
+tap c
+mouse 8 232
+hold lmouse 1
+mouse 24 232
+hold lmouse 1
+mouse 40 232
+hold lmouse 1
+mouse 56 232
+hold lmouse 1
+mouse 72 232
+hold lmouse 1
+mouse 88 232
+hold lmouse 1
+mouse 104 232
+hold lmouse 1
+mouse 120 232
+hold lmouse 1
+mouse 136 232
+hold lmouse 1
+mouse 152 232
+hold lmouse 1
+mouse 168 232
+hold lmouse 1
+mouse 184 232
+hold lmouse 1
+mouse 200 232
+hold lmouse 1
+mouse 216 232
+hold lmouse 1
+mouse 232 232
+hold lmouse 1
+mouse 248 232
+hold lmouse 1
+mouse 264 232
+hold lmouse 1
+mouse 280 232
+hold lmouse 1
+mouse 296 232
+hold lmouse 1
+mouse 312 232
+hold lmouse 1
+mouse 328 232
+hold lmouse 1
+mouse 344 232
+hold lmouse 1
+wait 5
+shot 4-kollision
+# start, mål, två energi, en valross bortom målet
+tap g
+mouse 40 216
+tap lmouse
+tap t
+mouse 232 216
+tap lmouse
+tap i
+mouse 104 216
+tap lmouse
+mouse 152 216
+tap lmouse
+tap e
+tap e
+mouse 328 216
+tap lmouse
+# höger knapp tar bort fienden på en ruta
+mouse 296 216
+tap lmouse
+tap rmouse
+tap leftcontrol+s
+wait 10
+shot 5-sparad
+expect usermap slot1 Goal 1
+expect usermap slot1 Pickup 2
+expect usermap slot1 Enemy 1
+tap f5
+wait 30
+expect state GameplayState
+expect count DynamicCreatureEnemyWalrus 1
+shot 6-provspel
+# paustangenten lämnar provspelningen
+tap p
+wait 20
+expect state EditorState
+shot 7-tillbaka
+tap f5
+wait 20
+hold right 60
+shot 8-provspel-igen
+expect energi 1
+hold right 150
+wait 20
+expect state UserMapResultState
+shot 9-klarad
+tap enter
+wait 20
+expect state EditorState
+shot 10-editorn
+tap escape
+wait 20
+expect state MenuState
+shot 11-menyn

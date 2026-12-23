@@ -1,0 +1,22 @@
+# Bana 2 med god: springer bland valrossar, tar raden med fyra energi.
+seed 1
+start map maptwo 2 23
+god on
+wait 20
+hold right 60
+hold right+space 25
+hold right+z 60
+shot 1-borjan
+expect near DynamicCreatureHero 18.71 21.00 0.5
+place 26 23
+hold right 100
+shot 2-energirad
+expect near DynamicCreatureHero 34.61 23.00 0.5
+expect energi 4
+place 82 22
+hold right 60
+hold right+space 25
+hold right 60
+shot 3-valrossar
+expect near DynamicCreatureHero 86.00 22.00 0.5
+expect map maptwo
