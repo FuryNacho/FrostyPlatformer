@@ -56,7 +56,7 @@ namespace FrostyPlatformer.States
 
         // Energi-regn vid träff
         private readonly EnergiRainObject _energiRain = new EnergiRainObject();
-        private readonly Random _rng = new Random();
+        private readonly Random _rng = GameRandom.Create(nameof(GameplayState));
 
         public GameplayState(GameServices services)
         {

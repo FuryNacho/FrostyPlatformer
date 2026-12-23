@@ -176,6 +176,17 @@ namespace FrostyPlatformer
             Window.Title           = "Penguin After All - Remastered Edition";
         }
 
+        // ── Krokar för automatisk provkörning (Tools/PlayTest) ────────────────
+        // Verktyget ärver Program, matar in tangenter från ett skript och läser av
+        // spelet efter varje bild. Det vanliga spelet använder standardvärdena här.
+
+        /// <summary>Låter en testkörning ersätta tangentbord och handkontroll.</summary>
+        protected virtual MonoGameInputProvider CreateInput() => new(() => IsActive);
+
+        internal Core.GameContext    Context       => _context;
+        internal States.GameServices GameServices  => _services;
+        internal RenderTarget2D      VirtualScreen => _virtualScreen;
+
         // ── Entry point ───────────────────────────────────────────────────────
         static void Main()
         {
@@ -226,7 +237,7 @@ namespace FrostyPlatformer
             Hero = new DynamicCreatureHero();
             ChangeMap(MapName.WorldMap, 2, 3, Hero);
 
-            _input        = new MonoGameInputProvider(() => IsActive);
+            _input        = CreateInput();
             _camera       = new CameraSystem();
             _tileRenderer = new TileMapRenderer();
             _dialog       = new DialogSystem();

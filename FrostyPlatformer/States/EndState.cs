@@ -514,7 +514,7 @@ namespace FrostyPlatformer.States
                 "It's dangerous to go alone! Take this." // Zelda
             };
 
-            _classicLine = selectionOfLines[Random.Shared.Next(selectionOfLines.Count)];
+            _classicLine = selectionOfLines[GameRandom.Create(nameof(EndState)).Next(selectionOfLines.Count)];
             return _classicLine;
         }
 

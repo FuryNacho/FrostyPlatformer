@@ -1,0 +1,32 @@
+# Från startskärmen, genom menyn och världskartan, in i bana 1. Spelar en bit.
+seed 1
+start menu
+wait 90
+shot 1-start
+tap enter
+wait 20
+expect state MenuState
+shot 2-meny
+tap enter
+wait 40
+expect state WorldMapState
+shot 3-varldskarta
+tap enter
+wait 60
+expect state GameplayState
+expect map mapone
+shot 4-bana1
+hold right 60
+hold right+space 25
+hold right+z 90
+hold right+z+space 25
+hold right 60
+shot 5-bana1-spelad
+tap p
+wait 10
+expect state PauseState
+shot 6-paus
+tap p
+hold right 60
+expect state GameplayState
+shot 7-efter-paus

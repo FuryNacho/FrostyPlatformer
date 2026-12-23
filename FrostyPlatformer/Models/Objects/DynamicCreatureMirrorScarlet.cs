@@ -63,7 +63,7 @@ namespace FrostyPlatformer.Models.Objects
         private const int   DustCount          = 14;     // antal damm-flagor som lossnar när hon löses upp
         private const float DustGravity        = 4.0f;   // damm-fall: acceleration nedåt (tiles/s²)
 
-        private readonly Random _rng = new Random();
+        private readonly Random _rng = GameRandom.Create(nameof(DynamicCreatureMirrorScarlet));
 
         private float _invulnTimer;
         private float _retreatTimer;

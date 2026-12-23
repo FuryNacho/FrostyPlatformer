@@ -51,7 +51,10 @@ namespace FrostyPlatformer.Engine.MonoGame
         private MouseState    _mouse;
         private MouseState    _prevMouse;
 
-        private readonly Func<bool> _isWindowActive;
+        private readonly Func<bool>          _isWindowActive;
+        private readonly Func<KeyboardState> _readKeyboard;
+        private readonly Func<GamePadState>  _readPad;
+        private readonly Func<MouseState>    _readMouse;
 
         // ─── Hopprelaterat tillstånd ───────────────────────────────────────────
         public int  JumpButtonState           { get; set; }
@@ -69,14 +72,23 @@ namespace FrostyPlatformer.Engine.MonoGame
         /// <param name="isWindowActive">
         /// Returnerar true om spelfönstret är aktivt (koppla till FrostyGame.IsActive).
         /// </param>
-        public MonoGameInputProvider(Func<bool> isWindowActive)
+        /// <param name="readKeyboard">Tangentbordskälla. Null = det riktiga tangentbordet.</param>
+        /// <param name="readPad">Handkontrollskälla. Null = den riktiga handkontrollen.</param>
+        /// <param name="readMouse">Muskälla. Null = den riktiga musen.</param>
+        public MonoGameInputProvider(Func<bool> isWindowActive,
+                                     Func<KeyboardState>? readKeyboard = null,
+                                     Func<GamePadState>?  readPad      = null,
+                                     Func<MouseState>?    readMouse    = null)
         {
             _isWindowActive = isWindowActive;
-            _current    = Keyboard.GetState();
+            _readKeyboard   = readKeyboard ?? Keyboard.GetState;
+            _readPad        = readPad      ?? (() => GamePad.GetState(PlayerIndex.One));
+            _readMouse      = readMouse    ?? Mouse.GetState;
+            _current    = _readKeyboard();
             _previous   = _current;
-            _pad        = GamePad.GetState(PlayerIndex.One);
+            _pad        = _readPad();
             _prevPad    = _pad;
-            _mouse      = Mouse.GetState();
+            _mouse      = _readMouse();
             _prevMouse  = _mouse;
         }
 
@@ -89,11 +101,11 @@ namespace FrostyPlatformer.Engine.MonoGame
         public void Poll()
         {
             _previous   = _current;
-            _current    = Keyboard.GetState();
+            _current    = _readKeyboard();
             _prevPad    = _pad;
-            _pad        = GamePad.GetState(PlayerIndex.One);
+            _pad        = _readPad();
             _prevMouse  = _mouse;
-            _mouse      = Mouse.GetState();
+            _mouse      = _readMouse();
             UpdateJumpButtonState();
         }
 

@@ -1,0 +1,17 @@
+# Samma sak med paus mitt i övergången. Visar pausfelet: kopiorna blir kvar.
+seed 1
+start boss Swarm
+god on
+wait 480
+shot 1-fore
+bosshit 999
+wait 60
+tap p
+wait 10
+tap p
+shot 2-overgang
+wait 1200
+shot 3-efter
+expect act Giant
+expect count DynamicCreatureGiant 1
+expect count DynamicCreatureSwarmCopy 0

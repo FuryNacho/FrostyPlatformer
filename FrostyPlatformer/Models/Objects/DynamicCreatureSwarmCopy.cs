@@ -37,7 +37,7 @@ namespace FrostyPlatformer.Models.Objects
         private const float GlitchIdleLevel  = 0.7f;  // intensitet kopian håller medan den glitchar idle (väntar på poff)
         private const float GlitchStartJitter = 0.6f; // slumpad fördröjning EFTER landning innan glitchen börjar
 
-        private readonly Random _rng = new Random();
+        private readonly Random _rng = GameRandom.Create(nameof(DynamicCreatureSwarmCopy));
         private float _hopTimer;
         private float _animTimer;
         private int   _animFrame;

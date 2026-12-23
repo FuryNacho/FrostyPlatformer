@@ -77,7 +77,7 @@ namespace FrostyPlatformer.Rendering
         /// </summary>
         public static RenderColor Random()
         {
-            var rng = new Random();
+            var rng = GameRandom.Create(nameof(RenderColor));
             return new RenderColor(
                 (byte)rng.Next(256),
                 (byte)rng.Next(256),

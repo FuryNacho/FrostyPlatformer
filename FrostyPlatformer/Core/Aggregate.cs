@@ -49,7 +49,7 @@ namespace FrostyPlatformer.Core
         private string PathSound    => $@"\{MapPath.Resources}\{MapPath.Assets}\{MapPath.Sound}";
         /// <summary>Sätts i Load() — null! före dess (garanterat initierat via Load).</summary>
         public ScriptProcessor Script { get; set; } = null!;
-        private Random Random { get; set; } = new Random();
+        private Random Random { get; set; } = GameRandom.Create(nameof(Aggregate));
 
         /// <summary>null om inställningsfilen saknas vid start — kontrollera före användning.</summary>
         public SettingsObj? Settings { get; set; } = new SettingsObj();
@@ -292,7 +292,7 @@ namespace FrostyPlatformer.Core
             var c = 0;
 
             var idx = 0;
-            Random rand = new Random();
+            Random rand = GameRandom.Create(nameof(ChangeX));
             do
             {
                 idx++;

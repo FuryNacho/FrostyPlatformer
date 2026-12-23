@@ -59,7 +59,7 @@ namespace FrostyPlatformer.Models.Objects
         private const float FootLiftAmp     = 2f;     // px en fot lyfts vid viktförskjutning
         private const float FootIntervalMin = 2.5f, FootIntervalMax = 6f;  // paus mellan fot-skiften
 
-        private readonly Random _rng = new Random();
+        private readonly Random _rng = GameRandom.Create(nameof(DynamicCreatureGiant));
         private float _anchorX, _anchorY;
         private bool  _anchored;
         private float _animTime;
