@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -11,6 +12,10 @@ namespace PlayTest
     /// <summary>Startpunkt. Slutkod: 0 = bra, 1 = skillnad eller missad kontroll, 2 = krasch.</summary>
     internal static class PlayTestMain
     {
+        /// <summary>Utmappens fil med manusets missade kontroller. Skrivs sist, så den visar också att körningen blev klar.</summary>
+        public const string ResultFile = "result.txt";
+        public const string TraceFile  = "trace.csv";
+
         private static int Main(string[] args)
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -20,6 +25,10 @@ namespace PlayTest
                 {
                     ["run", var scenario, var outDir] => Run(scenario, outDir),
                     ["compare", var before, var after] => Compare(before, after),
+                    ["check"]             => Suite.Check(null),
+                    ["check", var filter] => Suite.Check(filter),
+                    ["save"]              => Suite.Save(null),
+                    ["save", var filter]  => Suite.Save(filter),
                     _ => Usage(),
                 };
             }
@@ -32,7 +41,7 @@ namespace PlayTest
 
         private static int Usage()
         {
-            Console.Error.WriteLine("PlayTest run <manus.txt> <utmapp>  |  PlayTest compare <före> <efter>");
+            Console.Error.WriteLine("PlayTest check [filter]  |  save [filter]  |  run <manus.txt> <utmapp>  |  compare <före> <efter>");
             return 2;
         }
 
@@ -40,24 +49,41 @@ namespace PlayTest
         {
             var scenario = new Scenario(scenarioPath);
 
-            // Alla körningar delar samma inställningsmapp, så en i taget. Nästa väntar på sin tur.
-            using var oneAtATime = new System.Threading.Mutex(false, "FrostyPlatformer.PlayTest");
-            try { oneAtATime.WaitOne(); } catch (System.Threading.AbandonedMutexException) { }
+            // Körningar från samma bin-mapp delar inställningar, så en i taget. Nästa väntar på sin tur.
+            // check och save kör från egna kopior av mappen och väntar därför inte på varandra.
+            byte[] folder = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(AppContext.BaseDirectory));
+            using var oneAtATime = WaitForTurn("FrostyPlatformer.PlayTest." + Convert.ToHexString(folder, 0, 8));
 
-            if (Directory.Exists(outDir))
-                foreach (string old in Directory.GetFiles(outDir, "*.png")) File.Delete(old);
             Directory.CreateDirectory(outDir);
+            foreach (string old in Directory.GetFiles(outDir, "*.png")
+                         .Append(Path.Combine(outDir, ResultFile)).Append(Path.Combine(outDir, TraceFile)))
+                File.Delete(old);
 
             UseCleanSettings();
             UseCleanUserMaps(scenario.UserMaps);
             GameRandom.UseSeed(scenario.Seed);   // före spelet: Aggregate skapar slump direkt
 
-            using var game = new ScriptedGame(scenario, outDir);
-            game.Run();
+            using (var game = new ScriptedGame(scenario, outDir))
+            {
+                game.Run();
+                if (!game.Completed) throw new InvalidOperationException("Körningen avbröts innan manuset var klart");
+                return Report(scenario, outDir, game.Failures);
+            }
+        }
 
-            foreach (string failure in game.Failures) Console.WriteLine("FEL  " + failure);
-            Console.WriteLine($"{(game.Failures.Count == 0 ? "OK" : "FEL")}  {scenario.Name} -> {outDir}");
-            return game.Failures.Count == 0 ? 0 : 1;
+        public static System.Threading.Mutex WaitForTurn(string name)
+        {
+            var mutex = new System.Threading.Mutex(false, name);
+            try { mutex.WaitOne(); } catch (System.Threading.AbandonedMutexException) { }
+            return mutex;
+        }
+
+        private static int Report(Scenario scenario, string outDir, List<string> failures)
+        {
+            File.WriteAllLines(Path.Combine(outDir, ResultFile), failures);
+            foreach (string failure in failures) Console.WriteLine("FEL  " + failure);
+            Console.WriteLine($"{(failures.Count == 0 ? "OK" : "FEL")}  {scenario.Name} -> {outDir}");
+            return failures.Count == 0 ? 0 : 1;
         }
 
         // Spelet sparar bredvid sin egen exe. PlayTest har en egen bin-mapp, så spelarens
@@ -87,23 +113,32 @@ namespace PlayTest
 
         private static int Compare(string before, string after)
         {
-            string[] a = File.ReadAllLines(Path.Combine(before, "trace.csv"));
-            string[] b = File.ReadAllLines(Path.Combine(after,  "trace.csv"));
-            bool same = true;
+            var differences = Differences(before, after);
+            foreach (string line in differences) Console.WriteLine(line);
+
+            bool same = differences.Count == 0;
+            Console.WriteLine(same ? $"LIKA  {File.ReadAllLines(Path.Combine(before, TraceFile)).Length - 1} bilder" : "OLIKA");
+            return same ? 0 : 1;
+        }
+
+        /// <summary>Det som skiljer två utmappar, som rader att skriva ut. Tom lista = lika.</summary>
+        public static List<string> Differences(string before, string after)
+        {
+            string[] a = File.ReadAllLines(Path.Combine(before, TraceFile));
+            string[] b = File.ReadAllLines(Path.Combine(after,  TraceFile));
+            var found = new List<string>();
 
             int row = Enumerable.Range(0, Math.Min(a.Length, b.Length)).FirstOrDefault(i => a[i] != b[i], -1);
             if (row >= 0)
             {
-                same = false;
                 string[] names = a[0].Split(','), va = a[row].Split(','), vb = b[row].Split(',');
-                Console.WriteLine($"SKILLNAD först på bild {va[0]}:");
+                found.Add($"SKILLNAD först på bild {va[0]}:");
                 for (int c = 0; c < names.Length; c++)
-                    if (va[c] != vb[c]) Console.WriteLine($"  {names[c]}: {va[c]} -> {vb[c]}");
+                    if (va[c] != vb[c]) found.Add($"  {names[c]}: {va[c]} -> {vb[c]}");
             }
             else if (a.Length != b.Length)
             {
-                same = false;
-                Console.WriteLine($"SKILLNAD i längd: {a.Length - 1} -> {b.Length - 1} bilder");
+                found.Add($"SKILLNAD i längd: {a.Length - 1} -> {b.Length - 1} bilder");
             }
 
             var shots = new[] { before, after }.SelectMany(d => Directory.GetFiles(d, "*.png"))
@@ -112,12 +147,23 @@ namespace PlayTest
             {
                 string fa = Path.Combine(before, shot), fb = Path.Combine(after, shot);
                 if (File.Exists(fa) && File.Exists(fb) && File.ReadAllBytes(fa).AsSpan().SequenceEqual(File.ReadAllBytes(fb))) continue;
-                same = false;
-                Console.WriteLine($"SKILLNAD i skärmdump: {shot}");
+                found.Add($"SKILLNAD i skärmdump: {shot}");
             }
 
-            Console.WriteLine(same ? $"LIKA  {a.Length - 1} bilder" : "OLIKA");
-            return same ? 0 : 1;
+            string[] missedBefore = Missed(before), missedAfter = Missed(after);
+            if (!missedBefore.SequenceEqual(missedAfter))
+            {
+                found.Add("SKILLNAD i missade kontroller:");
+                found.AddRange(missedBefore.Except(missedAfter).Select(m => "  bara före:  " + m));
+                found.AddRange(missedAfter.Except(missedBefore).Select(m => "  bara efter: " + m));
+            }
+            return found;
+        }
+
+        public static string[] Missed(string dir)
+        {
+            string path = Path.Combine(dir, ResultFile);
+            return File.Exists(path) ? File.ReadAllLines(path) : Array.Empty<string>();
         }
     }
 }

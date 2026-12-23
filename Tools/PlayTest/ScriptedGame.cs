@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -46,6 +47,8 @@ namespace PlayTest
         private MonoGameInputProvider _input = null!;
 
         public List<string> Failures { get; } = new();
+        /// <summary>Falskt om körningen avbröts innan manuset var slut, till exempel om fönstret stängdes.</summary>
+        public bool Completed { get; private set; }
 
         public ScriptedGame(Scenario scenario, string outDir)
         {
@@ -79,7 +82,7 @@ namespace PlayTest
 
             while (_framesLeft == 0)
             {
-                if (_next >= _scenario.Steps.Count) { Exit(); return; }
+                if (_next >= _scenario.Steps.Count) { Completed = true; Exit(); return; }
                 Run(_scenario.Steps[_next++]);
             }
 
@@ -254,7 +257,16 @@ namespace PlayTest
         {
             var data = new Color[VirtualScreen.Width * VirtualScreen.Height];
             VirtualScreen.GetData(data);
-            return Hash(MemoryMarshal.AsBytes(data.AsSpan()));
+            return ScreenHash(MemoryMarshal.Cast<Color, ulong>(data));
+        }
+
+        // Skärmen är 8 MB, så SHA256 tog det mesta av körtiden. Här räcker det att upptäcka ändringar:
+        // FNV på 8 byte i taget, där rotationen sprider även de högsta bitarna.
+        private static string ScreenHash(ReadOnlySpan<ulong> words)
+        {
+            ulong hash = 14695981039346656037;
+            foreach (ulong word in words) hash = BitOperations.RotateLeft((hash ^ word) * 1099511628211, 29);
+            return hash.ToString("X16")[..12];
         }
 
         private static string Num(float value) => value.ToString("R", CultureInfo.InvariantCulture);

@@ -3,7 +3,32 @@
 Kör det riktiga spelet i ett fönster, med tangenter från en textfil, fast tid och låst slump.
 Samma manus ger exakt samma körning varje gång. Då syns det direkt om en ändring påverkar spelet.
 
-## Köra
+## Kontrollera allt
+
+Körs från projektets rot. Bygger, kör alla manus (fyra samtidigt, cirka 35 sekunder) och jämför med facit:
+
+```powershell
+dotnet run --project Tools/PlayTest -c Release -- check          # jämför med facit
+dotnet run --project Tools/PlayTest -c Release -- check boss     # bara manus med "boss" i namnet
+dotnet run --project Tools/PlayTest -c Release -- save           # kör och spara som nytt facit
+```
+
+| `check` skriver | Betyder | Slutkod |
+|---|---|---|
+| `LIKA` | Exakt som facit | 0 |
+| `KÄNT FEL` | Manuset missar en kontroll, precis som i facit | 0 |
+| `OLIKA` | Visar första bilden och vilka kolumner, skärmdumpar och missar som skiljer | 1 |
+| `SAKNAR FACIT` | Kör `save` först | 1 |
+| `KRASCH` | Körningen kraschade, avbröts eller tog över 90 sekunder | 2 |
+
+`save` byter inte facit om någon körning kraschade. Utan filter börjar facit om från tomt, så att borttagna manus försvinner.
+Med filter byts bara de valda.
+
+Allt hamnar i `artifacts/playtest/` (inte i git): `facit/`, `senaste/` och `arbetskopior/`. Varje samtidig körning
+går från en egen kopia av PlayTests bin-mapp (cirka 160 MB styck), så att ingen delar inställningar eller egna banor.
+Kopiorna uppdateras vid varje körning och kan raderas när som helst.
+
+## Köra ett manus
 
 ```powershell
 dotnet build Tools/PlayTest/PlayTest.csproj -c Release
@@ -59,4 +84,5 @@ Tangenter: `left right up down`, `space` (hoppa/välj), `enter` (välj), `z` (sp
 - Manus med `MISSLYCKAS i dag` i första raden visar kända fel. De ska börja lyckas när felet är lagat.
 - Ljudet är av. Ljud, känsla och prestanda måste testas på annat sätt.
 - Skärmens kontrollvärden gäller samma dator. Jämför inte mellan två olika datorer.
-- Körningar som startas samtidigt väntar på varandra.
+- Två `run` från samma bin-mapp väntar på varandra, liksom två `check` eller `save`.
+- Efter en ändring i hur `trace.csv` räknas ut måste facit sparas om.
