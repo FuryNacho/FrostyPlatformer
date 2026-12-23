@@ -15,7 +15,7 @@ namespace FrostyPlatformer.Systems
     /// MÖNSTER: Stateful Service (nod-lista injiceras i konstruktorn)
     ///
     /// MOTIVERING:
-    /// Den gamla WorldMapSystem använde en hårdkodad formel (corrX = 3 + (N-1)*3)
+    /// Tidigare användes en hårdkodad formel (corrX = 3 + (N-1)*3)
     /// och konstanter i GameConstants för att avgöra var spelaren befann sig på
     /// världskartan. Det innebar att karttopologin var inbakad i koden — flytta en
     /// nod och koden slutar fungera tyst. TiledWorldMapSystem läser topologin direkt

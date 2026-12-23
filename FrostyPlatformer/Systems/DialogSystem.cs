@@ -22,7 +22,7 @@ namespace FrostyPlatformer.Systems
     ///
     /// ANVÄNDNING:
     /// Skapas en gång i Program.OnCreate() och injiceras via GameServices.Dialog.
-    /// Show() triggas indirekt av skriptsystemet (CommandShowDialog → Program.ShowDialog).
+    /// Show() nås via Program.ShowDialog(), som inget anropar i dag.
     /// </remarks>
     public class DialogSystem : IDialogSystem
     {

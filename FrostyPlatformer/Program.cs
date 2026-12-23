@@ -651,7 +651,7 @@ namespace FrostyPlatformer
         }
 
         /// <summary>
-        /// Anropas av skriptsystemet (CommandShowDialog) för att visa en dialogruta.
+        /// Visar en dialogruta. Inget anropar den i dag.
         /// </summary>
         public void ShowDialog(List<string> listLines) => _dialog.Show(listLines);
 

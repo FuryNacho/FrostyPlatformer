@@ -7,9 +7,9 @@ using FrostyPlatformer.Systems;
 [TestClass]
 public class WorldMapSystemTests
 {
-    private static WorldMapSystem Make() => new WorldMapSystem();
+    // ── Hjälpare ──────────────────────────────────────────────────────────────
 
-    // ── TiledWorldMapSystem — hjälpare ────────────────────────────────────────
+    private static TiledWorldMapSystem Make() => new TiledWorldMapSystem(new List<PlacedObject>());
 
     private static PlacedObject Node(string subType, int tileX, int tileY) => new PlacedObject
     {
@@ -241,6 +241,14 @@ public class WorldMapSystemTests
         Assert.AreEqual(9, tY);
     }
 
+    [TestMethod]
+    public void GetSpawnTile_OutOfRange_ReturnsMaponeNode()
+    {
+        // Värden utanför 1–9 räknas som bana 1.
+        foreach (int stage in new[] { -1, 10 })
+            Assert.AreEqual((5, 8), MakeLinear().GetSpawnTile(stage, 2, 8), $"Stage {stage}");
+    }
+
     // ── GetStageIndex ──────────────────────────────────────────────────────────
 
     [TestMethod]
@@ -279,16 +287,7 @@ public class WorldMapSystemTests
         Assert.AreEqual("mapeight", entry!.Value.MapName);
     }
 
-    [TestMethod]
-    public void GetStageEntry_Stage9_ReturnsMapNine()
-    {
-        var entry = Make().GetStageEntry(9);
-        Assert.IsNotNull(entry);
-        Assert.AreEqual("mapnine", entry!.Value.MapName);
-    }
-
-    // Produktionsklassen (TiledWorldMapSystem) pekar slutnoden till boss-arenan
-    // mapten — frikopplad från legacy-WorldMapSystem som ovan ännu ger mapnine.
+    // Slutnoden leder till bossarenan mapten.
     [TestMethod]
     public void TiledGetStageEntry_Stage9_ReturnsMapTen()
     {
@@ -339,81 +338,5 @@ public class WorldMapSystemTests
         Assert.AreEqual("mapseven", entry!.Value.MapName);
         Assert.AreEqual(3f,  entry.Value.X, 0.001f);
         Assert.AreEqual(18f, entry.Value.Y, 0.001f);
-    }
-
-    // ── GetSpawnPosition ──────────────────────────────────────────────────────
-
-    [TestMethod]
-    public void GetSpawnPosition_Zero_ReturnsDefaultSpawn()
-    {
-        var (x, y) = Make().GetSpawnPosition(0);
-        Assert.AreEqual(3f, x, 0.001f);
-        Assert.AreEqual(8f, y, 0.001f);
-    }
-
-    [TestMethod]
-    public void GetSpawnPosition_One_ReturnsSameAsDefault()
-    {
-        var (x, y) = Make().GetSpawnPosition(1);
-        Assert.AreEqual(3f, x, 0.001f);
-        Assert.AreEqual(8f, y, 0.001f);
-    }
-
-    [TestMethod]
-    public void GetSpawnPosition_Two_ReturnsThreeStepsRight()
-    {
-        var (x, y) = Make().GetSpawnPosition(2);
-        Assert.AreEqual(6f, x, 0.001f);
-        Assert.AreEqual(8f, y, 0.001f);
-    }
-
-    [TestMethod]
-    public void GetSpawnPosition_Eight_ReturnsCorrectPosition()
-    {
-        var (x, y) = Make().GetSpawnPosition(8);
-        Assert.AreEqual(3f + 7 * 3f, x, 0.001f);
-        Assert.AreEqual(8f, y, 0.001f);
-    }
-
-    [TestMethod]
-    public void GetSpawnPosition_Nine_ReturnsCorrectPosition()
-    {
-        var (x, y) = Make().GetSpawnPosition(9);
-        Assert.AreEqual(3f + 8 * 3f, x, 0.001f);
-        Assert.AreEqual(8f, y, 0.001f);
-    }
-
-    [TestMethod]
-    public void GetSpawnPosition_OutOfRange_ReturnsDefaultSpawn()
-    {
-        var sys = Make();
-        var (x10, _) = sys.GetSpawnPosition(10);
-        var (xN,  _) = sys.GetSpawnPosition(-1);
-        Assert.AreEqual(3f, x10, 0.001f);
-        Assert.AreEqual(3f, xN,  0.001f);
-    }
-
-    [TestMethod]
-    public void GetSpawnPosition_AllNineStages_YIsAlwaysEight()
-    {
-        var sys = Make();
-        for (int s = 1; s <= 9; s++)
-        {
-            var (_, y) = sys.GetSpawnPosition(s);
-            Assert.AreEqual(8f, y, 0.001f, $"Stage {s} Y ska vara 8");
-        }
-    }
-
-    [TestMethod]
-    public void GetSpawnPosition_EachStep_IncreasesXByThree()
-    {
-        var sys = Make();
-        for (int s = 2; s <= 9; s++)
-        {
-            var (xPrev, _) = sys.GetSpawnPosition(s - 1);
-            var (xCurr, _) = sys.GetSpawnPosition(s);
-            Assert.AreEqual(3f, xCurr - xPrev, 0.001f,
-                $"X-skillnad mellan stage {s-1} och {s} ska vara 3");
-        }
     }
 }

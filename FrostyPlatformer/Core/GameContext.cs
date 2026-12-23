@@ -33,7 +33,7 @@ namespace FrostyPlatformer.Core
     /// spellägen tar emot GameContext som konstruktor- eller Update-parameter.
     ///
     /// GameContext är ett dataobjekt — ingen logik läggs här. Logik hör hemma
-    /// i system (IGameSystem) eller tillstånd (IGameState).
+    /// i system eller tillstånd (IGameState).
     /// </remarks>
     public class GameContext
     {

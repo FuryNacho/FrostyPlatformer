@@ -910,7 +910,7 @@ namespace FrostyPlatformer.States
             if (_levelObj == null) return;
 
             // Världskartan har ingen traditionell spawn — positionen styrs av SpawnAtWorldMap
-            // i save-datan och WorldMapSystem.GetSpawnPosition(). Spawn-kravet gäller bara
+            // i save-datan och TiledWorldMapSystem.GetSpawnTile(). Spawn-kravet gäller bara
             // vanliga banor där hjälten faktiskt spawnar på en specifik tile.
             bool isWorldMap = _mapId == MapName.WorldMap;
             if (!isWorldMap && !_levelObj.HasSpawn)

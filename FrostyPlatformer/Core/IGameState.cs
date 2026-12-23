@@ -30,7 +30,7 @@ namespace FrostyPlatformer.Core
     {
         /// <summary>
         /// Körs en gång när tillståndet aktiveras. Initialisera tillståndsspecifik
-        /// data och prenumerera på relevanta IEventBus-händelser här.
+        /// data här.
         /// </summary>
         void Enter(GameContext context);
 
@@ -48,8 +48,8 @@ namespace FrostyPlatformer.Core
         void Draw(IRenderContext renderContext, GameContext context);
 
         /// <summary>
-        /// Körs en gång när tillståndet lämnas. Avregistrera IEventBus-prenumerationer
-        /// och städa upp tillståndsspecifika resurser här.
+        /// Körs en gång när tillståndet lämnas. Städa upp tillståndsspecifika
+        /// resurser här.
         /// </summary>
         void Exit(GameContext context);
     }

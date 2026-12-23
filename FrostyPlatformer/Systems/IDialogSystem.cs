@@ -17,7 +17,7 @@ namespace FrostyPlatformer.Systems
     /// bara till interfacet, inte implementationen.
     ///
     /// ANVÄNDNING:
-    /// Show() anropas från Program.ShowDialog() (via CommandShowDialog.Start()).
+    /// Show() anropas från Program.ShowDialog(), som inget anropar i dag.
     /// Render() anropas av GameplayState varje frame när IsActive är true.
     /// Dismiss() + IScriptSystem.CompleteCurrentCommand() anropas av GameplayState
     /// när spelaren trycker confirm — det frigör skriptköns nästa kommando.

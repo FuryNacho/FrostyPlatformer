@@ -17,7 +17,7 @@ namespace FrostyPlatformer.Systems
     ///
     /// ANVÄNDNING:
     /// Anropas från GameplayState varje frame för hjälte och fiender.
-    /// Returnerar CollisionResult — anroparen ansvarar för att reagera på resultatet
+    /// Returnerar en tupel — anroparen ansvarar för att reagera på resultatet
     /// (t.ex. nollställa hastighet, spela ljud, trigga fiende-AI).
     /// </remarks>
     public static class CollisionSystem
