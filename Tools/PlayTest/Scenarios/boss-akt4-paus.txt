@@ -1,4 +1,4 @@
-# Akt 4 med paus när spegeln har rört sig. MISSLYCKAS i dag: spegeln hoppar tillbaka till (22, 10) efter pausen.
+# Akt 4 med paus när spegeln har rört sig. Hon ska stå kvar efter pausen, inte hoppa tillbaka till (22, 10).
 seed 1
 start boss Acceptance
 god on

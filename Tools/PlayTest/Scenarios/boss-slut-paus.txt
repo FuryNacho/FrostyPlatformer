@@ -1,0 +1,25 @@
+# Paus på samma bild som hjälten når spegeln (bild 110). Spegeln ska stå kvar och slutet spelas klart.
+# När slutövergången väl har börjat går det inte att pausa, så det sista trycket på p ska inte göra något.
+seed 1
+start boss Acceptance
+god on
+wait 30
+place 15.65 12
+wait 30
+hold right 40
+wait 9
+expect act Acceptance
+tap p
+expect state PauseState
+expect act Resolved
+expect near DynamicCreatureMirrorScarlet 18.42 11.17 0.1
+shot 1-paus
+tap p
+expect state GameplayState
+expect near DynamicCreatureMirrorScarlet 18.42 11.5 1
+wait 10
+tap p
+expect state GameplayState
+shot 2-overgang
+wait 90
+expect state EnterHighScoreState

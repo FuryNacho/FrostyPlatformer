@@ -1,4 +1,4 @@
-# Samma sak med paus mitt i övergången. Visar pausfelet: kopiorna blir kvar.
+# Samma sak med paus mitt i övergången. Kopiorna ska försvinna även då.
 seed 1
 start boss Swarm
 god on

@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global;
@@ -32,27 +33,32 @@ namespace FrostyPlatformer.States
     /// pausmeny parametrerad av PauseOrigin så att "Resume" alltid återvänder rätt.
     ///
     /// ANVÄNDNING:
-    /// Skapas med ett PauseOrigin. Navigering sker på riktnings-edges (en flytt per
-    /// tryck), så ButtonsHasGoneIdle-flaggan lämnas orörd och Konami-detektorn fungerar
-    /// precis som förr.
+    /// Skapas med ett PauseOrigin. Från en bana skickas även banans GameplayState med, så att
+    /// "Resume" går tillbaka till samma omgång i stället för att börja en ny. Navigering sker på
+    /// riktnings-edges (en flytt per tryck), så ButtonsHasGoneIdle-flaggan lämnas orörd och
+    /// Konami-detektorn fungerar precis som förr.
     /// </remarks>
     internal sealed class PauseState : IGameState
     {
         private readonly GameServices _services;
         private readonly IRenderContext _rc;
         private readonly PauseOrigin _origin;
+        private readonly GameplayState? _pausedGame;   // null när pausen öppnades från världskartan
 
         private readonly List<string> _items;
         private int _selected;
 
         private KonamiObj _konami = new KonamiObj();
 
-        public PauseState(GameServices services, PauseOrigin origin = PauseOrigin.Gameplay)
+        public PauseState(GameServices services, PauseOrigin origin, GameplayState? pausedGame = null)
         {
-            _services = services;
-            _rc       = services.RenderContext;
-            _origin   = origin;
-            _items    = BuildItems(origin);
+            if (origin == PauseOrigin.Gameplay) ArgumentNullException.ThrowIfNull(pausedGame);
+
+            _services   = services;
+            _rc         = services.RenderContext;
+            _origin     = origin;
+            _pausedGame = pausedGame;
+            _items      = BuildItems(origin);
         }
 
         private static List<string> BuildItems(PauseOrigin origin)
@@ -134,7 +140,7 @@ namespace FrostyPlatformer.States
             _services.Input.ButtonsHasGoneIdle = false;
             IGameState next = _origin == PauseOrigin.WorldMap
                 ? new WorldMapState(_services)
-                : new GameplayState(_services);
+                : _pausedGame!;
             _services.StateManager.Transition(next, context);
         }
 

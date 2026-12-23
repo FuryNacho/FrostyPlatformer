@@ -1,0 +1,16 @@
+# Akt 3 med paus medan jätten byggs upp ur energibollen. Uppbyggnaden ska fortsätta, inte börja om.
+seed 1
+start boss Giant
+god on
+wait 35
+expect count DynamicCreatureGiant 0
+shot 1-energibollen
+tap p
+expect state PauseState
+tap p
+shot 2-efter-paus
+wait 15
+shot 3-jatten
+expect state GameplayState
+expect count DynamicCreatureGiant 1
+expect count DynamicCreatureGiantArm 2

@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global;
@@ -27,7 +28,8 @@ namespace FrostyPlatformer.States
     /// ANVÄNDNING:
     /// Aktiveras från WorldMapState när spelaren väljer en bana. Övergår till
     /// GameOverState om Hero.Health &lt; 1 eller PauseState vid Escape/P.
-    /// Ljud och energi-lista initieras i Enter().
+    /// Ett objekt = en omgång på en bana. Enter() startar omgången första gången. Efter en paus
+    /// kommer PauseState tillbaka till samma objekt, och då fortsätter omgången där den var.
     /// </remarks>
     internal sealed class GameplayState : IGameState
     {
@@ -58,6 +60,17 @@ namespace FrostyPlatformer.States
         private readonly EnergiRainObject _energiRain = new EnergiRainObject();
         private readonly Random _rng = GameRandom.Create(nameof(GameplayState));
 
+        // Paus: sätts när pausmenyn öppnas, så att Exit och Enter vet att omgången ska fortsätta.
+        private bool _isPaused;
+        private readonly List<string> _pausedMusic = new();   // det som lät när pausen började
+        private static readonly string[] LevelMusic =
+        {
+            Global.GlobalNamespace.SoundRef.BGSoundGame,
+            Global.GlobalNamespace.SoundRef.BGSoundFinalStage,
+            Global.GlobalNamespace.SoundRef.BGSoundAcceptanceIntro,
+            Global.GlobalNamespace.SoundRef.BGSoundAcceptance,
+        };
+
         public GameplayState(GameServices services)
         {
             _services = services;
@@ -66,6 +79,24 @@ namespace FrostyPlatformer.States
         }
 
         public void Enter(GameContext context)
+        {
+            if (_isPaused) ResumeRound(context);
+            else           StartRound(context);
+        }
+
+        /// <summary>
+        /// Fortsätter omgången efter en paus. Banan, bossen och alla räknare står kvar som de var.
+        /// Bara hjältens fart och hoppknappen nollställs, så att trycket som stänger pausen inte ger ett hopp.
+        /// </summary>
+        private void ResumeRound(GameContext context)
+        {
+            _isPaused = false;
+            foreach (string music in _pausedMusic) _services.Audio.Play(music);
+            _pausedMusic.Clear();
+            ResetControls(context);
+        }
+
+        private void StartRound(GameContext context)
         {
             _services.ClearSwitchedState();
 
@@ -81,6 +112,7 @@ namespace FrostyPlatformer.States
                 context.CollectedEnergiIds.Any(id => id == x.CoinId));
 
             _services.Audio.Stop(Global.GlobalNamespace.SoundRef.BGSoundWorld);
+            StopAct4Music();   // kan ligga pausad kvar efter Quit to Map
             if (context.CurrentLevel?.IsBossArena != true)
             {
                 if (!_services.Audio.IsPlaying(Global.GlobalNamespace.SoundRef.BGSoundGame))
@@ -89,20 +121,43 @@ namespace FrostyPlatformer.States
             else
             {
                 _services.Audio.Stop(Global.GlobalNamespace.SoundRef.BGSoundGame);
-                // Bossong (bossmusiken) gäller akt 1–3. I akt 4 (Acceptans/Resolved) tar det lugna
-                // acceptans-temat vid — starta INTE om bossong där. Vid pause→resume i akt 4
-                // (åter)startar vi istället acceptans-temat så tomrummet förblir fyllt.
-                bool act4 = context.BossPhase?.CurrentAct is BossAct.Acceptance or BossAct.Resolved;
-                if (!act4 && !_services.Audio.IsPlaying(Global.GlobalNamespace.SoundRef.BGSoundFinalStage))
+                // Bossong (bossmusiken) gäller akt 1–3. ManageBossAudio byter till acceptans-temat i akt 4.
+                if (!_services.Audio.IsPlaying(Global.GlobalNamespace.SoundRef.BGSoundFinalStage))
                     _services.Audio.Play(Global.GlobalNamespace.SoundRef.BGSoundFinalStage);
-                else if (act4 && !_services.Audio.IsPlaying(Global.GlobalNamespace.SoundRef.BGSoundAcceptance))
-                    _services.Audio.Play(Global.GlobalNamespace.SoundRef.BGSoundAcceptance);
             }
 
+            ResetControls(context);
+
+            // Slutboss-arena: varje ny omgång får en egen fas-controller. Rensas på världskartan.
+            if (context.CurrentLevel?.IsBossArena == true)
+            {
+                // Dev: BossStartAct hoppar in i en senare akt direkt (default Mirror = hela striden).
+                context.BossPhase = new BossPhaseController(startAct: DevConfig.BossStartAct);
+
+                // Akt 1: bossen ligger idle tills hjälten tar initiativet. Spara spawn-läget
+                // så vi kan upptäcka första rörelsen; dev-hopp förbi akt 1 vaknar direkt.
+                _bossAwake = DevConfig.BossStartAct != BossAct.Mirror;
+                _bossIdleTimer = 0f;
+                _heroSpawnPx = context.Player!.px;
+                _heroSpawnPy = context.Player!.py;
+
+                // Utgå från startakten så första framen inte felaktigt tolkas som ett akt-skifte
+                // och spelar en övergångs-stinger.
+                _prevBossAct = context.BossPhase.CurrentAct;
+            }
+            else
+            {
+                context.BossPhase = null;
+            }
+        }
+
+        /// <summary>Stannar hjälten och glömmer gamla hopptryck. Körs både vid ny omgång och efter paus.</summary>
+        private void ResetControls(GameContext context)
+        {
             context.Player!.vx = 0;
             _enemyJump = 0f;
 
-            // Input-nollställning vid banstart: samma knapp (A/confirm) som startar banan från
+            // Input-nollställning: samma knapp (A/confirm) som startar banan från
             // världskartan hoppar inne i banan (jump triggas på IsConfirmPressed). Utan detta
             // ligger hoppknappen kvar nedtryckt vid spawn och tolkas som ett färskt hopp direkt.
             // Genom att tvinga latchen till "inte släppt sedan ett tryck" kräver vi att knappen
@@ -115,33 +170,6 @@ namespace FrostyPlatformer.States
             _jumpMemory = 0f;
             _allowCoyoteTime = false;
             _tempMemCoyoteCounter = 0;
-
-            // Slutboss-arena: skapa fas-controllern EN gång per fight. Vid pause→resume
-            // körs Enter om (ny GameplayState) — då finns controllern redan och får INTE
-            // återskapas. Rensas på världskartan.
-            if (context.CurrentLevel?.IsBossArena == true)
-            {
-                if (context.BossPhase == null)
-                {
-                    // Dev: BossStartAct hoppar in i en senare akt direkt (default Mirror = hela striden).
-                    context.BossPhase = new BossPhaseController(startAct: DevConfig.BossStartAct);
-
-                    // Akt 1: bossen ligger idle tills hjälten tar initiativet. Spara spawn-läget
-                    // så vi kan upptäcka första rörelsen; dev-hopp förbi akt 1 vaknar direkt.
-                    _bossAwake = DevConfig.BossStartAct != BossAct.Mirror;
-                    _bossIdleTimer = 0f;
-                    _heroSpawnPx = context.Player!.px;
-                    _heroSpawnPy = context.Player!.py;
-                }
-
-                // Utgå från nuvarande akt (ny fight ELLER pause→resume) så första framen inte
-                // felaktigt tolkas som ett akt-skifte och spelar en övergångs-stinger.
-                _prevBossAct = context.BossPhase!.CurrentAct;
-            }
-            else
-            {
-                context.BossPhase = null;
-            }
         }
 
         public void Update(GameContext context, float elapsed)
@@ -378,9 +406,18 @@ namespace FrostyPlatformer.States
                 _services.Dialog.Render(_rc);
         }
 
-        // Stoppa akt 4-ljuden (upptakt + tema) vid varje utgång ur boss-arenan (seger→slutskärm,
-        // död→game over, avhopp, preview). Får aldrig läcka in i nästa skärm. No-op om de inte spelas.
+        // Vid paus pausas musiken, så att den kan fortsätta där den var. Annars stoppas akt 4-ljuden
+        // (upptakt + tema) vid varje utgång ur boss-arenan (seger→slutskärm, död→game over, avhopp,
+        // preview). Får aldrig läcka in i nästa skärm. No-op om de inte spelas.
         public void Exit(GameContext context)
+        {
+            if (!_isPaused) { StopAct4Music(); return; }
+
+            _pausedMusic.AddRange(LevelMusic.Where(_services.Audio.IsPlaying));
+            foreach (string music in _pausedMusic) _services.Audio.Pause(music);
+        }
+
+        private void StopAct4Music()
         {
             _services.Audio.Stop(Global.GlobalNamespace.SoundRef.BGSoundAcceptanceIntro);
             _services.Audio.Stop(Global.GlobalNamespace.SoundRef.BGSoundAcceptance);
@@ -687,7 +724,10 @@ namespace FrostyPlatformer.States
                 else if (context.UserMapSlotId != null)
                     ReturnToUserMaps(context);
                 else
-                    _services.StateManager.Transition(new PauseState(_services, PauseOrigin.Gameplay), context);
+                {
+                    _isPaused = true;
+                    _services.StateManager.Transition(new PauseState(_services, PauseOrigin.Gameplay, this), context);
+                }
                 return;
             }
 
