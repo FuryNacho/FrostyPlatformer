@@ -80,7 +80,7 @@ namespace FrostyPlatformer.Global.GlobalNamespace
     public static class SoundRef
     {
         public const string Jump            = "PAA hopp.wav";
-        public const string Land            = "PAA landa.wav";
+        public const string Land            = "land_thud.wav";
         public const string Damage          = "PAA hoppa pa krak.wav";
         public const string DamageHero      = "PAA traffljud.wav";
         public const string PickUp          = "PAA PLOCKA UPP.wav";

@@ -1,0 +1,11 @@
+# Två energier i rad på bana 2: båda ska höras.
+seed 1
+start map maptwo 2 23
+god on
+place 26 23
+wait 20
+expect energi 0
+expect played PickUp 0
+hold right 45
+expect energi 2
+expect played PickUp 2

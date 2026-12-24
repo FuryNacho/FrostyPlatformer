@@ -1,5 +1,5 @@
 """
-generate_sfx.py — Genererar slutbossens ljudeffekter för FrostyPlatformer.
+generate_sfx.py — Genererar slutbossens ljudeffekter och landningsljudet för FrostyPlatformer.
 
 Syntetiserar riktiga .wav-filer (16-bit PCM, 44100 Hz, mono) i Resources/Assets/Sound/
 genom att skriva ut själva ljudvågen sample för sample — sinus/fyrkant/brus + envelopes.
@@ -27,6 +27,9 @@ Skiva 2:
 
 Skiva 3:
   giant_arrive.wav   — jätten materialiseras (akt 2→3): portal-laddning → snäpp-in-burst
+
+Hjälten:
+  land_thud.wav      — hjälten landar: kort mörk 8-bitarsduns
 
 OBS: Dessa är syntetiserade — avsiktligt enkla och genre-passande. Byt gärna ut mot
 riktiga inspelningar senare; filnamnen (SoundRef) är kontraktet mot koden.
@@ -268,6 +271,27 @@ def build_giant_arrive():
     return out
 
 
+def stepped_triangle(phase):
+    """Trekantsvåg i 16 steg, som basen i gamla 8-bitarsspel. Tar fasen, för tonen glider."""
+    return round((4 * abs(phase - 0.5) - 1) * 8) / 8
+
+
+def build_land_thud():
+    """Hjälten landar: en ton som faller från 220 till 80 Hz plus en dov brusplupp i början.
+    Egen slump, så att bruset i de andra ljuden inte ändras."""
+    rng = random.Random(7)
+    length = 0.10
+    phase = low = 0.0
+    out = []
+    for i in range(dur(length)):
+        t = i / RATE
+        phase += (80 + (220 - 80) * exp_decay(t, 0.022)) / RATE
+        low += 0.15 * (rng.uniform(-1, 1) - low)      # lågpass: tar bort det ljusa ur bruset
+        s = stepped_triangle(phase % 1.0) * exp_decay(t, 0.030) + 0.5 * low * exp_decay(t, 0.02)
+        out.append(s * min(1.0, t / 0.002) * min(1.0, (length - t) / 0.02))
+    return out
+
+
 # ── Huvud ────────────────────────────────────────────────────────────────────
 
 def main():
@@ -306,6 +330,10 @@ def main():
     # Skiva 3 — jätte-ankomst (akt 2→3): portal-laddning → snäpp-in-burst → glitch-gnistor (~1.3s
     # = materialiseringen). Läggs SIST så RNG-strömmen för ovanstående ljud är oförändrad.
     write_wav("giant_arrive.wav",    build_giant_arrive(),    peak=0.95)
+
+    # Hjälten landar. Låg topp: hoppet och energin är också tysta (topp cirka 0,06),
+    # men mörka toner behöver mer för att höras lika mycket.
+    write_wav("land_thud.wav",       build_land_thud(),       peak=0.28)
 
     print("Klart.")
 

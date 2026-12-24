@@ -1,0 +1,10 @@
+# Två hopp i snabb följd: båda ska höras.
+seed 1
+start map mapthree 1 20
+wait 20
+hold space 4
+wait 50
+expect played Jump 1
+hold space 4
+wait 5
+expect played Jump 2

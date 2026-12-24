@@ -1,0 +1,12 @@
+# Två fiender stampas i snabb följd: båda ska höras.
+seed 1
+start map maptwo 2 23
+god on
+wait 20
+above DynamicCreatureEnemyWalrus 1.2
+wait 15
+expect played Damage 1
+wait 25
+above DynamicCreatureEnemyWalrus 1.2
+wait 15
+expect played Damage 2

@@ -1,0 +1,13 @@
+# Hjälten skadas två gånger i snabb följd: båda ska höras.
+seed 1
+start map mapseven 3 18
+wait 10
+health 100
+above DynamicCreatureEnemyFrost 0
+wait 2
+expect played DamageHero 1
+place 3 18
+wait 60
+above DynamicCreatureEnemyFrost 0
+wait 2
+expect played DamageHero 2
