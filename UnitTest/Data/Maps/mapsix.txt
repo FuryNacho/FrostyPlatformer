@@ -1,0 +1,54 @@
+Name=mapsix
+SpritePath=tilesheet_transparent_fall
+Width=256
+Height=25
+IsIcy=False
+IsBossArena=False
+MapSeason=null
+Årstid i spelet=Fall
+GetIndex=0C5B2EA327CA9E7E5797CF4625D04A68C1F59077035381F73F4A08F9D31DA1CA
+GetSolid=978AC68602F28B0E12F8B29160ABA544DA26481B1182534EF17594907B0B3A7F
+Antal objekt=33
+DynamicCreatureEnemyPenguin px=20 py=21 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=28 py=20 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=86 py=20 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=92 py=18 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=174 py=16 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=234 py=20 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyWalrus px=34 py=20 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=58 py=20 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=66 py=20 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=104 py=17 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=126 py=14 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=147 py=17 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=161 py=16 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=166 py=16 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=192 py=19 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=208 py=19 CoinId=0 Name=walrus
+DynamicItem px=19 py=21 CoinId=40 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=21 py=21 CoinId=41 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=29 py=20 CoinId=42 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=30 py=20 CoinId=43 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=33 py=20 CoinId=44 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=41 py=21 CoinId=45 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=42 py=21 CoinId=46 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=51 py=20 CoinId=47 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=68 py=20 CoinId=48 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=102 py=17 CoinId=49 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=152 py=18 CoinId=50 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=174 py=16 CoinId=51 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=197 py=18 CoinId=52 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=198 py=18 CoinId=53 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=199 py=18 CoinId=54 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=245 py=19 CoinId=55 Collectable=0 Collected=False item=ItemEnergi
+Teleport px=253.5 py=18 CoinId=0 MapName=worldmap MapPosX=2 MapPosY=5
+Portal vid StageCompleted=0: StageCompleted=6 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=1: StageCompleted=6 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=2: StageCompleted=6 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=3: StageCompleted=6 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=4: StageCompleted=6 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=5: StageCompleted=6 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=6: StageCompleted=6 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=7: StageCompleted=7 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=8: StageCompleted=8 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=9: StageCompleted=9 SpawnAtWorldMap=6 HasSwitchedState=False kommando=worldmap 2 5

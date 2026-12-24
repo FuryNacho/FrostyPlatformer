@@ -1,0 +1,62 @@
+{
+  "ActivePlayer": {
+    "DateTime": "2020-01-01T00:00:00",
+    "Time": "00:00:00",
+    "IsUsed": false,
+    "HeroEnergi": 7,
+    "StageCompleted": 0,
+    "SpawnAtWorldMap": 1,
+    "ShowEnd": false,
+    "EnergiCollected": []
+  },
+  "AudioOn": false,
+  "EditorAudioOn": false,
+  "SaveSlotsObjs": {
+    "SlotOne": {
+      "DateTime": "2020-01-01T00:00:00",
+      "Time": "00:12:34",
+      "IsUsed": true,
+      "HeroEnergi": 7,
+      "StageCompleted": 8,
+      "SpawnAtWorldMap": 8,
+      "ShowEnd": false,
+      "EnergiCollected": [
+        1,
+        4,
+        5,
+        31,
+        56,
+        77,
+        78,
+        93
+      ]
+    },
+    "SlotTwo": {
+      "DateTime": "2020-01-01T00:00:00",
+      "Time": "00:23:45",
+      "IsUsed": true,
+      "HeroEnergi": 7,
+      "StageCompleted": 3,
+      "SpawnAtWorldMap": 3,
+      "ShowEnd": false,
+      "EnergiCollected": [
+        1,
+        21,
+        31
+      ]
+    },
+    "SlotThree": {
+      "DateTime": "2020-01-01T00:00:00",
+      "Time": "00:00:00",
+      "IsUsed": false,
+      "HeroEnergi": 7,
+      "StageCompleted": 0,
+      "SpawnAtWorldMap": 1,
+      "ShowEnd": false,
+      "EnergiCollected": []
+    }
+  },
+  "Log": false,
+  "Mute": false,
+  "ScreenMode": 0
+}

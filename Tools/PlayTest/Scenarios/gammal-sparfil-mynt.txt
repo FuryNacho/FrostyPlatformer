@@ -1,0 +1,141 @@
+# Gamla sparfiler med tagna mynt (CoinId). Plats 1 har klarat bana 1-8 och tagit första och sista myntet på bana 1, 7 och 8. Plats 2 har klarat bana 1-3.
+seed 1
+settings gammal-sparfil-mynt
+start menu
+wait 30
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap enter
+wait 20
+expect state SettingsState
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 8
+expect energi 8
+expect near DynamicCreatureHero 18 9 0.01
+# Bana 8 har mynt 78-93, 78 och 93 är tagna
+tap enter
+wait 40
+expect state GameplayState
+expect map mapeight
+expect count DynamicItem 14
+expect energi 8
+shot 1-bana8
+tap p
+wait 10
+expect state PauseState
+tap down
+tap enter
+wait 40
+expect state WorldMapState
+# Bana 7 har mynt 56-77, 56 och 77 är tagna
+tap left
+wait 60
+expect near DynamicCreatureHero 16 9 0.01
+tap enter
+wait 40
+expect map mapseven
+expect count DynamicItem 20
+expect energi 8
+shot 2-bana7
+tap p
+wait 10
+expect state PauseState
+tap down
+tap enter
+wait 40
+expect state WorldMapState
+tap left
+wait 60
+expect near DynamicCreatureHero 14 9 0.01
+tap left
+wait 60
+expect near DynamicCreatureHero 12 9 0.01
+tap left
+wait 60
+expect near DynamicCreatureHero 10 9 0.01
+tap left
+wait 60
+expect near DynamicCreatureHero 8 9 0.01
+tap left
+wait 60
+expect near DynamicCreatureHero 6 9 0.01
+tap left
+wait 60
+expect near DynamicCreatureHero 4 9 0.01
+# Bana 1 har mynt 1-4. Kvar är 2 och 3
+tap enter
+wait 40
+expect map mapone
+expect count DynamicItem 2
+expect near DynamicItem 25 23 0.01
+expect near DynamicItem 43 22 0.01
+expect energi 8
+# Ta mynt 2
+place 25 23
+wait 20
+expect energi 9
+expect count DynamicItem 1
+shot 3-bana1-mynt2
+tap p
+wait 10
+expect state PauseState
+tap down
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 8
+# Mynt 2 är borta även nästa gång
+tap enter
+wait 40
+expect map mapone
+expect count DynamicItem 1
+expect near DynamicItem 43 22 0.01
+expect energi 9
+shot 4-bana1-igen
+tap p
+wait 10
+expect state PauseState
+tap down
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 8
+# Plats 2
+tap p
+wait 10
+tap down
+tap down
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap enter
+wait 20
+expect state SettingsState
+tap down
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 3
+expect energi 3
+expect near DynamicCreatureHero 8 9 0.01
+tap right
+wait 60
+expect near DynamicCreatureHero 10 9 0.01
+# Bana 5 är låst: hjälten står kvar vid bana 4
+tap right
+wait 60
+expect near DynamicCreatureHero 10 9 0.01
+shot 5-bana5-last
+# Bana 4 har mynt 21-31, 21 och 31 är tagna
+tap enter
+wait 40
+expect state GameplayState
+expect map mapfour
+expect count DynamicItem 9
+expect energi 3
+shot 6-bana4

@@ -1,0 +1,12 @@
+Name=mapten
+SpritePath=tilesheet_boss
+Width=36
+Height=16
+IsIcy=True
+IsBossArena=True
+MapSeason=null
+Årstid i spelet=Boss
+GetIndex=16CE86BE6A9EB0F9D816EA7D7E5F8D87554885D0F4C67247A1EF4F32FCAEE1F8
+GetSolid=7C53233760A21D93B28EAA86D7F9855FE59F1ADF741A132CB271FC00DBC63227
+Antal objekt=1
+DynamicCreatureMirrorScarlet px=22 py=10 CoinId=0 Accepting=False Active=True Angry=False Arena=banan själv ExitInProgress=False

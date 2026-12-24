@@ -1,0 +1,102 @@
+Name=mapseven
+SpritePath=tilesheet_transparent_winter
+Width=320
+Height=25
+IsIcy=True
+IsBossArena=False
+MapSeason=null
+Årstid i spelet=Winter
+GetIndex=E4D7711CBD030D6AC9AF6BF6969D9ED5E8A76860EB3399C1DA296746F5E25A94
+GetSolid=3FD5262DB75380AE37CC7D64BAC21C758A5CB61A66EA56A31000B7C72AAB73D2
+Antal objekt=81
+DynamicCreatureEnemyPenguin px=49 py=18 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=93 py=16 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=187 py=19 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=204 py=14 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=220 py=11 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=223 py=13 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=239 py=12 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=268 py=18 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=274 py=20 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=299 py=20 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=315 py=20 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=231 py=6 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=254 py=6 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=237 py=3 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=37 py=7 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=62 py=7 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyFrost px=22 py=19 CoinId=0 FromCor=18 Name=frost ToCor=28
+DynamicCreatureEnemyFrost px=65 py=19 CoinId=0 FromCor=65 Name=frost ToCor=67
+DynamicCreatureEnemyFrost px=40 py=17 CoinId=0 FromCor=36 Name=frost ToCor=46
+DynamicCreatureEnemyFrost px=98 py=18 CoinId=0 FromCor=96 Name=frost ToCor=105
+DynamicCreatureEnemyFrost px=157 py=17 CoinId=0 FromCor=151 Name=frost ToCor=162
+DynamicCreatureEnemyFrost px=165 py=18 CoinId=0 FromCor=163 Name=frost ToCor=169
+DynamicCreatureEnemyFrost px=104 py=7 CoinId=0 FromCor=104 Name=frost ToCor=106
+DynamicCreatureEnemyFrost px=89 py=8 CoinId=0 FromCor=89 Name=frost ToCor=93
+DynamicCreatureEnemyFrost px=72 py=9 CoinId=0 FromCor=71 Name=frost ToCor=74
+DynamicCreatureEnemyFrost px=74 py=9 CoinId=0 FromCor=74 Name=frost ToCor=78
+DynamicCreatureEnemyFrost px=65 py=9 CoinId=0 FromCor=65 Name=frost ToCor=67
+DynamicCreatureEnemyFrost px=44 py=6 CoinId=0 FromCor=43 Name=frost ToCor=50
+DynamicCreatureEnemyFrost px=19 py=7 CoinId=0 FromCor=17 Name=frost ToCor=20
+DynamicCreatureEnemyFrost px=149 py=9 CoinId=0 FromCor=149 Name=frost ToCor=161
+DynamicCreatureEnemyFrost px=179 py=5 CoinId=0 FromCor=177 Name=frost ToCor=181
+DynamicCreatureEnemyFrost px=234 py=11 CoinId=0 FromCor=234 Name=frost ToCor=236
+DynamicCreatureEnemyFrost px=298 py=4 CoinId=0 FromCor=298 Name=frost ToCor=302
+DynamicCreatureEnemyWalrus px=32 py=19 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=101 py=14 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=110 py=21 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=112 py=21 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=127 py=20 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=143 py=19 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=160 py=17 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=176 py=19 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=121 py=9 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=138 py=8 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=172 py=7 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=186 py=4 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=202 py=6 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=214 py=7 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=223 py=19 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=247 py=14 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=260 py=15 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=278 py=21 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=294 py=21 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=245 py=3 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=291 py=4 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=126 py=3 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=97 py=7 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=55 py=6 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=7 py=10 CoinId=0 Name=walrus
+DynamicItem px=205 py=14 CoinId=56 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=182 py=16 CoinId=57 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=174 py=19 CoinId=58 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=159 py=17 CoinId=59 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=158 py=17 CoinId=60 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=147 py=20 CoinId=61 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=131 py=23 CoinId=62 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=132 py=23 CoinId=63 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=110 py=21 CoinId=64 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=94 py=15 CoinId=65 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=83 py=20 CoinId=66 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=49 py=18 CoinId=67 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=118 py=11 CoinId=68 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=119 py=11 CoinId=69 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=158 py=7 CoinId=70 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=192 py=7 CoinId=71 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=226 py=15 CoinId=72 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=250 py=15 CoinId=73 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=317 py=20 CoinId=74 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=233 py=6 CoinId=75 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=256 py=6 CoinId=76 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=1 py=7 CoinId=77 Collectable=0 Collected=False item=ItemEnergi
+Teleport px=315.5 py=7 CoinId=0 MapName=worldmap MapPosX=2 MapPosY=5
+Portal vid StageCompleted=0: StageCompleted=7 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=1: StageCompleted=7 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=2: StageCompleted=7 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=3: StageCompleted=7 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=4: StageCompleted=7 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=5: StageCompleted=7 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=6: StageCompleted=7 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=7: StageCompleted=7 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=8: StageCompleted=8 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=9: StageCompleted=9 SpawnAtWorldMap=7 HasSwitchedState=False kommando=worldmap 2 5

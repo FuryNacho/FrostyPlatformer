@@ -1,0 +1,95 @@
+Name=mapeight
+SpritePath=tilesheet_transparent_winter
+Width=384
+Height=50
+IsIcy=True
+IsBossArena=False
+MapSeason=null
+Årstid i spelet=Winter
+GetIndex=6E01FCB21A336A69AA4CEA29AEFA4EDFDD66EF9092798DDFD411B70F821BFE64
+GetSolid=15A1124EBE9D64DA7D51C9656F68253F8E3A3D3F60A1042FA6023F9A59C414B4
+Antal objekt=74
+DynamicCreatureEnemyWalrus px=64 py=41 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=80 py=43 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=69 py=47 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=43 py=47 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=22 py=47 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=106 py=47 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=130 py=43 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=364 py=47 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=171 py=43 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=184 py=47 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=200 py=46 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=245 py=45 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=229 py=45 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=67 py=36 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=118 py=29 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=161 py=27 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=174 py=34 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=205 py=29 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=343 py=24 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=312 py=21 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=212 py=22 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=189 py=14 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=205 py=2 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=247 py=4 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=297 py=4 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=306 py=4 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=341 py=6 CoinId=0 Name=walrus
+DynamicCreatureEnemyPenguin px=94 py=46 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=100 py=46 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=114 py=44 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=145 py=39 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=147 py=42 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=219 py=44 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=295 py=43 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=89 py=32 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=108 py=30 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=147 py=26 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=286 py=23 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=256 py=23 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=203 py=9 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=231 py=8 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=257 py=2 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=270 py=9 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=286 py=4 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=328 py=2 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=332 py=2 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=341 py=14 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=341 py=14 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyFrost px=26 py=42 CoinId=0 FromCor=26 Name=frost ToCor=28
+DynamicCreatureEnemyFrost px=44 py=42 CoinId=0 FromCor=44 Name=frost ToCor=46
+DynamicCreatureEnemyFrost px=266 py=44 CoinId=0 FromCor=266 Name=frost ToCor=271
+DynamicCreatureEnemyFrost px=314 py=43 CoinId=0 FromCor=314 Name=frost ToCor=317
+DynamicCreatureEnemyFrost px=357 py=23 CoinId=0 FromCor=356 Name=frost ToCor=360
+DynamicCreatureEnemyFrost px=220 py=2 CoinId=0 FromCor=220 Name=frost ToCor=225
+DynamicCreatureEnemyFrost px=256 py=7 CoinId=0 FromCor=256 Name=frost ToCor=261
+DynamicCreatureEnemyFrost px=362 py=6 CoinId=0 FromCor=362 Name=frost ToCor=366
+DynamicCreatureEnemyFrost px=353 py=7 CoinId=0 FromCor=351 Name=frost ToCor=355
+DynamicItem px=36 py=42 CoinId=78 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=45 py=42 CoinId=79 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=66 py=36 CoinId=80 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=79 py=32 CoinId=81 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=119 py=29 CoinId=82 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=126 py=27 CoinId=83 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=154 py=26 CoinId=84 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=180 py=31 CoinId=85 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=192 py=28 CoinId=86 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=201 py=24 CoinId=87 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=195 py=20 CoinId=88 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=185 py=18 CoinId=89 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=189 py=14 CoinId=90 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=200 py=10 CoinId=91 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=274 py=4 CoinId=92 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=371 py=14 CoinId=93 Collectable=0 Collected=False item=ItemEnergi
+Teleport px=377.5 py=8 CoinId=0 MapName=worldmap MapPosX=2 MapPosY=5
+Portal vid StageCompleted=0: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=True kommando=worldmap 2 5
+Portal vid StageCompleted=1: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=True kommando=worldmap 2 5
+Portal vid StageCompleted=2: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=True kommando=worldmap 2 5
+Portal vid StageCompleted=3: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=True kommando=worldmap 2 5
+Portal vid StageCompleted=4: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=True kommando=worldmap 2 5
+Portal vid StageCompleted=5: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=True kommando=worldmap 2 5
+Portal vid StageCompleted=6: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=True kommando=worldmap 2 5
+Portal vid StageCompleted=7: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=True kommando=worldmap 2 5
+Portal vid StageCompleted=8: StageCompleted=8 SpawnAtWorldMap=8 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=9: StageCompleted=9 SpawnAtWorldMap=8 HasSwitchedState=False kommando=worldmap 2 5

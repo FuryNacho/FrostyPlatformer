@@ -1,0 +1,37 @@
+Name=maptwo
+SpritePath=tilesheet_transparent_spring
+Width=128
+Height=25
+IsIcy=False
+IsBossArena=False
+MapSeason=null
+Årstid i spelet=Spring
+GetIndex=C61CFBE7AC034ED293B1EB443AEE0A6E7BCD4FA288AB9CDE76378BA8083D9A50
+GetSolid=BF74E1928304AF50466293CAECD7E181279C56F00951415F2440D13E058DC81E
+Antal objekt=16
+Teleport px=125.5 py=23 CoinId=0 MapName=worldmap MapPosX=2 MapPosY=3
+DynamicCreatureEnemyWalrus px=8 py=22 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=20 py=13 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=87 py=21 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=93 py=22 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=100 py=22 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=111 py=18 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=47 py=22 CoinId=0 Name=walrus
+DynamicItem px=29 py=23 CoinId=5 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=30 py=23 CoinId=6 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=31 py=23 CoinId=7 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=32 py=23 CoinId=8 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=65 py=18 CoinId=9 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=97 py=23 CoinId=10 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=98 py=23 CoinId=11 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=40 py=18 CoinId=12 Collectable=0 Collected=False item=ItemEnergi
+Portal vid StageCompleted=0: StageCompleted=2 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=1: StageCompleted=2 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=2: StageCompleted=2 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=3: StageCompleted=3 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=4: StageCompleted=4 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=5: StageCompleted=5 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=6: StageCompleted=6 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=7: StageCompleted=7 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=8: StageCompleted=8 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=9: StageCompleted=9 SpawnAtWorldMap=2 HasSwitchedState=False kommando=worldmap 2 3

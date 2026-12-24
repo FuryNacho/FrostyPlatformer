@@ -1,0 +1,38 @@
+Name=mapthree
+SpritePath=tilesheet_transparent_summer
+Width=192
+Height=25
+IsIcy=False
+IsBossArena=False
+MapSeason=null
+Årstid i spelet=Summer
+GetIndex=130942B3DADA3C5C0D8E42A0D6F81F4D501B1E515AB331ED9FF7A2D4AC8A8122
+GetSolid=F0BFC337144098818EC9D3FEC5716FB660298A835E393FF85C2DE2AA6148BEF0
+Antal objekt=17
+Teleport px=187.5 py=3 CoinId=0 MapName=worldmap MapPosX=2 MapPosY=5
+DynamicItem px=31 py=23 CoinId=13 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=32 py=23 CoinId=14 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=33 py=23 CoinId=15 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=34 py=23 CoinId=16 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=189 py=17 CoinId=17 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=172 py=19 CoinId=18 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=155 py=22 CoinId=19 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=83 py=8 CoinId=20 Collectable=0 Collected=False item=ItemEnergi
+DynamicCreatureEnemyPenguin px=20 py=22 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=45 py=18 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=53 py=18 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=86 py=9 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=105 py=13 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=110 py=12 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=162 py=8 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=176 py=7 CoinId=0 Name=BadPeng
+Portal vid StageCompleted=0: StageCompleted=3 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=1: StageCompleted=3 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=2: StageCompleted=3 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=3: StageCompleted=3 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=4: StageCompleted=4 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=5: StageCompleted=5 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=6: StageCompleted=6 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=7: StageCompleted=7 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=8: StageCompleted=8 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=9: StageCompleted=9 SpawnAtWorldMap=3 HasSwitchedState=False kommando=worldmap 2 5

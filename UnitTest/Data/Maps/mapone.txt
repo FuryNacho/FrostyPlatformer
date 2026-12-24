@@ -1,0 +1,27 @@
+Name=mapone
+SpritePath=tilesheet_transparent_spring
+Width=64
+Height=25
+IsIcy=False
+IsBossArena=False
+MapSeason=null
+Årstid i spelet=Spring
+GetIndex=2D3DE81F33671712CA410B8C4AEACF160485A43A2E05C4A04ADFC4ABC82AF8F3
+GetSolid=138CD0EA640394087E597C2B93E2958D9314B84B3477C6747EDA69B62CD064BC
+Antal objekt=6
+Teleport px=57.5 py=20 CoinId=0 MapName=worldmap MapPosX=2 MapPosY=3
+DynamicCreatureEnemyWalrus px=37 py=21 CoinId=0 Name=walrus
+DynamicItem px=20 py=23 CoinId=1 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=25 py=23 CoinId=2 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=43 py=22 CoinId=3 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=47 py=22 CoinId=4 Collectable=0 Collected=False item=ItemEnergi
+Portal vid StageCompleted=0: StageCompleted=1 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=1: StageCompleted=1 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=2: StageCompleted=2 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=3: StageCompleted=3 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=4: StageCompleted=4 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=5: StageCompleted=5 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=6: StageCompleted=6 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=7: StageCompleted=7 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=8: StageCompleted=8 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3
+Portal vid StageCompleted=9: StageCompleted=9 SpawnAtWorldMap=1 HasSwitchedState=False kommando=worldmap 2 3

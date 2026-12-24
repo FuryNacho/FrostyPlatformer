@@ -1,0 +1,46 @@
+Name=mapfive
+SpritePath=tilesheet_transparent_fall
+Width=192
+Height=50
+IsIcy=False
+IsBossArena=False
+MapSeason=null
+Årstid i spelet=Fall
+GetIndex=4F32F5765737C3E7A6F92E45019EEE9D4CD777C23069C455FAACA04A53A3C3FB
+GetSolid=41B10A7118B5E047EB5F6C9DDDFCD95A93E6657343828CCE34CB13BA18B910C9
+Antal objekt=25
+DynamicCreatureEnemyPenguin px=152 py=35 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=84 py=30 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=109 py=27 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=96 py=18 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=104 py=17 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=142 py=16 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyWalrus px=26 py=35 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=49 py=39 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=90 py=43 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=120 py=46 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=157 py=47 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=131 py=38 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=116 py=23 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=116 py=16 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=164 py=19 CoinId=0 Name=walrus
+DynamicCreatureEnemyWalrus px=181 py=18 CoinId=0 Name=walrus
+DynamicItem px=56 py=40 CoinId=32 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=141 py=48 CoinId=33 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=143 py=36 CoinId=34 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=115 py=36 CoinId=35 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=86 py=30 CoinId=36 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=99 py=18 CoinId=37 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=140 py=15 CoinId=38 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=183 py=17 CoinId=39 Collectable=0 Collected=False item=ItemEnergi
+Teleport px=188.5 py=17 CoinId=0 MapName=worldmap MapPosX=2 MapPosY=5
+Portal vid StageCompleted=0: StageCompleted=5 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=1: StageCompleted=5 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=2: StageCompleted=5 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=3: StageCompleted=5 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=4: StageCompleted=5 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=5: StageCompleted=5 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=6: StageCompleted=6 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=7: StageCompleted=7 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=8: StageCompleted=8 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=9: StageCompleted=9 SpawnAtWorldMap=5 HasSwitchedState=False kommando=worldmap 2 5

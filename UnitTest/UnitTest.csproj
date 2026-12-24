@@ -20,4 +20,8 @@
     <ProjectReference Include="..\FrostyPlatformer.Shared\FrostyPlatformer.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Data\Maps\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,56 @@
+Name=mapfour
+SpritePath=tilesheet_transparent_summer
+Width=192
+Height=25
+IsIcy=False
+IsBossArena=False
+MapSeason=null
+Årstid i spelet=Summer
+GetIndex=984B9B1304D16BC18AA5D6F497D81CFB2BC8B95E90BC6F6C05C73E73F275C697
+GetSolid=C695AE2F41A30B10DC16A21EF4825624ACDBD7787A79CAFDDAE4ECDB61B8F3FE
+Antal objekt=35
+DynamicCreatureEnemyPenguin px=17 py=4 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=30 py=10 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=37 py=7 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=48 py=9 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=70 py=7 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=86 py=9 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=98 py=10 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=121 py=8 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=131 py=4 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=168 py=6 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=35 py=15 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=36 py=20 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=46 py=19 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=66 py=14 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=58 py=14 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=47 py=13 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=185 py=13 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=176 py=15 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=168 py=17 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=139 py=20 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=124 py=18 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=106 py=18 CoinId=0 Name=BadPeng
+DynamicCreatureEnemyPenguin px=96 py=16 CoinId=0 Name=BadPeng
+DynamicItem px=16 py=21 CoinId=21 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=17 py=21 CoinId=22 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=18 py=21 CoinId=23 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=19 py=21 CoinId=24 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=74 py=15 CoinId=25 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=103 py=11 CoinId=26 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=121 py=13 CoinId=27 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=122 py=13 CoinId=28 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=127 py=3 CoinId=29 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=190 py=3 CoinId=30 Collectable=0 Collected=False item=ItemEnergi
+DynamicItem px=157 py=18 CoinId=31 Collectable=0 Collected=False item=ItemEnergi
+Teleport px=183.5 py=4 CoinId=0 MapName=worldmap MapPosX=2 MapPosY=5
+Portal vid StageCompleted=0: StageCompleted=4 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=1: StageCompleted=4 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=2: StageCompleted=4 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=3: StageCompleted=4 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=4: StageCompleted=4 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=5: StageCompleted=5 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=6: StageCompleted=6 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=7: StageCompleted=7 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=8: StageCompleted=8 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
+Portal vid StageCompleted=9: StageCompleted=9 SpawnAtWorldMap=4 HasSwitchedState=False kommando=worldmap 2 5
