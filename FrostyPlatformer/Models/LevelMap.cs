@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.IO;
 using FrostyPlatformer.Commands;
@@ -30,12 +31,18 @@ namespace FrostyPlatformer.Models
     public class LevelMap : Map
     {
         private readonly LevelObj _level;
+        private readonly Func<SaveSlot> _activePlayer;
 
         /// <summary>Läser banfilen med det namnet och bygger banan.</summary>
         /// <param name="mapName">Banans namn ur <see cref="MapName"/>. Samma som filens namn.</param>
+        /// <param name="activePlayer">
+        /// Hämtar den aktiva spelarens framsteg. Frågas varje gång: objektet byts ut när ett spel börjar eller laddas.
+        /// </param>
         /// <exception cref="InvalidDataException">Banfilen saknas eller är trasig.</exception>
-        public LevelMap(string mapName, IAssets assets, IEnemyFactory enemyFactory, IItemFactory itemFactory)
+        public LevelMap(string mapName, IAssets assets, IEnemyFactory enemyFactory, IItemFactory itemFactory,
+                        Func<SaveSlot> activePlayer)
         {
+            _activePlayer = activePlayer;
             Assets       = assets;
             EnemyFactory = enemyFactory;
             ItemFactory  = itemFactory;
@@ -70,9 +77,9 @@ namespace FrostyPlatformer.Models
             return false;
         }
 
-        private static void SaveProgress(int stage)
+        private void SaveProgress(int stage)
         {
-            var player = Aggregate.Instance.Settings!.ActivePlayer;
+            var player = _activePlayer();
             if (player.StageCompleted < stage)
             {
                 player.StageCompleted = stage;

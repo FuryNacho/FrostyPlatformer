@@ -70,6 +70,8 @@ namespace FrostyPlatformer
         private IDialogSystem           _dialog        = null!;
         private IWorldMapSystem         _worldMapSystem  = null!;
         private ISaveLoadSystem         _saveLoadSystem  = null!;
+        private ISettingsService        _settings        = null!;
+        private Core.ReadWrite          _readWrite       = null!;
 
         // ── Tillståndsmaskin ──────────────────────────────────────────────────
         private States.GameStateManager _stateManager = null!;
@@ -205,7 +207,9 @@ namespace FrostyPlatformer
         {
             Window.ClientSizeChanged += OnClientSizeChanged;
 
-            Core.Aggregate.Instance.Load(this);
+            _readWrite = new Core.ReadWrite();
+            _settings  = new SettingsService(_readWrite);   // först: kan slå på loggen för allt som läses efteråt
+            Core.Aggregate.Instance.Load(this, _readWrite, () => _settings.ActivePlayer);
 
             var wmLevelObj  = Core.Aggregate.Instance.GetMapData(MapName.WorldMap);
             var stopPoints  = wmLevelObj?.Objects
@@ -214,7 +218,7 @@ namespace FrostyPlatformer
             _worldMapSystem = new TiledWorldMapSystem(stopPoints);
             _saveLoadSystem = new SaveLoadSystem(
                 _context,
-                new SaveGameRepository(),
+                new SaveGameRepository(_settings),
                 () => _runningTime = TimeSpan.Zero);
 
             ActualTotalTime = new TimeSpan();
@@ -249,7 +253,7 @@ namespace FrostyPlatformer
             _stateManager = new States.GameStateManager();
 
             string mapDataRoot  = System.IO.Path.Combine(
-                Core.Aggregate.Instance.ReadWrite.GetRoot,
+                _readWrite.GetRoot,
                 "Resources", "Assets", "MapData");
             string gameMapsPath = System.IO.Path.Combine(mapDataRoot, "Tiled");
             string userMapsPath = System.IO.Path.Combine(mapDataRoot, "UserMaps");
@@ -259,7 +263,7 @@ namespace FrostyPlatformer
                 _audioSystem,
                 new ScoreSystem(),
                 new ScriptSystem(),
-                new SettingsService(),
+                _settings,
                 Core.Aggregate.Instance,
                 new Systems.TiledMapRepository(gameMapsPath),
                 new Systems.TiledMapRepository(userMapsPath, scanDirectory: true),
@@ -267,7 +271,7 @@ namespace FrostyPlatformer
                 _worldMapSystem,
                 _saveLoadSystem,
                 new Systems.ParallaxSystem(),
-                new Systems.UserMapScoreRepository(Core.Aggregate.Instance.ReadWrite),
+                new Systems.UserMapScoreRepository(_readWrite),
                 (mapName, x, y) => ChangeMap(mapName, x, y),
                 Reset,
                 () => Exit(),
@@ -493,7 +497,7 @@ namespace FrostyPlatformer
             // ── Parallax-bakgrundslager ──────────────────────────────────────────
             // Bilderna är 512×224 spelpixlar (PNG med alpha-kanal för mid-lager).
             // Sökvägen byggs direkt utan att gå via Aggregate — samma rot som övriga sprites.
-            var bgPath = System.IO.Path.Combine(agg.ReadWrite.GetRoot,
+            var bgPath = System.IO.Path.Combine(_readWrite.GetRoot,
                                                 "Resources", "Assets", "Sprites");
             void RegBg(Rendering.SpriteId id, string file)
                 => _renderContext.RegisterSprite(id,
@@ -518,7 +522,7 @@ namespace FrostyPlatformer
 
         private void RegisterSounds()
         {
-            var root     = Core.Aggregate.Instance.ReadWrite.GetRoot;
+            var root     = _readWrite.GetRoot;
             var soundDir = System.IO.Path.Combine(root, "Resources", "Assets", "Sound");
 
             void Reg(string soundRef, bool isLooped = false, float volume = 1f,
@@ -564,7 +568,7 @@ namespace FrostyPlatformer
             Reg(SoundRef.EditorMusicMiddle, isLooped: false,
                 volume: GameConstants.EditorMusicVolume, isEditorMusic: true);
 
-            if (Core.Aggregate.Instance.Settings?.AudioOn == true)
+            if (_settings.AudioOn)
                 _audioSystem.UnMute();
             else
                 _audioSystem.Mute();
@@ -574,12 +578,12 @@ namespace FrostyPlatformer
 
         private void Reset()
         {
-            Core.Aggregate.Instance.Settings!.ActivePlayer = new SaveSlot();
-            Hero.Health = Core.Aggregate.Instance.Settings.ActivePlayer.HeroEnergi;
+            _settings.ActivePlayer = new SaveSlot();
+            Hero.Health = _settings.ActivePlayer.HeroEnergi;
             ActualTotalTime = new TimeSpan();
             _runningTime    = TimeSpan.Zero;
             RightToAccessPodium = true;
-            Core.Aggregate.Instance.Settings.ActivePlayer.StageCompleted = 0;
+            _settings.ActivePlayer.StageCompleted = 0;
             EnergiIdLista = new HashSet<int>();
 
             // Dev-genväg: starta med full hälsa (HeroEnergi, visas som "%" i HUD:en) istället
@@ -599,7 +603,7 @@ namespace FrostyPlatformer
             var map = Core.Aggregate.Instance.GetMap(MapName);
             if (map == null)
             {
-                Core.Aggregate.Instance.ReadWrite.WriteToLog($"ChangeMap: kartan '{MapName}' finns inte.");
+                _readWrite.WriteToLog($"ChangeMap: kartan '{MapName}' finns inte.");
                 throw new ArgumentException($"Kartan '{MapName}' är inte laddad.", nameof(MapName));
             }
             CurrentMap = map;

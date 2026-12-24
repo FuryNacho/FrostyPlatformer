@@ -4,22 +4,17 @@ using FrostyPlatformer.Models;
 namespace FrostyPlatformer.Systems
 {
     /// <summary>
-    /// Abstraherar läsning och skrivning av spelinställningar och sparade spel.
-    /// Tillåter states att komma åt inställningar utan att känna till Aggregate.Instance.
+    /// Spelets inställningar, den aktiva spelaren och sparplatserna.
     /// </summary>
     /// <remarks>
     /// MÖNSTER: Dependency Inversion (Facade)
     ///
     /// MOTIVERING:
-    /// States läste och skrev tidigare direkt mot Aggregate.Instance.Settings — ett
-    /// singleton-beroende som sprids i SettingsState, WorldMapState och EndState.
-    /// ISettingsService exponerar enbart de operationer states behöver och döljer
-    /// att data lagras i Aggregate och persisteras via ReadWrite.
+    /// States och SaveGameRepository behöver värdena men inte veta att de ligger i en fil.
+    /// Testerna kan därför använda FakeSettingsService, utan disk.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Program.OnCreate() som new SettingsService() och injiceras via
-    /// GameServices.Settings. States anropar _services.Settings.AudioOn,
-    /// _services.Settings.ActivePlayer m.fl. utan Aggregate-referens.
+    /// Program.Initialize skapar en SettingsService. States når den genom GameServices.Settings.
     /// </remarks>
     public interface ISettingsService
     {
@@ -32,8 +27,11 @@ namespace FrostyPlatformer.Systems
         /// <summary>Valt fönsterläge (null = inget val gjort). Ändring sparas inte automatiskt — anropa Save() efteråt.</summary>
         ScreenMode? ScreenMode { get; set; }
 
-        /// <summary>Den aktiva spelarens spardata (stage, spawn, flaggor m.m.).</summary>
-        SaveSlot ActivePlayer { get; }
+        /// <summary>
+        /// Den aktiva spelarens spardata (stage, spawn, flaggor m.m.). Objektet byts ut när ett spel
+        /// börjar om eller laddas, så hämta det varje gång i stället för att spara undan det.
+        /// </summary>
+        SaveSlot ActivePlayer { get; set; }
 
         /// <summary>Alla tre sparslottar.</summary>
         SaveSlotMainObj SaveSlots { get; }

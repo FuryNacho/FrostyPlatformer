@@ -7,7 +7,7 @@ namespace UnitTest.Fakes
     /// <summary>
     /// In-memory-implementering av ISaveGameRepository för testning.
     /// Låter tester kontrollera vad som finns i slottarna och verifiera vad som skrivs,
-    /// utan Aggregate-beroende eller fil-I/O.
+    /// utan fil-I/O.
     /// </summary>
     public class FakeSaveGameRepository : ISaveGameRepository
     {

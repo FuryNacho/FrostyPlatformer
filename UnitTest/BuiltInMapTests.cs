@@ -38,14 +38,16 @@ namespace UnitTest
             MapName.MapFive, MapName.MapSix, MapName.MapSeven, MapName.MapEight, MapName.MapTen,
         };
 
-        private SettingsObj? _savedSettings;
+        // Den aktiva spelaren som banorna frågar efter. Touch byter ut objektet varje gång, precis som spelet gör
+        // när ett spel börjar om eller laddas, så en bana som håller fast i ett gammalt objekt upptäcks.
+        private static SaveSlot _activePlayer = new();
+
         private ScriptProcessor _savedScript = null!;
         private bool _savedSwitchedState;
 
         [TestInitialize]
         public void SaveSharedState()
         {
-            _savedSettings = Aggregate.Instance.Settings;
             _savedScript = Aggregate.Instance.Script;
             _savedSwitchedState = Aggregate.Instance.HasSwitchedState;
         }
@@ -53,7 +55,6 @@ namespace UnitTest
         [TestCleanup]
         public void RestoreSharedState()
         {
-            Aggregate.Instance.Settings = _savedSettings;
             Aggregate.Instance.Script = _savedScript;
             Aggregate.Instance.HasSwitchedState = _savedSwitchedState;
         }
@@ -141,7 +142,7 @@ namespace UnitTest
             var items = new ItemFactory();
             return name == MapName.WorldMap
                 ? new WorldMap(assets, enemies, items)
-                : new LevelMap(name, assets, enemies, items);
+                : new LevelMap(name, assets, enemies, items, () => _activePlayer);
         }
 
         private static List<DynamicGameObject> ObjectsOn(Map map)
@@ -247,9 +248,8 @@ namespace UnitTest
 
         private static string Touch(Map map, DynamicGameObject target, int stage)
         {
-            var player = new SaveSlot { StageCompleted = stage, SpawnAtWorldMap = NoSpawn };
+            var player = _activePlayer = new SaveSlot { StageCompleted = stage, SpawnAtWorldMap = NoSpawn };
             var script = new RecordingScript();
-            Aggregate.Instance.Settings = new SettingsObj { ActivePlayer = player };
             Aggregate.Instance.Script = script;
             Aggregate.Instance.HasSwitchedState = false;
 

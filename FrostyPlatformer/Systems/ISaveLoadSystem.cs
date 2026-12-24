@@ -10,13 +10,12 @@ namespace FrostyPlatformer.Systems
     /// MOTIVERING:
     /// States (SettingsState) anropade tidigare Action&lt;int&gt;-delegates i GameServices
     /// för att ladda och spara spel. ISaveLoadSystem ersätter dessa råa delegates
-    /// med ett namngivet, testbart interface som döljer att data lagras i
-    /// Aggregate.Instance.Settings och att Clock.HardReset() anropas vid laddning.
+    /// med ett namngivet, testbart interface som döljer var data lagras och
+    /// att spelklockan nollställs vid laddning.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Program.OnCreate() som new SaveLoadSystem(context) och injiceras
-    /// via GameServices.SaveLoad. SettingsState anropar _services.SaveLoad.Load(slot)
-    /// och _services.SaveLoad.Save(slot) utan kännedom om Aggregate eller Clock.
+    /// Program.Initialize skapar en SaveLoadSystem, som injiceras via GameServices.SaveLoad.
+    /// SettingsState anropar _services.SaveLoad.Load(slot) och _services.SaveLoad.Save(slot).
     /// </remarks>
     public interface ISaveLoadSystem
     {

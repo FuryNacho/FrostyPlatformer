@@ -49,7 +49,7 @@ namespace FrostyPlatformer.States
         /// <summary>Tickar spelets kommandokö (ScriptProcessor) en gång per frame.</summary>
         public IScriptSystem Script { get; }
 
-        /// <summary>Inställningar och sparslottar utan direkt Aggregate-beroende.</summary>
+        /// <summary>Inställningar och sparslottar.</summary>
         public ISettingsService Settings { get; }
 
         /// <summary>Sprites, items och kartdata via Aggregates IAssets-implementation.</summary>

@@ -5,19 +5,16 @@ namespace FrostyPlatformer.Systems
 {
     /// <summary>
     /// Dataåtkomst för sparslottar och aktiv spelarsession.
-    /// Döljer att data lagras i Aggregate.Instance.Settings.
     /// </summary>
     /// <remarks>
     /// MÖNSTER: Repository
     ///
     /// MOTIVERING:
-    /// SaveLoadSystem anropade tidigare Aggregate.Instance.Settings direkt, vilket
-    /// hindrade enhetstestning av Load/Save-logiken. ISaveGameRepository isolerar
-    /// fil-I/O-lagret (Aggregate) från affärslogiken (SaveLoadSystem) och gör det
-    /// möjligt att ersätta datalagringen med en in-memory-fake i tester.
+    /// SaveLoadSystem ska inte veta var spardata ligger. Då kan testerna byta ut
+    /// lagringen mot en version som bara finns i minnet.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Program.OnCreate() som new SaveGameRepository() och skickas till
+    /// Program.Initialize skapar en SaveGameRepository och skickar den till
     /// SaveLoadSystem-konstruktorn. I tester används FakeSaveGameRepository som
     /// låter testerna styra vad som finns i slottarna och verifiera vad som skrivs.
     /// </remarks>

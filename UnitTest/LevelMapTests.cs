@@ -113,7 +113,7 @@ namespace UnitTest
         };
 
         private static LevelMap CreateMap(LevelObj? level)
-            => new(MapName.MapOne, new OneMapAssets(level), new EnemyFactory(), new ItemFactory());
+            => new(MapName.MapOne, new OneMapAssets(level), new EnemyFactory(), new ItemFactory(), () => new SaveSlot());
 
         private static List<DynamicGameObject> ObjectsOn(Map map)
         {

@@ -14,15 +14,12 @@ namespace FrostyPlatformer.Systems
     /// MÖNSTER: Dependency Inversion (Facade)
     ///
     /// MOTIVERING:
-    /// Load/Save-metoderna låg tidigare i Program.cs och anropade Aggregate.Instance
-    /// direkt, vilket omöjliggjorde enhetstestning. SaveLoadSystem tar emot ett
-    /// ISaveGameRepository och en Action för klockreset, vilket gör hela klassen
-    /// testbar utan hårdvara, Aggregate eller Clock.
+    /// SaveLoadSystem tar emot ett ISaveGameRepository och en Action som nollställer
+    /// spelklockan, så hela klassen kan testas utan hårdvara och utan filer.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Program.OnCreate() med en SaveGameRepository och en lambda
-    /// som anropar Clock.HardReset() (Clock är instansegenskap på Game,
-    /// inte åtkomlig utanför Program). Injiceras via GameServices.SaveLoad.
+    /// Skapas i Program.Initialize med en SaveGameRepository och en lambda som
+    /// nollställer Programs speltid. Injiceras via GameServices.SaveLoad.
     /// </remarks>
     public class SaveLoadSystem : ISaveLoadSystem
     {

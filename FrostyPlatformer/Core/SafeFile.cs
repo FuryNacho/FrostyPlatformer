@@ -39,7 +39,8 @@ namespace FrostyPlatformer.Core
         private const int DiskAttempts = 10;   // ett virusskydd kan hålla en fil låst en kort stund
         private const int DiskRetryMs  = 25;
 
-        // Filer som var låsta när spelet ville läsa dem. Delas av alla SafeFile, för Aggregate byter ReadWrite när loggen slås på.
+        // Filer som var låsta när spelet ville läsa dem. Delas av alla SafeFile, för samma fil kan läsas genom flera
+        // (spelets banor läses av två TiledMapRepository).
         private static readonly ConcurrentDictionary<string, bool> _neverRead = new();
 
         private enum FileState { Empty, Whole, Broken, Unreadable }   // Empty = saknas, 0 byte eller bara nollbyte

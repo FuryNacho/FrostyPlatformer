@@ -14,10 +14,6 @@ namespace FrostyPlatformer.Core
     {
         private static readonly object padlock = new object();
         private static Aggregate? instance = null;
-        /// <summary>
-        /// Toggle error logging on or off
-        /// </summary>
-        private bool EnableWriteToLog { get; set; } = false;
         Aggregate()
         {
         }
@@ -39,7 +35,7 @@ namespace FrostyPlatformer.Core
         /// <summary>Sätts i Load() — null före dess.</summary>
         public Program? ThisGame { get; set; }
         /// <summary>Sätts i Load() — null! före dess (garanterat initierat via Load).</summary>
-        public ReadWrite ReadWrite { get; set; } = null!;
+        private ReadWrite ReadWrite { get; set; } = null!;
         private Dictionary<string, string> MapSpritePaths { get; set; } = new Dictionary<string, string>();
         private Dictionary<string, Map> MapMaps { get; set; } = new Dictionary<string, Map>();
         private Dictionary<string, Item> MapItems { get; set; } = new Dictionary<string, Item>();
@@ -51,20 +47,18 @@ namespace FrostyPlatformer.Core
         public ScriptProcessor Script { get; set; } = null!;
         private Random Random { get; set; } = GameRandom.Create(nameof(Aggregate));
 
-        /// <summary>null om inställningsfilen saknas vid start — kontrollera före användning.</summary>
-        public SettingsObj? Settings { get; set; } = new SettingsObj();
         private List<HighScoreObj> HighScoreList { get; set; } = null!;
 
-        internal void Load(Program game)
+        /// <param name="activePlayer">Hämtar den aktiva spelarens framsteg. Banorna behöver dem.</param>
+        internal void Load(Program game, ReadWrite readWrite, Func<SaveSlot> activePlayer)
         {
             ThisGame = game;
-            ReadWrite = new ReadWrite(EnableWriteToLog);
-            LoadSettings();
+            ReadWrite = readWrite;
 
             string tiledMapPath = Path.Combine(ReadWrite.GetRoot, MapPath.Resources, MapPath.Assets, MapPath.MapData, MapPath.Tiled);
             MapRepository = new FrostyPlatformer.Systems.TiledMapRepository(tiledMapPath);
             LoadSprites();
-            LoadMaps();
+            LoadMaps(activePlayer);
             LoadItems();
             Script = new ScriptProcessor();
 
@@ -123,7 +117,7 @@ namespace FrostyPlatformer.Core
             MapName.MapSeven, MapName.MapEight, MapName.MapTen,
         };
 
-        private void LoadMaps()
+        private void LoadMaps(Func<SaveSlot> activePlayer)
         {
             var enemyFactory = new FrostyPlatformer.Systems.EnemyFactory();
             var itemFactory  = new FrostyPlatformer.Systems.ItemFactory();
@@ -132,7 +126,7 @@ namespace FrostyPlatformer.Core
             MapMaps.Add(MapName.WorldMap, wm);
 
             foreach (var name in LevelNames)
-                MapMaps.Add(name, new LevelMap(name, this, enemyFactory, itemFactory));
+                MapMaps.Add(name, new LevelMap(name, this, enemyFactory, itemFactory, activePlayer));
         }
 
         private void LoadItems()
@@ -140,27 +134,6 @@ namespace FrostyPlatformer.Core
             var e = new ItemEnergi();
             MapItems.Add(ItemRef.Energi, e);
         }
-
-        private void LoadSettings()
-        {
-            Settings = ReadWrite.ReadJson<SettingsObj>(PathSettings, DataFile.Settings, FileExt.Json)
-                       ?? new SettingsObj();
-
-            EnableWriteToLog = Settings.Log;
-            if (Settings.Log)
-            {
-                ReadWrite = new ReadWrite(EnableWriteToLog);
-                // Loggen var av vid första läsningen. Läs igen, så att en använd reservkopia syns i loggen.
-                Settings = ReadWrite.ReadJson<SettingsObj>(PathSettings, DataFile.Settings, FileExt.Json) ?? Settings;
-            }
-        }
-
-        public bool SaveSettings()
-        {
-            if (Settings == null) return false;
-            return ReadWrite.WriteJson<SettingsObj>(PathSettings, DataFile.Settings, FileExt.Json, Settings);
-        }
-
 
         #region High Score
         private void LoadHighScore()
@@ -231,8 +204,6 @@ namespace FrostyPlatformer.Core
 
         public Map? GetMap(string name) =>
             MapMaps.TryGetValue(name, out var map) ? map : null;
-
-        public SettingsObj? GetSettings() => Settings;
 
         public int RNG(int SmallNumber, int BigNumber)
         {

@@ -35,6 +35,9 @@ namespace FrostyPlatformer.Core
             Root = root;
         }
 
+        /// <summary>Slår på loggen. Allt som läses och skrivs genom den här efteråt kan synas i loggfilen.</summary>
+        public void EnableLog() => EnableWriteToLog = true;
+
         /// <summary>För tester: se <see cref="SafeFile.BeforeDiskChange"/>.</summary>
         internal Action<string>? BeforeDiskChange
         {
