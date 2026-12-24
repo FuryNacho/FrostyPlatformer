@@ -30,7 +30,7 @@ namespace FrostyPlatformer.States
     {
         private readonly GameServices _services;
         private readonly Random _rng;
-        private readonly Action<Creature, Creature> _damageHero;   // (den som skadar, hjälten)
+        private readonly HeroDamage _heroDamage;
 
         // Skada bossen tar per lyckad stamp (mirrorHealth 30 / 6 ≈ 5 stamps per akt).
         private const int MirrorStompDamage = 6;
@@ -133,11 +133,11 @@ namespace FrostyPlatformer.States
         private float _slamBurstTimer;                // tid till nästa skur-istapp
         private float _slamImpactX;                   // kolumn nedslaget skedde i (skuren biasar hit)
 
-        public BossFight(GameServices services, Random rng, Action<Creature, Creature> damageHero)
+        public BossFight(GameServices services, Random rng, HeroDamage heroDamage)
         {
             _services = services;
             _rng = rng;
-            _damageHero = damageHero;
+            _heroDamage = heroDamage;
         }
 
         /// <summary>Slut-övergången, eller null när den inte pågår. Ritas av GameplayState.</summary>
@@ -832,7 +832,7 @@ namespace FrostyPlatformer.States
                 if (hero.py < scarlet.py - 0.3f && hero.vy > 0f)
                 {
                     // Stamp uppifrån = fel väg (den gamla instinkten) → HJÄLTEN tar skada och studsar.
-                    _damageHero(scarlet, (Creature)hero);
+                    _heroDamage.DamageHero(scarlet, (Creature)hero);
                     hero.vy = -5.5f;
                 }
                 else

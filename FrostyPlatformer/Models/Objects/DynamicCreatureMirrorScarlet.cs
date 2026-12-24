@@ -22,7 +22,7 @@ namespace FrostyPlatformer.Models.Objects
     ///
     /// ANVÄNDNING:
     /// Spawnas av MapTen.PopulateDynamics. BossFight sätter Active/Angry och anropar OnStomped()
-    /// vid lyckad stamp. GameplayState anropar OnDealtDamage() när hon träffar hjälten.
+    /// vid lyckad stamp. HeroDamage anropar OnDealtDamage() när hon träffar hjälten.
     /// </remarks>
     public class DynamicCreatureMirrorScarlet : Creature
     {
