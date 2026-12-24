@@ -3,16 +3,6 @@ namespace FrostyPlatformer
 {
     public class Enum
     {
-        public enum DevState
-        {
-            None,
-            GoToLastStage,
-            GoToEnding, // #1
-            GoToEndingDone,// #1
-            GoToEndingNearPrefect,
-            GoToEndingPertect
-        };
-
         public enum TypeOfEnding
         {
             None,

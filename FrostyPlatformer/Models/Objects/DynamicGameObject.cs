@@ -59,11 +59,7 @@ namespace FrostyPlatformer.Models.Objects
         /// Namnet på dynamiskt objekt
         /// </summary>
         public string? Name { get; set; }
-        public int Id { get; set; }
-
         public int CoinId { get; set; }
-
-        public int Attr { get; set; }
 
         public bool Redundant { get; set; }
 
@@ -107,8 +103,6 @@ namespace FrostyPlatformer.Models.Objects
         protected float KnockBackDY = 0.0f;
 
         public int RemoveCount { get; set; }
-
-        public static Program? Engine { get; set; }
 
         /// <summary>
         /// Ansvarar själv för hur den ser ut på skärmen.  Tar en instans av olcGameEnigne

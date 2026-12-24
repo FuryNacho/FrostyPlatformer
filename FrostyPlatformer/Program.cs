@@ -23,8 +23,6 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using FrostyPlatformer.Engine.MonoGame;
 using FrostyPlatformer.Models.Objects;
-using FrostyPlatformer.Models.Items;
-using FrostyPlatformer.Commands;
 using FrostyPlatformer.Models;
 using FrostyPlatformer.Global;
 using FrostyPlatformer.Global.GlobalNamespace;
@@ -70,8 +68,6 @@ namespace FrostyPlatformer
         private MonoGameRenderContext   _renderContext = null!;
         private MonoGameAudioSystem     _audioSystem   = null!;
         private IDialogSystem           _dialog        = null!;
-        private IQuestSystem            _questSystem   = null!;
-        private IItemSystem             _itemSystem    = null!;
         private IWorldMapSystem         _worldMapSystem  = null!;
         private ISaveLoadSystem         _saveLoadSystem  = null!;
 
@@ -128,16 +124,6 @@ namespace FrostyPlatformer
         {
             get => _context.CurrentLevel!;
             set => _context.CurrentLevel = value;
-        }
-        private List<Quest> ListQuests
-        {
-            get => _context.ActiveQuests;
-            set => _context.ActiveQuests = value;
-        }
-        private List<Item> ListItems
-        {
-            get => _context.CollectedItems;
-            set => _context.CollectedItems = value;
         }
         public HashSet<int> EnergiIdLista
         {
@@ -221,8 +207,6 @@ namespace FrostyPlatformer
 
             Core.Aggregate.Instance.Load(this);
 
-            _questSystem    = new QuestSystem(_context);
-            _itemSystem     = new ItemSystem(_context);
             var wmLevelObj  = Core.Aggregate.Instance.GetMapData(MapName.WorldMap);
             var stopPoints  = wmLevelObj?.Objects
                                   .Where(o => o.ObjectType == "StopPoint")
@@ -280,8 +264,6 @@ namespace FrostyPlatformer
                 new Systems.TiledMapRepository(gameMapsPath),
                 new Systems.TiledMapRepository(userMapsPath, scanDirectory: true),
                 _dialog,
-                _questSystem,
-                _itemSystem,
                 _worldMapSystem,
                 _saveLoadSystem,
                 new Systems.ParallaxSystem(),
@@ -635,15 +617,6 @@ namespace FrostyPlatformer
             _camera?.SnapTo(x, y);
 
             CurrentMap.PopulateDynamics(listDynamics);
-            _questSystem.PopulateForMap(listDynamics, CurrentMap.Name);
-        }
-
-        public void AddQuest(Quest quest) => _questSystem.Add(quest);
-
-        public bool GiveItem(Item item)
-        {
-            _itemSystem.Collect(item);
-            return true;
         }
 
         /// <summary>

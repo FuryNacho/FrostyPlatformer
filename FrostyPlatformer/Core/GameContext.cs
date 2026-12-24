@@ -1,9 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using FrostyPlatformer.Commands;
 using FrostyPlatformer.Models;
-using FrostyPlatformer.Models.Items;
 using FrostyPlatformer.Models.Objects;
 
 namespace FrostyPlatformer.Core
@@ -77,14 +75,8 @@ namespace FrostyPlatformer.Core
         public int HeroLandedState { get; set; }
 
         // ─────────────────────────────────────────────
-        // Quest, inventory och energi
+        // Insamlad energi
         // ─────────────────────────────────────────────
-
-        /// <summary>Aktiva quests. Kan ersättas med ny lista av AddQuest (prepend-logik).</summary>
-        public List<Quest> ActiveQuests { get; set; } = new List<Quest>();
-
-        /// <summary>Items i spelarens inventarier.</summary>
-        public List<Item> CollectedItems { get; set; } = new List<Item>();
 
         /// <summary>Id:n för insamlade energi-objekt. Används för att markera dem som borttagna.</summary>
         public HashSet<int> CollectedEnergiIds { get; set; } = new HashSet<int>();

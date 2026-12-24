@@ -22,7 +22,7 @@ namespace UnitTest
             input: null!, camera: null!, tileRenderer: null!, renderContext: new FakeRenderContext(),
             stateManager: null!, audio: audio, score: null!, script: null!,
             settings: null!, assets: null!, gameMaps: null!, userMaps: null!,
-            dialog: null!, quests: null!, items: null!, worldMap: null!,
+            dialog: null!, worldMap: null!,
             saveLoad: null!, parallax: null!, userMapScores: null!,
             changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,
             checkAndClearSwitchedState: null!, clearSwitchedState: null!);

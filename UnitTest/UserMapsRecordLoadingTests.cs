@@ -36,7 +36,7 @@ namespace UnitTest
                 input: new FakeInputProvider(), camera: new CameraSystem(), tileRenderer: null!, renderContext: _rc,
                 stateManager: new GameStateManager(), audio: new FakeAudioSystem(), score: null!,
                 script: new FakeScriptSystem(), settings: new FakeSettingsService(), assets: null!, gameMaps: null!,
-                userMaps: maps, dialog: new FakeDialogSystem(), quests: null!, items: null!,
+                userMaps: maps, dialog: new FakeDialogSystem(),
                 worldMap: new FakeWorldMapSystem(), saveLoad: null!, parallax: new ParallaxSystem(),
                 userMapScores: _scores, changeMap: (_, _, _) => { }, reset: null!, exitGame: null!,
                 setScreenMode: null!, checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });

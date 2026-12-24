@@ -17,13 +17,8 @@ namespace FrostyPlatformer.Commands
 
         public bool Completed { get; set; }
         public bool Started { get; set; }
-        public Quest? Quest { get; set; }
         public virtual void Start() { }
         public virtual void Update(float elapsedTime) { }
-
-        public virtual void AddQuest(Quest quest)
-        {
-        }
 
         public static Program Engine { get
             {

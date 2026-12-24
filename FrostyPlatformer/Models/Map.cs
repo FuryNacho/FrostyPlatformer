@@ -1126,7 +1126,6 @@ namespace FrostyPlatformer.Models
             f01.FromCor = 18;
             f01.ToCor = 28;
             f01.Name = "frost";
-            f01.Id = 1;
 
 
             DynamicGameObject f02 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1136,7 +1135,6 @@ namespace FrostyPlatformer.Models
             f02.FromCor = 65; 
             f02.ToCor = 67; 
             f02.Name = "frost";
-            f02.Id = 2;
 
             ///
             DynamicGameObject f03 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1146,7 +1144,6 @@ namespace FrostyPlatformer.Models
             f03.FromCor = 36; 
             f03.ToCor = 46; 
             f03.Name = "frost";
-            f03.Id = 3;
 
             DynamicGameObject f04 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f04);
@@ -1155,7 +1152,6 @@ namespace FrostyPlatformer.Models
             f04.FromCor = 96;
             f04.ToCor = 105;
             f04.Name = "frost";
-            f04.Id = 4;
            
 
 
@@ -1166,7 +1162,6 @@ namespace FrostyPlatformer.Models
             f05.FromCor = 151;
             f05.ToCor = 162;
             f05.Name = "frost";
-            f05.Id = 5;
 
             DynamicGameObject f06 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f06);
@@ -1175,7 +1170,6 @@ namespace FrostyPlatformer.Models
             f06.FromCor = 163;
             f06.ToCor = 169;
             f06.Name = "frost";
-            f06.Id = 6;
 
 
             DynamicGameObject f07 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1185,7 +1179,6 @@ namespace FrostyPlatformer.Models
             f07.FromCor = 104;
             f07.ToCor = 106;
             f07.Name = "frost";
-            f07.Id = 7;
 
             DynamicGameObject f08 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f08);
@@ -1194,7 +1187,6 @@ namespace FrostyPlatformer.Models
             f08.FromCor = 89;
             f08.ToCor = 93;
             f08.Name = "frost";
-            f08.Id = 8;
 
 
             DynamicGameObject f09 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1204,7 +1196,6 @@ namespace FrostyPlatformer.Models
             f09.FromCor = 71;
             f09.ToCor = 74;
             f09.Name = "frost";
-            f09.Id = 9;
 
             DynamicGameObject f10 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f10);
@@ -1213,7 +1204,6 @@ namespace FrostyPlatformer.Models
             f10.FromCor = 74;
             f10.ToCor = 78;
             f10.Name = "frost";
-            f10.Id = 10;
 
 
             DynamicGameObject f11 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1223,7 +1213,6 @@ namespace FrostyPlatformer.Models
             f11.FromCor = 65;
             f11.ToCor = 67;
             f11.Name = "frost";
-            f11.Id = 11;
 
             DynamicGameObject f12 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f12);
@@ -1232,7 +1221,6 @@ namespace FrostyPlatformer.Models
             f12.FromCor = 43;
             f12.ToCor = 50;
             f12.Name = "frost";
-            f12.Id = 12;
 
 
             DynamicGameObject f13 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1242,7 +1230,6 @@ namespace FrostyPlatformer.Models
             f13.FromCor = 17;
             f13.ToCor = 20;
             f13.Name = "frost";
-            f13.Id = 13;
 
             DynamicGameObject f14 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f14);
@@ -1251,7 +1238,6 @@ namespace FrostyPlatformer.Models
             f14.FromCor = 149;
             f14.ToCor = 161;
             f14.Name = "frost";
-            f14.Id = 14;
 
 
             DynamicGameObject f15 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1261,7 +1247,6 @@ namespace FrostyPlatformer.Models
             f15.FromCor = 177;
             f15.ToCor = 181;
             f15.Name = "frost";
-            f15.Id = 15;
 
             DynamicGameObject f16 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f16);
@@ -1270,7 +1255,6 @@ namespace FrostyPlatformer.Models
             f16.FromCor = 234;
             f16.ToCor = 236;
             f16.Name = "frost";
-            f16.Id = 16;
 
 
             DynamicGameObject f17 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1280,7 +1264,6 @@ namespace FrostyPlatformer.Models
             f17.FromCor = 298;
             f17.ToCor = 302;
             f17.Name = "frost";
-            f17.Id = 17;
 
 
 
@@ -1826,7 +1809,6 @@ namespace FrostyPlatformer.Models
             f01.FromCor = 26;
             f01.ToCor = 28;
             f01.Name = "frost";
-            f01.Id = 1;
 
 
             DynamicGameObject f02 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1836,7 +1818,6 @@ namespace FrostyPlatformer.Models
             f02.FromCor = 44;
             f02.ToCor = 46;
             f02.Name = "frost";
-            f02.Id = 2;
 
             DynamicGameObject f03 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f03);
@@ -1845,7 +1826,6 @@ namespace FrostyPlatformer.Models
             f03.FromCor = 266;
             f03.ToCor = 271;
             f03.Name = "frost";
-            f03.Id = 3;
 
             DynamicGameObject f04 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f04);
@@ -1854,7 +1834,6 @@ namespace FrostyPlatformer.Models
             f04.FromCor = 314;
             f04.ToCor = 317;
             f04.Name = "frost";
-            f04.Id = 4;
 
 
             DynamicGameObject f05 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1864,7 +1843,6 @@ namespace FrostyPlatformer.Models
             f05.FromCor = 356;
             f05.ToCor = 360;
             f05.Name = "frost";
-            f05.Id = 5;
 
             DynamicGameObject f06 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f06);
@@ -1873,7 +1851,6 @@ namespace FrostyPlatformer.Models
             f06.FromCor = 220;
             f06.ToCor = 225;
             f06.Name = "frost";
-            f06.Id = 6;
 
 
             DynamicGameObject f07 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
@@ -1883,7 +1860,6 @@ namespace FrostyPlatformer.Models
             f07.FromCor = 256;
             f07.ToCor = 261;
             f07.Name = "frost";
-            f07.Id = 7;
 
             DynamicGameObject f08 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f08);
@@ -1892,7 +1868,6 @@ namespace FrostyPlatformer.Models
             f08.FromCor = 362;
             f08.ToCor = 366;
             f08.Name = "frost";
-            f08.Id = 8;
 
             DynamicGameObject f09 = EnemyFactory!.Create(EnemyType.Frost, Assets!);
             ListDynamicObjs.Add(f09);
@@ -1901,7 +1876,6 @@ namespace FrostyPlatformer.Models
             f09.FromCor = 351;
             f09.ToCor = 355;
             f09.Name = "frost";
-            f09.Id = 9;
 
             #endregion
 

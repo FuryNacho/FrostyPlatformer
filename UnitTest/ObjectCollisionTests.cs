@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models;
+using FrostyPlatformer.Models.Items;
 using FrostyPlatformer.Models.Objects;
 using FrostyPlatformer.States;
 using FrostyPlatformer.Systems;
@@ -39,7 +40,7 @@ namespace UnitTest
                 input: new FakeInputProvider(), camera: new CameraSystem(), tileRenderer: null!, renderContext: new FakeRenderContext(),
                 stateManager: new GameStateManager(), audio: _audio, score: null!, script: new FakeScriptSystem(),
                 settings: new FakeSettingsService(), assets: null!, gameMaps: null!, userMaps: null!,
-                dialog: new FakeDialogSystem(), quests: null!, items: null!, worldMap: new FakeWorldMapSystem(),
+                dialog: new FakeDialogSystem(), worldMap: new FakeWorldMapSystem(),
                 saveLoad: null!, parallax: new ParallaxSystem(), userMapScores: null!,
                 changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,
                 checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
@@ -267,6 +268,48 @@ namespace UnitTest
 
             Assert.AreEqual(0, _audio.PlayCalls.Count);
             Assert.AreEqual(0, _context.CollectedEnergiIds.Count);
+        }
+
+        // Bilderna ritas inte här, så klotet ligger kvar i listan. Därför prövas "bara en gång" på riktigt.
+        [TestMethod]
+        public void HeroWalksIntoEnergy_GetsOneHealthOnce_AndTheIdIsRemembered()
+        {
+            var state = StartLevelWithWall(column: 30);
+            _hero.px = 5f; _hero.py = 12f;
+            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), id: 7);
+            _context.ActiveObjects.Add(energy);
+
+            for (int i = 0; i < 10; i++) state.Update(_context, Frame);
+
+            Assert.AreEqual(51, _hero.Health);
+            Assert.IsTrue(energy.Collected);
+            CollectionAssert.AreEqual(new[] { 7 }, _context.CollectedEnergiIds.ToArray());
+        }
+
+        [TestMethod]
+        public void HeroWithFullHealth_StillTakesTheEnergy()
+        {
+            _hero.Health = _hero.MaxHealth;
+            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), id: 7);
+
+            energy.OnInteract(_hero);
+
+            Assert.AreEqual(_hero.MaxHealth, _hero.Health);
+            Assert.IsTrue(energy.Collected);
+        }
+
+        [TestMethod]
+        public void EnergyFromDamage_CannotBeTakenUntilTheProtectionIsOver()
+        {
+            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), Collectable: 35);
+
+            for (int i = 0; i < 30; i++) { energy.Update(Frame); energy.OnInteract(_hero); }
+            Assert.AreEqual(50, _hero.Health);
+            Assert.IsFalse(energy.Collected);
+
+            for (int i = 0; i < 10; i++) { energy.Update(Frame); energy.OnInteract(_hero); }
+            Assert.AreEqual(51, _hero.Health);
+            Assert.IsTrue(energy.Collected);
         }
 
         // ── Hjälpare ─────────────────────────────────────────────────────────────

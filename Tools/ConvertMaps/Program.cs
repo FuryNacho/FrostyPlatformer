@@ -59,7 +59,6 @@ var tilesetMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase
     ["mapsix"]    = "tilesheetfall",
     ["mapseven"]  = "tilesheetwinter",
     ["mapeight"]  = "tilesheetwinter",
-    ["mapnine"]   = "tilesheetwinter",
 };
 
 // ── Konvertera varje karta ─────────────────────────────────────────────────

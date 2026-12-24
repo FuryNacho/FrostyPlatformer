@@ -11,7 +11,7 @@ namespace FrostyPlatformer.Systems
     /// MÖNSTER: Adapter
     ///
     /// MOTIVERING:
-    /// ScriptProcessor ägs av Aggregate och används även av Map och Quest via statiska
+    /// ScriptProcessor ägs av Aggregate och används även av Map via statiska
     /// referenser. Att flytta den hade krävt bred omskrivning. ScriptSystem är ett tunt
     /// lager som exponerar enbart Tick(elapsed) mot states — utan att avslöja
     /// Aggregate som helhet.

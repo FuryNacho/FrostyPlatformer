@@ -64,12 +64,6 @@ namespace FrostyPlatformer.States
         /// <summary>Dialogrutor triggas av skriptsystemet och renderas av GameplayState.</summary>
         public IDialogSystem Dialog { get; }
 
-        /// <summary>Quest-lista och map-populering för aktiva quests.</summary>
-        public IQuestSystem Quests { get; }
-
-        /// <summary>Spelarens itemlager — insamlade items.</summary>
-        public IItemSystem Items { get; }
-
         /// <summary>Världskartans stage-ingångspunkter och spawn-positioner.</summary>
         public IWorldMapSystem WorldMap { get; }
 
@@ -126,8 +120,6 @@ namespace FrostyPlatformer.States
             Systems.IMapRepository gameMaps,
             Systems.IMapRepository userMaps,
             IDialogSystem dialog,
-            IQuestSystem quests,
-            IItemSystem items,
             IWorldMapSystem worldMap,
             ISaveLoadSystem saveLoad,
             IParallaxSystem parallax,
@@ -152,8 +144,6 @@ namespace FrostyPlatformer.States
             GameMaps                 = gameMaps;
             UserMaps                 = userMaps;
             Dialog                   = dialog;
-            Quests                   = quests;
-            Items                    = items;
             WorldMap                 = worldMap;
             SaveLoad                 = saveLoad;
             Parallax                 = parallax;

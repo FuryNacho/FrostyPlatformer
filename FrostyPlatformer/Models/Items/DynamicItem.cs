@@ -110,11 +110,7 @@ namespace FrostyPlatformer.Models.Items
 
 
 
-            if (item.OnInteract(player!))
-            {
-                // Add item to inventory
-                Engine!.GiveItem(item);
-            }
+            item.OnInteract(player!);
 
             Collected = true;
         }
