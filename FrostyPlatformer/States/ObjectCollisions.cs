@@ -122,9 +122,9 @@ namespace FrostyPlatformer.States
         public void HandleHeroPickup(DynamicGameObject hero, DynamicGameObject other,
             GameContext context, float dx)
         {
-            // Spegel-Scarlet är icke-solid i akt 4 men är ingen pickup — hennes interaktion
-            // (sammansmältning/stamp) sköts i BossFight.ManageAcceptance.
-            if (other is DynamicCreatureMirrorScarlet) return;
+            // Varelser är inga upplockningar, inte ens när de för stunden inte är solida. Utan det här
+            // hördes upplockningsljudet av istappar, jätten och undanknuffade fiender.
+            if (other is Creature) return;
 
             // Döden upptäcks först nästa logiksteg. Utan det här kunde energi väcka en död hjälte till liv.
             if (other is DynamicItem && hero is Creature { Health: < 1 }) return;

@@ -1,0 +1,34 @@
+# Akt 3: istapparnas skärvor, jättens kropp och näven är inga upplockningar och ska vara tysta.
+seed 1
+start boss Giant
+god on
+wait 170
+bosshit 16
+wait 20
+place 22 12
+wait 108
+wait 21
+above DynamicCreatureBossIcicle 0
+wait 5
+shot 1-i-skarvorna
+expect played PickUp 0
+above DynamicCreatureGiant 0
+wait 20
+expect played PickUp 0
+above DynamicCreatureGiantArm 0
+wait 5
+shot 2-i-naven
+expect played PickUp 0
+# Näven slår mot hjälten. Energin som sprutar ut går att ta efter en stund, och den ska höras.
+place 8 12
+wait 210
+expect played DamageHero 1
+place 30 12
+wait 40
+god off
+health 50
+above DynamicItem 0
+wait 2
+expect health 52
+expect played PickUp 1
+shot 3-energin-tagen
