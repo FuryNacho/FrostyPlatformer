@@ -90,6 +90,9 @@ namespace FrostyPlatformer.Models.Objects
     public class DynamicCreatureEnemyWalrus : Creature
     {
 
+        /// <summary>Patrullerar, och vänder därför när en annan fiende står i vägen.</summary>
+        public override bool TurnsBackFromEnemies => true;
+
         public DynamicCreatureEnemyWalrus() : base("enemytwo", SpriteId.EnemyWalrus)
         {
             Friendly = false;
@@ -170,6 +173,12 @@ namespace FrostyPlatformer.Models.Objects
 
         private int   _steps = 1;      // steg att räkna den här bilden, från förra bildens tid
         private float _stepRemainder;  // tid som inte räknats än, i steg
+
+        /// <summary>Bestämmer själv vid väggen: vänder, eller trycker på medan den hoppar.</summary>
+        public override bool StopsAtWalls => false;
+
+        /// <summary>Patrullerar, och vänder därför när en annan fiende står i vägen.</summary>
+        public override bool TurnsBackFromEnemies => true;
 
         public DynamicCreatureEnemyFrost() : base("enemythree", SpriteId.EnemyFrost)
         {

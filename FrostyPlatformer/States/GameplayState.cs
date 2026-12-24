@@ -530,19 +530,20 @@ namespace FrostyPlatformer.States
             if (obj.IsHero && _rememberJumpCollision > 0f)
                 if (newY > obj.py) newY = obj.py;
 
-            // Horisontell kollision (karta)
+            // Horisontell kollision (karta). Den som inte stannar vid väggar behåller farten åt båda
+            // hållen, men ställs intill väggen här bara åt vänster. Så har det alltid varit, låt det vara så.
             if (obj.vx <= 0)
             {
                 var (adjX, hitLeft) = CollisionSystem.ResolveHorizontal(obj.py, newX, obj.vx, fBorder, map);
                 bool turnPatrol = false;
-                if (hitLeft) { newX = adjX; if (obj is not DynamicCreatureEnemyFrost) obj.vx = 0; turnPatrol = true; }
+                if (hitLeft) { newX = adjX; if (obj.StopsAtWalls) obj.vx = 0; turnPatrol = true; }
                 obj.OnWallCollision(ref newX, turnPatrol, true, map, fBorder);
             }
             else
             {
                 var (adjX, hitRight) = CollisionSystem.ResolveHorizontal(obj.py, newX, obj.vx, fBorder, map);
                 bool turnPatrol = false;
-                if (hitRight) { if (obj is not DynamicCreatureEnemyFrost) { newX = adjX; obj.vx = 0; } turnPatrol = true; }
+                if (hitRight) { if (obj.StopsAtWalls) { newX = adjX; obj.vx = 0; } turnPatrol = true; }
                 obj.OnWallCollision(ref newX, turnPatrol, false, map, fBorder);
             }
 

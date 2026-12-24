@@ -38,6 +38,9 @@ namespace FrostyPlatformer.Models.Objects
         /// <summary>Istappar kan inte förstöras av hoppspark.</summary>
         public override bool IsIndestructible => true;
 
+        /// <summary>Istappen är vass: den som landar på den tar skada.</summary>
+        public override bool HurtsFromAbove => true;
+
         public BossIciclePhase Phase { get; private set; } = BossIciclePhase.Warn;
 
         /// <summary>Marknivån i kolumnen — var varningsmarkören ritas och en fallback för nedslag.</summary>
@@ -111,6 +114,9 @@ namespace FrostyPlatformer.Models.Objects
             SolidVsDynamic = false;   // ofarlig medan skärvorna skingras
             vx = 0; vy = 0;
         }
+
+        /// <summary>Krossas mot hjälten, precis som mot marken.</summary>
+        public override void OnDealtDamage(float victimX) => Shatter();
 
         /// <summary>Läser och NOLLSTÄLLER "fallet startade precis"-signalen (Warn→Fall) — för whoosh-ljud.
         /// BossFight anropar denna en gång per istapp.</summary>

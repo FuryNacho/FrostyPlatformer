@@ -73,15 +73,12 @@ namespace FrostyPlatformer.States
             // Bossar drar sig ur efter att ha gett skada → bryter loop där spelaren annars fastnar
             // i upprepade träffar. Scarlet (akt 1): under en platå. Svärm-kopior (akt 2): hela
             // klungan backar en aning så hjälten kommer loss ur högen.
+            // Istappen krossas och jättens näve studsar tillbaka.
             if (victim.IsHero)
             {
-                if (assailant is DynamicCreatureMirrorScarlet dealer)         dealer.OnDealtDamage(victim.px);
-                else if (assailant is DynamicCreatureSwarmCopy swarmDealer)   swarmDealer.OnDealtDamage(victim.px);
-                else if (assailant is DynamicCreatureBossIcicle icicle)       icicle.Shatter();   // krossas mot hjälten, som mot marken
-                else if (assailant is DynamicCreatureGiantArm arm)            arm.RecoilNow();    // näven studsar tillbaka direkt → ingen mosning
+                assailant.OnDealtDamage(victim.px);
+                victim.SolidVsDynamic = true;
             }
-
-            if (victim.IsHero) victim.SolidVsDynamic = true;
             else victim.OnInteract(assailant);
         }
 

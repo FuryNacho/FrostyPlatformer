@@ -71,7 +71,7 @@ namespace FrostyPlatformer.States
                     }
                 }
 
-                if ((obj is DynamicCreatureEnemyWalrus || obj is DynamicCreatureEnemyFrost) && !other.Friendly)
+                if (obj.TurnsBackFromEnemies && !other.Friendly)
                 {
                     if (obj.Patrol == Enum.Actions.Right) { obj.Patrol = Enum.Actions.Left; obj.vx = -2; }
                     else { obj.Patrol = Enum.Actions.Right; obj.vx = 2; }
@@ -99,7 +99,7 @@ namespace FrostyPlatformer.States
                     {
                         if (!other.Friendly)
                         {
-                            if (other is DynamicCreatureBossIcicle)
+                            if (other.HurtsFromAbove)
                                 _heroDamage.DamageHero((Creature)other, (Creature)context.Player!);
                             else
                             { context.Player!.vy = -5.5f; context.Player.Grounded = true; return JumpDamage((Creature)context.Player, (Creature)other, context); }

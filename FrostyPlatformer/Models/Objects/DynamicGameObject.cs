@@ -120,6 +120,18 @@ namespace FrostyPlatformer.Models.Objects
         /// </summary>
         public virtual bool IsIndestructible => false;
 
+        /// <summary>
+        /// Sant om en vägg stoppar objektets fart. Falskt för den som själv bestämmer vad som händer
+        /// vid väggen, i <see cref="OnWallCollision"/>.
+        /// </summary>
+        public virtual bool StopsAtWalls => true;
+
+        /// <summary>Sant om objektet vänder och går tillbaka när det går in i en fiende.</summary>
+        public virtual bool TurnsBackFromEnemies => false;
+
+        /// <summary>Sant om hjälten skadas av att landa på objektet, i stället för att stampa på det.</summary>
+        public virtual bool HurtsFromAbove => false;
+
         public virtual void DrawSelf(IRenderContext graphics, float ox, float oy) { }
 
         /// <summary>

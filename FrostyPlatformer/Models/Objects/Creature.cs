@@ -283,6 +283,12 @@ namespace FrostyPlatformer.Models.Objects
 
         public virtual void PerformAttack() { }
 
+        /// <summary>
+        /// Anropas när varelsen just har skadat hjälten. Gör inget om inte klassen säger något annat.
+        /// </summary>
+        /// <param name="victimX">Var hjälten står i sidled, för den som vill backa undan.</param>
+        public virtual void OnDealtDamage(float victimX) { }
+
         public virtual void KnockBack(float dx, float dy, float dist)
         {
             KnockBackDX = dx;

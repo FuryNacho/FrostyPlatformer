@@ -143,7 +143,7 @@ namespace FrostyPlatformer.Models.Objects
         /// Efter att ha gett skada: kort reträtt bort från hjälten + liten studs upp. Svärmen är
         /// dum men talrik — utan detta klumpar kopiorna ihop sig PÅ hjälten och loop-låser styrningen.
         /// </summary>
-        public void OnDealtDamage(float victimX)
+        public override void OnDealtDamage(float victimX)
         {
             _retreatTimer = RetreatDuration;
             _retreatDir   = px >= victimX ? 1f : -1f;

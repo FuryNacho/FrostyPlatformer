@@ -144,6 +144,9 @@ namespace FrostyPlatformer.Models.Objects
             }
         }
 
+        /// <summary>Näven studsar tillbaka direkt, så att hjälten inte mosas under den.</summary>
+        public override void OnDealtDamage(float victimX) => RecoilNow();
+
         public override void Behaviour(float fElapsedTime, DynamicGameObject? player = null)
         {
             _anim += fElapsedTime;

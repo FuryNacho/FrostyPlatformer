@@ -96,7 +96,7 @@ namespace FrostyPlatformer.Models.Objects
         /// <summary>Argt läge (låg boss-hälsa): snabbare, tätare/slumpigare språng. Sätts av BossFight.</summary>
         public bool Angry { get; set; }
 
-        /// <summary>Arenan (sätts av GameplayState) — låter henne känna av plattformskanter att hoppa upp på.</summary>
+        /// <summary>Arenan (sätts av MapTen) — låter henne känna av plattformskanter att hoppa upp på.</summary>
         public IMapData? Arena { get; set; }
 
         /// <summary>Akt 4: hon står stilla och passiv (slåss inte) men är stampbar — stampar du
@@ -593,7 +593,7 @@ namespace FrostyPlatformer.Models.Objects
         }
 
         /// <summary>Efter att ha gett skada: prioritera reträtt så spelaren inte loop-stunnas.</summary>
-        public void OnDealtDamage(float victimX)
+        public override void OnDealtDamage(float victimX)
         {
             _retreatTimer = RetreatDuration;
             _retreatDir   = px >= victimX ? 1f : -1f;

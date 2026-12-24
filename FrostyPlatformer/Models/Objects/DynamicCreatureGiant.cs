@@ -72,7 +72,7 @@ namespace FrostyPlatformer.Models.Objects
         private bool  _collapsing;
         private float _collapseTimer;
 
-        /// <summary>Sant medan akt 3 (Giant) pågår. Sätts av GameplayState.</summary>
+        /// <summary>Används inte i dag: alltid sant, ingen sätter eller läser den.</summary>
         public bool Active { get; set; } = true;
 
         /// <summary>Aktuellt ansiktsuttryck. Sätts av slam-mekaniken; default idle.</summary>
