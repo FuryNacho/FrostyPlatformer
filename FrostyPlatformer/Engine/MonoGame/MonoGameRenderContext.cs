@@ -182,14 +182,15 @@ namespace FrostyPlatformer.Engine.MonoGame
         /// <inheritdoc />
         /// <remarks>
         /// Ritar text med spelets bitmappsteckensnitt (SpriteId.Font, 8×8 px per tecken).
-        /// Identisk logik som RaylibRenderContext.DrawText — teckensnittet täcker ASCII 32–127.
+        /// Identisk logik som RaylibRenderContext.DrawText — teckensnittet täcker
+        /// GameConstants.FontFirstChar–FontLastChar, andra tecken syns inte.
         /// </remarks>
         public void DrawText(string text, int x, int y)
         {
             for (int i = 0; i < text.Length; i++)
             {
-                int srcX = ((text[i] - 32) % 16) * 8;
-                int srcY = ((text[i] - 32) / 16) * 8;
+                int srcX = ((text[i] - GameConstants.FontFirstChar) % 16) * 8;
+                int srcY = ((text[i] - GameConstants.FontFirstChar) / 16) * 8;
                 DrawPartialSprite(SpriteId.Font, x + i * 8, y, srcX, srcY, 8, 8);
             }
         }

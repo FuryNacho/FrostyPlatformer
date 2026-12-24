@@ -30,6 +30,8 @@ namespace FrostyPlatformer.Global
         public const int TileSheetRows     = 5;    // Antal rader i tile-spritesheet
         public const int FontCharWidth     = 8;    // Bitmappsteckensnittets bredd per tecken (pixlar)
         public const int FontCharHeight    = 8;    // Bitmappsteckensnittets höjd per tecken (pixlar)
+        public const char FontFirstChar    = ' ';    // Första tecknet i bitmappsteckensnittet (32)
+        public const char FontLastChar     = '\x7F'; // Sista tecknet (127). Tecken utanför syns inte alls
 
 
         // ─────────────────────────────────────────────

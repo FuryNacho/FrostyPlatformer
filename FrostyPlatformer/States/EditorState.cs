@@ -860,12 +860,12 @@ namespace FrostyPlatformer.States
 
             if (!_levelObj.HasSpawn)
             {
-                ShowMessage("Preview: no spawn — place spawn (G)");
+                ShowMessage("Preview: no spawn - place spawn (G)");
                 return;
             }
             if (!_levelObj.HasGoal)
             {
-                ShowMessage("Preview: no goal — place goal (T)");
+                ShowMessage("Preview: no goal - place goal (T)");
                 return;
             }
 
@@ -915,7 +915,7 @@ namespace FrostyPlatformer.States
             bool isWorldMap = _mapId == MapName.WorldMap;
             if (!isWorldMap && !_levelObj.HasSpawn)
             {
-                ShowMessage("No spawn set — place spawn (G) before saving!");
+                ShowMessage("No spawn set - place spawn (G) before saving!");
                 return;
             }
 
@@ -1269,7 +1269,7 @@ namespace FrostyPlatformer.States
             _pendingNewSlotId   = null;
 
             RegisterTilesheet(level.TilesetSource);
-            ShowMessage($"New map '{mapId}' created — save to keep it.");
+            ShowMessage($"New map '{mapId}' created - save to keep it.");
         }
 
         private void DrawNewMapDialogOverlay(GameContext context)

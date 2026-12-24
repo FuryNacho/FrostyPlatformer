@@ -171,12 +171,12 @@ namespace FrostyPlatformer.States
 
             if (!levelObj.HasSpawn)
             {
-                ShowMessage("Map has no spawn point — edit in Level Editor");
+                ShowMessage("Map has no spawn point - edit in Level Editor");
                 return;
             }
             if (!levelObj.HasGoal)
             {
-                ShowMessage("Map has no goal — edit in Level Editor");
+                ShowMessage("Map has no goal - edit in Level Editor");
                 return;
             }
 

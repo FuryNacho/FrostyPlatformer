@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global;
 using FrostyPlatformer.Models;
@@ -291,15 +292,9 @@ namespace FrostyPlatformer.States
         {
             var slots = _services.Settings.SaveSlots;
 
-            string d1 = slots.SlotOne.IsUsed
-                ? slots.SlotOne.DateTime.ToString("dd MMM yy") + " " + slots.SlotOne.StageCompleted
-                : "Empty";
-            string d2 = slots.SlotTwo.IsUsed
-                ? slots.SlotTwo.DateTime.ToString("dd MMM yy") + " " + slots.SlotTwo.StageCompleted
-                : "Empty";
-            string d3 = slots.SlotThree.IsUsed
-                ? slots.SlotThree.DateTime.ToString("dd MMM yy") + " " + slots.SlotThree.StageCompleted
-                : "Empty";
+            string d1 = SaveSlotLabel(slots.SlotOne);
+            string d2 = SaveSlotLabel(slots.SlotTwo);
+            string d3 = SaveSlotLabel(slots.SlotThree);
 
             return new List<OptionsObj>
             {
@@ -312,6 +307,12 @@ namespace FrostyPlatformer.States
                 new OptionsObj { Display = "Back", OptionIsBack = true }
             };
         }
+
+        /// <summary>Datum och antal klarade banor, eller "Empty". Datumet är alltid på engelska, typsnittet saknar andra språks tecken.</summary>
+        private static string SaveSlotLabel(SaveSlot slot)
+            => slot.IsUsed
+                ? slot.DateTime.ToString("dd MMM yy", CultureInfo.InvariantCulture) + " " + slot.StageCompleted
+                : "Empty";
 
         /// <summary>
         /// Bygger listan över user map-slottarna (slot1..slotN, N = MaxUserMapSlots) för Clear

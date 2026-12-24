@@ -85,7 +85,8 @@ namespace FrostyPlatformer.Rendering
 
         /// <summary>
         /// Ritar text med spelets bitmappsteckensnitt (SpriteId.Font).
-        /// Varje tecken är 8×8 pixlar. Teckensnittet täcker ASCII 32–127.
+        /// Varje tecken är 8×8 pixlar. Teckensnittet täcker
+        /// GameConstants.FontFirstChar–FontLastChar, andra tecken syns inte.
         /// </summary>
         void DrawText(string text, int x, int y);
     }
