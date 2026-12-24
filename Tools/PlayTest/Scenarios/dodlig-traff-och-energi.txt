@@ -1,0 +1,13 @@
+# Valrossens sista träff knuffar hjälten in i en energi i samma logiksteg: den döde får inte ta den, det blir Game Over.
+seed 1
+start map mapeight 66.2 36
+health 2
+wait 1
+expect health 0
+expect energi 0
+expect played DamageHero 1
+expect played PickUp 0
+shot 1-traffen
+wait 40
+expect state GameOverState
+shot 2-game-over

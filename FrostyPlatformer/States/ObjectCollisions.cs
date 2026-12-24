@@ -1,5 +1,6 @@
 #nullable enable
 using FrostyPlatformer.Core;
+using FrostyPlatformer.Models.Items;
 using FrostyPlatformer.Models.Objects;
 using FrostyPlatformer.Systems;
 
@@ -124,6 +125,9 @@ namespace FrostyPlatformer.States
             // Spegel-Scarlet är icke-solid i akt 4 men är ingen pickup — hennes interaktion
             // (sammansmältning/stamp) sköts i BossFight.ManageAcceptance.
             if (other is DynamicCreatureMirrorScarlet) return;
+
+            // Döden upptäcks först nästa logiksteg. Utan det här kunde energi väcka en död hjälte till liv.
+            if (other is DynamicItem && hero is Creature { Health: < 1 }) return;
 
             if (CollisionSystem.Overlaps(dx, hero.py, other))
             {
