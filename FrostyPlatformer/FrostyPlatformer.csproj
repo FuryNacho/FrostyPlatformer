@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.4.1" />
+    <PackageReference Include="NVorbis" Version="0.10.4" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,6 +30,37 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
+
+  <!-- Musiken: ogg, utom i paketet för Raspberry Pi som får originalen i wav. Aldrig båda i samma paket.
+       Ogg till Pi som prov: dotnet publish -r linux-arm64 -p:MusicFormat=ogg -->
+  <PropertyGroup>
+    <MusicFormat Condition="'$(MusicFormat)' == '' and '$(RuntimeIdentifier)' == 'linux-arm64'">wav</MusicFormat>
+    <MusicFormat Condition="'$(MusicFormat)' == ''">ogg</MusicFormat>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(MusicFormat)' == 'wav'">
+    <Content Remove="Resources\Assets\Sound\*.ogg" />
+    <Content Include="..\MusicOriginals\*.wav" Link="Resources\Assets\Sound\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <Target Name="CheckMusicFormat" BeforeTargets="PrepareForBuild" Condition="'$(MusicFormat)' != 'ogg' and '$(MusicFormat)' != 'wav'">
+    <Error Text="MusicFormat ska vara ogg eller wav, inte '$(MusicFormat)'." />
+  </Target>
+
+  <!-- Publish tömmer inte mappen. Ligger ett gammalt paket kvar där tas låtarna i det andra formatet bort. -->
+  <Target Name="RemoveOtherMusicFormat" AfterTargets="Publish">
+    <PropertyGroup>
+      <OtherMusicFormat>wav</OtherMusicFormat>
+      <OtherMusicFormat Condition="'$(MusicFormat)' == 'wav'">ogg</OtherMusicFormat>
+    </PropertyGroup>
+    <ItemGroup>
+      <MusicOriginal Include="..\MusicOriginals\*.wav" />
+      <OtherMusic Include="@(MusicOriginal->'$(PublishDir)\Resources\Assets\Sound\%(Filename).$(OtherMusicFormat)')" />
+    </ItemGroup>
+    <Delete Files="@(OtherMusic)" />
+  </Target>
 
   <ItemGroup>
     <ProjectReference Include="..\FrostyPlatformer.Shared\FrostyPlatformer.Shared.csproj" />

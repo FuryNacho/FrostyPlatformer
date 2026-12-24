@@ -1,90 +1,125 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Threading;
 using Microsoft.Xna.Framework.Audio;
+using FrostyPlatformer.Core;
 using FrostyPlatformer.Systems;
 
 namespace FrostyPlatformer.Engine.MonoGame
 {
     /// <summary>
-    /// MonoGame-implementationen av IAudioSystem — laddar WAV-filer runtime via
-    /// SoundEffect.FromStream och spelar dem med SoundEffectInstance.
+    /// MonoGame-implementationen av IAudioSystem. Läser wav- och ogg-filer när spelet startar
+    /// och spelar dem med SoundEffectInstance.
     /// </summary>
     /// <remarks>
-    /// MÖNSTER: Adapter (Null Object för saknade ljud-refs)
+    /// MÖNSTER: Adapter (Null Object för ljud som inte finns)
     ///
     /// MOTIVERING:
-    /// Ersätter RaylibAudioSystem. Spelkoden beror på IAudioSystem och känner inte
-    /// till MonoGame. Alla ljud registreras vid uppstart via RegisterSound() med
-    /// en filsökväg — states spelar sedan ljud via IAudioSystem.Play(ref).
-    /// Saknade refs hanteras som no-ops för att undvika kraschar.
+    /// Spelkoden beror på IAudioSystem och känner inte till MonoGame. Ett okänt ljud är tyst i stället
+    /// för att krascha spelet.
     ///
-    /// LOOPHANTERING:
-    /// Bakgrundsmusik (BGSoundWorld, BGSoundGame, m.fl.) registreras med isLooped=true.
-    /// Raylib-implementationen saknar loopning — states kompenserar med ett
-    /// "kolla IsPlaying och spela igen"-mönster. Med MonoGame loopas dessa
-    /// ljudinstanser naturligt via SoundEffectInstance.IsLooped.
+    /// WAV OCH OGG:
+    /// En wav laddas direkt i RegisterSound. En ogg måste avkodas, vilket tar för lång tid vid start, så
+    /// det sköter <see cref="MusicLoader{TSound}"/> i bakgrunden. Tills låten är klar är det den som svarar
+    /// på Play, Pause, Stop och IsPlaying. Därefter är låten ett vanligt SoundEffect, precis som en wav.
     ///
     /// MUTE:
-    /// Implementeras via SoundEffect.MasterVolume (statisk, global).
-    /// Fördel: redan spelande ljud fortsätter sin position och återupptas när
-    /// UnMute anropas, utan att states behöver trigga dem igen (till skillnad
-    /// från Raylib-implementationen som blockerar Play när muted).
-    ///
-    /// WAV-RISK:
-    /// MonoGame kräver PCM WAV (standard 8 eller 16 bit). ADPCM-komprimerade
-    /// WAV-filer eller ovanliga samplingshastigheter kan orsaka InvalidOperationException.
-    /// Verifiera alla 11 filer vid integration (steg 2f).
+    /// Mute() sätter volymen till 0 per ljud och inte globalt, så att editorns musik kan vara på fast
+    /// spelets ljud är av. Ljuden spelar vidare tyst och hörs igen från samma ställe efter UnMute().
     ///
     /// ANVÄNDNING:
-    /// Skapas i FrostyGame.LoadContent() (Composition Root). Alla WAV-filer
-    /// registreras med RegisterSound() direkt efter skapandet. Anroparen
-    /// är ansvarig för att sätta isLooped=true för bakgrundsmusik.
-    /// CleanUp() anropas vid programavslut.
+    /// Program.LoadContent skapar den, anropar RegisterSound() för varje ljud och sedan LoadMusic().
+    /// Registrera wav-ljuden först: det första startar ljudkortet, och det ska ske på huvudtråden.
+    /// Program anropar Update() varje bild och CleanUp() när spelet avslutas.
     /// </remarks>
     public class MonoGameAudioSystem : IAudioSystem
     {
-        // SoundEffect-instansen måste hållas vid liv så länge SoundEffectInstance används.
-        private readonly Dictionary<string, SoundEffect>         _effects     = new();
-        private readonly Dictionary<string, SoundEffectInstance> _instances   = new();
-        // Per-ljud bas-volym (0..1). Editor-musiken registreras lägre än spelmusiken.
-        private readonly Dictionary<string, float>               _baseVolume  = new();
-        // Ljud som ska vara oberoende av spelets Mute()/UnMute() (level editor-musik).
-        private readonly HashSet<string>                         _editorMusic = new();
+        /// <summary>Det som angavs vid registreringen. Editorns musik följer inte spelets Mute()/UnMute().</summary>
+        private sealed record Registration(string FilePath, bool IsLooped, float Volume, bool IsEditorMusic);
 
-        // Spelljudet styrs av AudioOn via Mute()/UnMute(). Implementeras per-instans
-        // (inte via global MasterVolume) så att editor-musiken kan vara på/av oberoende.
+        private readonly Dictionary<string, Registration>        _registered = new();
+        // SoundEffect-instansen måste hållas vid liv så länge SoundEffectInstance används.
+        private readonly Dictionary<string, SoundEffect>         _effects    = new();
+        private readonly Dictionary<string, SoundEffectInstance> _instances  = new();
+        private readonly MusicLoader<SoundEffect>                _music      = new(DecodeMusic);
+        private readonly Action<string>                          _log;
+
         private bool _gameMuted;
 
+        /// <param name="log">Får veta om en låt inte går att avkoda.</param>
+        public MonoGameAudioSystem(Action<string> log) => _log = log;
+
         /// <summary>
-        /// Laddar ett WAV-ljud från disk och registrerar det under ett referensnamn.
+        /// Registrerar ett ljud under ett referensnamn. En wav laddas genast, en ogg efter LoadMusic().
         /// </summary>
-        /// <param name="soundRef">Referensnamn — samma string som SoundRef.*-konstanterna.</param>
-        /// <param name="filePath">Absolut sökväg till WAV-filen.</param>
-        /// <param name="isLooped">True för bakgrundsmusik som ska loopas automatiskt.</param>
-        /// <param name="volume">Bas-volym 0..1. Editor-musiken spelas dämpat (~hälften).</param>
-        /// <param name="isEditorMusic">
-        /// True för level editor-musik — undantas från spelets Mute() så att
-        /// "Game sound off" inte tystar editorn (och tvärtom).
-        /// </param>
+        /// <param name="soundRef">Referensnamn, samma sträng som SoundRef.*-konstanterna.</param>
+        /// <param name="filePath">Absolut sökväg till filen.</param>
+        /// <param name="isLooped">True för musik som ska börja om automatiskt.</param>
+        /// <param name="volume">Bas-volym 0..1.</param>
+        /// <param name="isEditorMusic">True för editorns musik, som inte tystas av spelets Mute().</param>
         public void RegisterSound(string soundRef, string filePath, bool isLooped = false,
                                   float volume = 1f, bool isEditorMusic = false)
         {
+            _registered[soundRef] = new Registration(filePath, isLooped, volume, isEditorMusic);
+            if (MusicFile.IsOgg(filePath))
+            {
+                _music.Add(soundRef, filePath);
+                return;
+            }
             using var stream = File.OpenRead(filePath);
-            var effect   = SoundEffect.FromStream(stream);
+            AddEffect(soundRef, SoundEffect.FromStream(stream));
+        }
+
+        /// <summary>Börjar avkoda alla registrerade ogg-filer i bakgrunden, i den ordning de registrerades.</summary>
+        public void LoadMusic() => _music.Start();
+
+        /// <summary>Tar emot låtar som blivit klara och startar dem som spelet väntar på. Anropas varje bild.</summary>
+        public void Update()
+        {
+            while (_music.TryTakeFinished(out var music))
+            {
+                if (music.Sound == null)
+                {
+                    _log($"Låten {music.SoundRef} går inte att spela: {music.Error}");
+                    continue;
+                }
+                AddEffect(music.SoundRef, music.Sound);
+                if (music.ShouldPlay) Play(music.SoundRef);
+            }
+        }
+
+        /// <summary>
+        /// För Tools/PlayTest: loop och längd för alla registrerade ljud. En ogg läses från filen,
+        /// så svaret är detsamma vare sig den är avkodad eller inte.
+        /// </summary>
+        internal Dictionary<string, (bool Looped, double Seconds)> DescribeSounds()
+            => _registered.ToDictionary(sound => sound.Key, sound => (sound.Value.IsLooped,
+                (MusicFile.IsOgg(sound.Value.FilePath) ? OggFile.ReadDuration(sound.Value.FilePath)
+                                                       : _effects[sound.Key].Duration).TotalSeconds));
+
+        // Körs på bakgrundstråden. Även SoundEffect skapas där: att kopiera en hel låt till OpenAL skulle ge ett hack i bilden.
+        private static SoundEffect DecodeMusic(string filePath, CancellationToken cancel)
+        {
+            PcmSound pcm = OggFile.Decode(filePath, cancel);
+            return new SoundEffect(pcm.Data, pcm.SampleRate, (AudioChannels)pcm.Channels);
+        }
+
+        private void AddEffect(string soundRef, SoundEffect effect)
+        {
             var instance = effect.CreateInstance();
-            instance.IsLooped = isLooped;
-            instance.Volume   = volume;
-            _effects[soundRef]    = effect;
-            _instances[soundRef]  = instance;
-            _baseVolume[soundRef] = volume;
-            if (isEditorMusic) _editorMusic.Add(soundRef);
+            instance.IsLooped    = _registered[soundRef].IsLooped;
+            instance.Volume      = EffectiveVolume(soundRef);
+            _effects[soundRef]   = effect;
+            _instances[soundRef] = instance;
         }
 
         // Effektiv volym givet nuvarande mute-läge: spelljud tystas av _gameMuted,
         // editor-musik påverkas aldrig.
         private float EffectiveVolume(string soundRef)
-            => _gameMuted && !_editorMusic.Contains(soundRef) ? 0f : _baseVolume[soundRef];
+            => _gameMuted && !_registered[soundRef].IsEditorMusic ? 0f : _registered[soundRef].Volume;
 
         /// <inheritdoc/>
         /// <remarks>
@@ -93,6 +128,7 @@ namespace FrostyPlatformer.Engine.MonoGame
         /// </remarks>
         public void Play(string soundRef)
         {
+            _music.Play(soundRef);
             if (!_instances.TryGetValue(soundRef, out var inst)) return;
             if (inst.State == SoundState.Playing) return;
             inst.Volume = EffectiveVolume(soundRef);
@@ -102,6 +138,7 @@ namespace FrostyPlatformer.Engine.MonoGame
         /// <inheritdoc/>
         public void Stop(string soundRef)
         {
+            _music.Stop(soundRef);
             if (_instances.TryGetValue(soundRef, out var inst))
                 inst.Stop();
         }
@@ -109,6 +146,7 @@ namespace FrostyPlatformer.Engine.MonoGame
         /// <inheritdoc/>
         public void StopAll()
         {
+            _music.StopAll();
             foreach (var inst in _instances.Values)
                 inst.Stop();
         }
@@ -116,6 +154,7 @@ namespace FrostyPlatformer.Engine.MonoGame
         /// <inheritdoc/>
         public void Pause(string soundRef)
         {
+            _music.Pause(soundRef);
             if (_instances.TryGetValue(soundRef, out var inst))
                 inst.Pause();
         }
@@ -123,14 +162,15 @@ namespace FrostyPlatformer.Engine.MonoGame
         /// <inheritdoc/>
         public void PauseAll()
         {
+            _music.PauseAll();
             foreach (var inst in _instances.Values)
                 inst.Pause();
         }
 
         /// <inheritdoc/>
         public bool IsPlaying(string soundRef)
-            => _instances.TryGetValue(soundRef, out var inst) &&
-               inst.State == SoundState.Playing;
+            => _music.IsPlaying(soundRef) ||
+               (_instances.TryGetValue(soundRef, out var inst) && inst.State == SoundState.Playing);
 
         /// <inheritdoc/>
         /// <remarks>
@@ -141,23 +181,27 @@ namespace FrostyPlatformer.Engine.MonoGame
         public void Mute()
         {
             _gameMuted = true;
-            foreach (var (soundRef, inst) in _instances)
-                if (!_editorMusic.Contains(soundRef))
-                    inst.Volume = 0f;
+            UpdateVolumes();
         }
 
         /// <inheritdoc/>
         public void UnMute()
         {
             _gameMuted = false;
+            UpdateVolumes();
+        }
+
+        private void UpdateVolumes()
+        {
             foreach (var (soundRef, inst) in _instances)
-                if (!_editorMusic.Contains(soundRef))
-                    inst.Volume = _baseVolume[soundRef];
+                inst.Volume = EffectiveVolume(soundRef);
         }
 
         /// <inheritdoc/>
+        /// <remarks>Avbryter avkodning som pågår. Går att anropa flera gånger.</remarks>
         public void CleanUp()
         {
+            _music.Dispose();
             foreach (var inst in _instances.Values) inst.Dispose();
             foreach (var eff  in _effects.Values)   eff.Dispose();
             _instances.Clear();

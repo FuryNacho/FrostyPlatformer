@@ -1,7 +1,9 @@
 """
 generate_boss_music.py — Genererar slutbossens akt 4-tema (acceptance.wav).
 
-Skapar EN fil (stereo, 44100 Hz, 16-bit PCM) i Resources/Assets/Sound/:
+Skapar två filer (stereo, 44100 Hz, 16-bit PCM). Temat hamnar i MusicOriginals/ och görs
+sedan om till ogg med Tools/convert_music.py. Upptakten acceptance_intro.wav hamnar i
+Resources/Assets/Sound/.
   acceptance.wav — "Soluppgang": lugnt ambient-tema for akt 4 (Acceptans) i mapten
 
 Körs med: python generate_boss_music.py
@@ -35,8 +37,7 @@ BARS = 16
 N    = int(round(BARS * BAR * SR))          # loop-längd i samples
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(SCRIPT_DIR, "..", "FrostyPlatformer",
-                   "Resources", "Assets", "Sound", "acceptance.wav")
+OUT = os.path.join(SCRIPT_DIR, "..", "MusicOriginals", "acceptance.wav")
 
 L = [0.0] * N
 R = [0.0] * N

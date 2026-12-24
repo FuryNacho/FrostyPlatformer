@@ -8,7 +8,6 @@ using FrostyPlatformer.Engine.MonoGame;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.States;
 using FrostyPlatformer.Systems;
-using Microsoft.Xna.Framework.Audio;
 
 namespace PlayTest
 {
@@ -32,9 +31,7 @@ namespace PlayTest
             _file.WriteLine("frame,sounds");
 
             // Längd och loop hämtas från spelets egna registreringar, så att de inte behöver skrivas här också.
-            var instances = (Dictionary<string, SoundEffectInstance>)PrivateField(real, "_instances");
-            var effects   = (Dictionary<string, SoundEffect>)PrivateField(real, "_effects");
-            _sounds = effects.ToDictionary(e => e.Key, e => (instances[e.Key].IsLooped, e.Value.Duration.TotalSeconds));
+            _sounds = real.DescribeSounds();
         }
 
         /// <summary>Byter ljudsystem i GameServices. Egenskapen har ingen set, därför skrivs fältet bakom den.</summary>
@@ -44,8 +41,6 @@ namespace PlayTest
             Field(typeof(GameServices), $"<{nameof(GameServices.Audio)}>k__BackingField").SetValue(services, log);
             return log;
         }
-
-        private static object PrivateField(object owner, string name) => Field(owner.GetType(), name).GetValue(owner)!;
 
         private static FieldInfo Field(Type type, string name)
             => type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)

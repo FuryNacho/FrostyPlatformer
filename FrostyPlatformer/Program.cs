@@ -256,7 +256,7 @@ namespace FrostyPlatformer
             _renderContext = new MonoGameRenderContext(GraphicsDevice, _spriteBatch, scaleX: PixW, scaleY: PixH);
             RegisterSprites();
 
-            _audioSystem = new MonoGameAudioSystem();
+            _audioSystem = new MonoGameAudioSystem(_readWrite.WriteToLog);
             RegisterSounds();
 
             _stateManager = new States.GameStateManager();
@@ -314,6 +314,8 @@ namespace FrostyPlatformer
                 _services.Settings.Save();   // F11 är ett aktivt val → persistera, precis som menyn
             }
             _prevKeyboard = kb;
+
+            _audioSystem.Update();
 
             _updateWatch.Restart();
             RunLogicSteps(new Core.FrameSteps(elapsed));
@@ -397,6 +399,16 @@ namespace FrostyPlatformer
             _audioSystem?.CleanUp();
             _renderContext?.UnloadAll();
             base.UnloadContent();
+        }
+
+        /// <summary>
+        /// MonoGame hoppar över UnloadContent om spelet kraschar. Musiktråden måste ändå stoppas
+        /// innan ljudkortet stängs.
+        /// </summary>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) _audioSystem?.CleanUp();
+            base.Dispose(disposing);
         }
 
         // ── Fönsterhantering ──────────────────────────────────────────────────
@@ -547,7 +559,7 @@ namespace FrostyPlatformer
             void Reg(string soundRef, bool isLooped = false, float volume = 1f,
                      bool isEditorMusic = false)
                 => _audioSystem.RegisterSound(soundRef,
-                       System.IO.Path.Combine(soundDir, soundRef),
+                       Core.MusicFile.Find(soundDir, soundRef),
                        isLooped, volume, isEditorMusic);
 
             Reg(SoundRef.Jump);
@@ -570,6 +582,8 @@ namespace FrostyPlatformer
             Reg(SoundRef.GlitchDissolve, volume: 0.35f);
             Reg(SoundRef.GiantCollapse,  volume: 0.5f);
             Reg(SoundRef.GiantArrive,    volume: 0.45f);   // jätte-materialisering (akt 2→3)
+
+            // Musiken. Ligger den som ogg avkodas den i den här ordningen, så det som behövs först står först.
             Reg(SoundRef.BGSoundWorld,      isLooped: true);
             Reg(SoundRef.BGSoundGame,       isLooped: true);
             Reg(SoundRef.BGSoundFinalStage, isLooped: true);
@@ -586,6 +600,7 @@ namespace FrostyPlatformer
                 volume: GameConstants.EditorMusicVolume, isEditorMusic: true);
             Reg(SoundRef.EditorMusicMiddle, isLooped: false,
                 volume: GameConstants.EditorMusicVolume, isEditorMusic: true);
+            _audioSystem.LoadMusic();
 
             if (_settings.AudioOn)
                 _audioSystem.UnMute();

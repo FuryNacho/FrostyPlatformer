@@ -5,6 +5,7 @@
 
 # Ljud ska vara byte for byte lika. Git far aldrig andra radslut i dem.
 *.wav binary
+*.ogg binary
 
 ###############################################################################
 # Set default behavior for command prompt diff.

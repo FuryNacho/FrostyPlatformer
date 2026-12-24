@@ -100,19 +100,20 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         public const string GiantCollapse   = "giant_collapse.wav";  // jätten rasar (akt 3→4)
         public const string GiantArrive     = "giant_arrive.wav";    // jätten materialiseras/portal (akt 2→3)
 
-        public const string BGSoundWorld    = "uno.wav";
-        public const string BGSoundGame     = "theone.wav";
-        public const string BGSoundFinalStage = "bossong.wav";
-        public const string BGSoundAcceptance = "acceptance.wav"; // akt 4 (Acceptans): lugnt ambient C-dur-tema — parallelldur till bossong
+        // Musiken heter .ogg här även i paketet för Raspberry Pi, där filerna är wav. Se MusicFile.
+        public const string BGSoundWorld    = "uno.ogg";
+        public const string BGSoundGame     = "theone.ogg";
+        public const string BGSoundFinalStage = "bossong.ogg";
+        public const string BGSoundAcceptance = "acceptance.ogg"; // akt 4 (Acceptans): lugnt ambient C-dur-tema — parallelldur till bossong
         public const string BGSoundAcceptanceIntro = "acceptance_intro.wav"; // akt 4: kort build-up-upptakt ur tystnaden (spelas en gång, ej loop)
-        public const string BGSoundEnd      = "theend.wav";
-        public const string BGNearPerfectEnd = "finalend.wav";
-        public const string BGPerfectEnd    = "Caveman.wav";
+        public const string BGSoundEnd      = "theend.ogg";
+        public const string BGNearPerfectEnd = "finalend.ogg";
+        public const string BGPerfectEnd    = "Caveman.ogg";
 
         // Level editor-musik. Spelas bara i editorn, med lägre volym än spelmusiken,
         // och sekvenseras av EditorMusicSequencer (main, main, middle, loop).
-        public const string EditorMusicMain   = "arctic_workshop.wav";
-        public const string EditorMusicMiddle = "arctic_workshop_middle_act.wav";
+        public const string EditorMusicMain   = "arctic_workshop.ogg";
+        public const string EditorMusicMiddle = "arctic_workshop_middle_act.ogg";
     }
 
     public static class MapName
