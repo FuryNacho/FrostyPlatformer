@@ -12,15 +12,14 @@ namespace FrostyPlatformer.Systems
     /// MÖNSTER: Factory Method
     ///
     /// MOTIVERING:
-    /// Kartklassernas PopulateDynamics innehöll direkta new-anrop mot konkreta
-    /// fiendeklasser (new DynamicCreatureEnemyWalrus() osv). En ny fiendetyp
-    /// krävde ändringar i kartkoden — ett brott mot OCP. Med IEnemyFactory
-    /// känner kartorna bara till EnemyType-enumet; fabriken kapslar in vilket
+    /// Med direkta new-anrop mot konkreta fiendeklasser i banorna skulle en ny
+    /// fiendetyp kräva ändringar i kartkoden — ett brott mot OCP. Med IEnemyFactory
+    /// känner banorna bara till EnemyType-enumet; fabriken kapslar in vilket
     /// konkret objekt som ska skapas.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Aggregate.Load() som new EnemyFactory() och injiceras i alla
-    /// Map-subklasser via konstruktorn. I tester används FakeEnemyFactory som
+    /// Skapas i Aggregate.LoadMaps som new EnemyFactory() och injiceras i banorna
+    /// via konstruktorn. I tester används FakeEnemyFactory som
     /// returnerar förkonfigurerade fiendeobjekt.
     /// </remarks>
     public interface IEnemyFactory

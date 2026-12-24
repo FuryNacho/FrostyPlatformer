@@ -12,13 +12,12 @@ namespace FrostyPlatformer.Systems
     /// MÖNSTER: Factory Method
     ///
     /// MOTIVERING:
-    /// Kartklassernas PopulateDynamics anropade Assets.GetItem("energi") direkt
-    /// och skapade DynamicItem inline — ett hårdkodat beroende mot itemnamn som
-    /// sträng och mot Assets-singletonen. IItemFactory kapslar in detta och gör
-    /// det möjligt att lägga till nya itemtyper utan att ändra kartkod.
+    /// Skapade banorna själva sina DynamicItem skulle de bero på itemnamn som
+    /// strängar ("energi"). IItemFactory kapslar in detta och gör det möjligt
+    /// att lägga till nya itemtyper utan att ändra kartkod.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Aggregate.Load() som new ItemFactory() och injiceras i Map-konstruktorer.
+    /// Skapas i Aggregate.LoadMaps som new ItemFactory() och injiceras i banorna.
     /// I tester används FakeItemFactory.
     /// </remarks>
     public interface IItemFactory

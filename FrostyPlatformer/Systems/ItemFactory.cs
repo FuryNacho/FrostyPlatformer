@@ -15,11 +15,11 @@ namespace FrostyPlatformer.Systems
     ///
     /// MOTIVERING:
     /// Centraliserar skapandet av spelbara items. Ny itemtyp = nytt case här,
-    /// inga ändringar i kartkod. Tar bort hårdkodade strängnycklar ("energi")
-    /// ur kartklasserna.
+    /// inga ändringar i kartkod. Håller strängnycklar ("energi") borta
+    /// från banorna.
     ///
     /// ANVÄNDNING:
-    /// Skapas en gång i Aggregate.Load() och injiceras i Map-konstruktorer.
+    /// Skapas en gång i Aggregate.LoadMaps och injiceras i banorna.
     /// </remarks>
     public class ItemFactory : IItemFactory
     {

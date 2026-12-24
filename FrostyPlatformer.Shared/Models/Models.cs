@@ -49,10 +49,8 @@ namespace FrostyPlatformer.Models
 
     public class CreateObj
     {
-        public string   fileData        { get; set; } = "";
         public string?  spritePath      { get; set; }
         public string   name            { get; set; } = "";
-        public string   fileDataJsonPath { get; set; } = "";
         public LevelObj? levelObj       { get; set; }
     }
 

@@ -17,8 +17,8 @@ namespace FrostyPlatformer.Systems
     /// lägg till ett case i switch-uttrycket här — ingen annan kod behöver ändras.
     ///
     /// ANVÄNDNING:
-    /// Skapas en gång i Aggregate.Load() och skickas till alla Map-konstruktorer.
-    /// Anropas från PopulateDynamics i respektive kartklass.
+    /// Skapas en gång i Aggregate.LoadMaps och skickas till alla banor.
+    /// LevelMap anropar den när banans fiender läggs ut.
     /// </remarks>
     public class EnemyFactory : IEnemyFactory
     {

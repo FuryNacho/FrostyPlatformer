@@ -4,9 +4,7 @@ check_energy_reachability.py — auditerar att alla energi-pickups i spelbanorna
 är nåbara. Om någon energi inte går att nå är 100 % / perfekt slut omöjligt.
 
 Hur det funkar:
-  * Energi-koordinaterna läses ur banfilens Objects-lager. Banor som inte har flyttat
-    sina objekt dit än läses ur Models/Map.cs (regex på
-    ItemFactory.Create(ItemType.Energi, X, Y, ..., ID)), grupperade per Map-klass.
+  * Energi-koordinaterna läses ur banfilens Objects-lager.
   * Kollisionslagret läses ur varje Tiled-JSON (AttributeIndex = 0/1, ≠0 = solid,
     indexerat [y*width + x] — samma tolkning som TiledMapRepository).
   * En flood-fill körs från banans spawn med spelets rörelseregler: gång/luftkontroll
@@ -17,12 +15,10 @@ Kör:  python Tools/check_energy_reachability.py
 """
 import json
 import os
-import re
 from collections import deque
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-MAP_CS = os.path.join(ROOT, "FrostyPlatformer", "Models", "Map.cs")
 TILED = os.path.join(ROOT, "FrostyPlatformer", "Resources", "Assets", "MapData", "Tiled")
 
 # Karta -> (Tiled-JSON, spawn-tile). Spawn hämtat från TiledWorldMapSystem.GetStageEntry.
@@ -37,32 +33,6 @@ MAPS = {
     "MapEight": ("mapeight.json", (4, 41)),
 }
 
-ENERGI_RE = re.compile(
-    r"Create\(\s*ItemType\.Energi\s*,\s*(-?\d+)\s*,\s*(-?\d+)\s*,[^)]*?,\s*(\d+)\s*\)")
-CLASS_RE = re.compile(r"class (Map\w+)\s*:\s*Map")
-
-
-def parse_energies():
-    """Returnerar {mapnamn: [(id, x, y), ...]} extraherat ur Map.cs."""
-    with open(MAP_CS, encoding="utf-8-sig") as f:
-        src = f.read()
-    classes = sorted((m.start(), m.group(1)) for m in CLASS_RE.finditer(src))
-
-    def map_at(pos):
-        name = None
-        for start, cname in classes:
-            if start <= pos:
-                name = cname
-            else:
-                break
-        return name
-
-    result = {}
-    for m in ENERGI_RE.finditer(src):
-        x, y, eid = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        result.setdefault(map_at(m.start()), []).append((eid, x, y))
-    return result
-
 
 def load_map(jsonfile):
     with open(os.path.join(TILED, jsonfile), encoding="utf-8-sig") as f:
@@ -70,7 +40,7 @@ def load_map(jsonfile):
 
 
 def energies_in_file(m):
-    """Returnerar [(id, x, y), ...] ur banfilens Objects-lager. Tom lista om energin inte står där."""
+    """Returnerar [(id, x, y), ...] ur banfilens Objects-lager. Tom lista om banan saknar energi."""
     size = m["tilewidth"]
     objects = [o for l in m["layers"] if l.get("name") == "Objects" for o in l["objects"]]
     return [(p["value"], int(o["x"] // size), int(o["y"] // size))
@@ -111,13 +81,12 @@ def reachable(coll, w, h, spawn):
 
 
 def main():
-    energies = parse_energies()
     total, bad = 0, []
     for name, (jsonfile, spawn) in MAPS.items():
         m = load_map(jsonfile)
         w, h, coll = collision(m)
         reach = reachable(coll, w, h, spawn)
-        elist = sorted(energies_in_file(m) or energies.get(name, []))
+        elist = sorted(energies_in_file(m))
         total += len(elist)
         unreach = [(eid, x, y) for (eid, x, y) in elist if (x, y) not in reach]
         status = "OK" if not unreach else f"{len(unreach)} ONABAR"
