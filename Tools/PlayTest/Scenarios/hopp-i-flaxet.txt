@@ -1,0 +1,13 @@
+# Hjälten står still tills vingflaxet lyfter honom en aning (bild 221-230). Ett kort hopptryck på bild 224 ska ge ett vanligt hopp när han landat.
+seed 1
+start map mapone 22 23
+wait 223
+hold space 3
+wait 5
+expect near DynamicCreatureHero 22 23 0.01
+wait 9
+expect near DynamicCreatureHero 22 21.855 0.01
+expect played Jump 1
+wait 60
+expect near DynamicCreatureHero 22 23 0.01
+expect played Jump 1

@@ -36,8 +36,6 @@ namespace UnitTest.Fakes
 
         // Hoppknappens tillstånd
         public int  JumpButtonState           { get; set; }
-        public bool JumpButtonPressRelease    { get; set; }
-        public bool JumpButtonDownRelease     { get; set; }
         public bool JumpButtonDownReleaseOnce { get; set; }
         public int  JumpButtonCounter         { get; set; }
 

@@ -1,0 +1,11 @@
+# Hoppknappen trycks igen i luften och hålls när huvudet slår i taket: inget extra hoppljud i sound.csv, och hjälten faller som utan trycket.
+seed 1
+start map mapthree 35 19
+wait 60
+hold space 3
+wait 1
+hold space 21
+expect near DynamicCreatureHero 35 18.805 0.01
+hold space 59
+expect near DynamicCreatureHero 35 19 0.01
+expect played Jump 1

@@ -56,8 +56,6 @@ namespace FrostyPlatformer.Systems
         // Hoppknappens tillstånd (komplex logik)
         // ─────────────────────────────────────────────
         int  JumpButtonState           { get; set; }   // Program.cs hanterar dessa tillsammans med InputManager
-        bool JumpButtonPressRelease    { get; set; }
-        bool JumpButtonDownRelease     { get; set; }
         bool JumpButtonDownReleaseOnce { get; set; }
         int  JumpButtonCounter         { get; set; }
 

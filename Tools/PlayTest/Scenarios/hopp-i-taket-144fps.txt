@@ -1,0 +1,12 @@
+# Som hopp-i-taket, i 144 bilder per sekund.
+seed 1
+fps 144
+start map mapthree 35 19
+wait 144
+hold space 7
+wait 3
+hold space 52
+expect near DynamicCreatureHero 35 18.879 0.01
+hold space 140
+expect near DynamicCreatureHero 35 19 0.01
+expect played Jump 1

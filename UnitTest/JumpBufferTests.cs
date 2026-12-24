@@ -2,6 +2,7 @@
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using FrostyPlatformer.Core;
+using FrostyPlatformer.Global;
 using FrostyPlatformer.Models;
 using FrostyPlatformer.Models.Objects;
 using FrostyPlatformer.States;
@@ -12,8 +13,7 @@ namespace UnitTest
 {
     /// <summary>
     /// Ett hopptryck strax före landning ska minnas och ge ett hopp vid landningen, ett tidigare tryck ska glömmas.
-    /// Med riktiga knappar hinner spelet alltid hoppa på ett annat sätt (JumpButtonDownRelease), så PlayTest når inte hit.
-    /// Kör det riktiga GameplayState med fejkade knappar.
+    /// Kör det riktiga GameplayState med fejkade knappar. JumpRulesTests prövar samma sak med den riktiga knappläsningen.
     /// </summary>
     [TestClass]
     public class JumpBufferTests
@@ -31,6 +31,36 @@ namespace UnitTest
             FramesToLand(pressAt: landing - framesBefore, out bool jumped);
 
             Assert.AreEqual(jumps, jumped);
+        }
+
+        // Exakt på gränsen räknas trycket, en bild senare inte. Avrundningen får inte avgöra.
+        [TestMethod]
+        [DataRow(60)]
+        [DataRow(72)]
+        [DataRow(120)]
+        [DataRow(144)]
+        [DataRow(240)]
+        [DataRow(960)]
+        public void Press_CountsUpToAndIncludingTheLimit_AtAnyFrameRate(int fps)
+        {
+            var buffer = new JumpBuffer();
+            buffer.Press();
+            for (int i = 0; i < (int)System.Math.Round(GameConstants.JumpBufferSeconds * fps); i++) buffer.Advance(1f / fps);
+            Assert.IsTrue(buffer.HasRecentPress);
+
+            buffer.Advance(1f / fps);
+            Assert.IsFalse(buffer.HasRecentPress);
+        }
+
+        [TestMethod]
+        public void NoPress_OrForgottenPress_DoesNotCount()
+        {
+            var buffer = new JumpBuffer();
+            Assert.IsFalse(buffer.HasRecentPress);
+
+            buffer.Press();
+            buffer.Forget();
+            Assert.IsFalse(buffer.HasRecentPress);
         }
 
         /// <summary>Släpper hjälten från tre rutors höjd. Trycker på hopp en gång och håller knappen nere.</summary>

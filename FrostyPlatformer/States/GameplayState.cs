@@ -21,7 +21,7 @@ namespace FrostyPlatformer.States
     ///
     /// MOTIVERING:
     /// Extraherat från Program.DisplayStage (ca 1120 rader). Isolerar alla gameplay-
-    /// specifika fält (BPower, jumpMemory, enemyJump m.fl.) som tidigare
+    /// specifika fält (BPower, enemyJump m.fl.) som tidigare
     /// låg som lösa public-fält i Program.cs.
     ///
     /// ANVÄNDNING:
@@ -39,12 +39,13 @@ namespace FrostyPlatformer.States
         private readonly IParallaxSystem _parallax;
 
         // Fysik-tillstånd
-        // _rememberJumpCollision, _jumpMemory, _fallCounter och _enemyJump är tidsbaserade
+        // _rememberJumpCollision, _jumpBuffer, _fallCounter och _enemyJump är tidsbaserade
         // "grace"-fönster i sekunder (räknas ned/upp med elapsed), inte frame-räknare —
         // se GameConstants.*Seconds. Det gör spelkänslan frame-rate-oberoende.
         private bool _bPower;
         private float _rememberJumpCollision;
-        private float _jumpMemory;
+        private readonly JumpBuffer _jumpBuffer = new();
+        private float? _flapGroundY;   // marken som vingflaxet lyfte hjälten från, null när han inte flaxar
         private float _fallCounter;
         private bool _allowCoyoteTime;
         private bool _detHarBallatUrLog;
@@ -148,11 +149,11 @@ namespace FrostyPlatformer.States
             // Genom att tvinga latchen till "inte släppt sedan ett tryck" kräver vi att knappen
             // släpps och trycks på nytt innan ett hopp registreras. Nollställ även hopp-buffert/
             // coyote så ingen köad input fyrar av vid spawn.
-            _services.Input.JumpButtonDownRelease     = false;
             _services.Input.JumpButtonDownReleaseOnce = false;
             _services.Input.JumpButtonState           = 0;
             _services.Input.ButtonsHasGoneIdle        = false;
-            _jumpMemory = 0f;
+            _jumpBuffer.Forget();
+            _flapGroundY = null;
             _allowCoyoteTime = false;
         }
 
@@ -195,6 +196,7 @@ namespace FrostyPlatformer.States
             }
 
             if (_enemyJump > 0f) _enemyJump -= elapsed;
+            UpdateJumpBuffer(context.Player!, elapsed);
 
             if (context.Player!.Health < 1)
             {
@@ -393,47 +395,7 @@ namespace FrostyPlatformer.States
             hero.LookUp = _services.Input.IsUpDown;
             hero.LookDown = _services.Input.IsDownDown;
 
-            // Hopp
-            bool jumpDown = _services.Input.IsJumpDown || _services.Input.IsConfirmPressed;
-            if (jumpDown)
-            {
-                if (_services.Input.JumpButtonDownReleaseOnce)
-                    _jumpMemory = GameConstants.JumpBufferSeconds;
-
-                if (_services.Input.JumpButtonState < 3)
-                    _services.Input.JumpButtonState++;
-
-                if ((hero.vy == 0 && _services.Input.JumpButtonDownRelease) ||
-                    (_allowCoyoteTime && _services.Input.JumpButtonDownReleaseOnce) ||
-                    _enemyJump > 0f)
-                {
-                    _services.Audio.Play(Global.GlobalNamespace.SoundRef.Jump);
-
-                    hero.vy = GameConstants.JumpVelocity;
-                    _services.Input.JumpButtonDownRelease = false;
-                    _jumpMemory = 0f;
-                    _enemyJump = 0f;
-                }
-                _services.Input.JumpButtonDownReleaseOnce = false;
-            }
-            else
-            {
-                _services.Input.JumpButtonDownReleaseOnce = true;
-                _services.Input.JumpButtonState = 0;
-                _services.Input.JumpButtonPressRelease = true;
-                if (context.HeroLandedState != 0)
-                {
-                    _services.Input.JumpButtonDownRelease = true;
-                    _services.Input.JumpButtonCounter = 0;
-                }
-            }
-
-            if (_jumpMemory > 0f && hero.Grounded)
-            {
-                hero.vy = GameConstants.JumpVelocity;
-                _services.Input.JumpButtonDownRelease = false;
-                _jumpMemory = 0f;
-            }
+            HandleJump(hero);
 
             // Höger
             if (_services.Input.IsRightDown)
@@ -486,7 +448,10 @@ namespace FrostyPlatformer.States
                     if (context.IdleCounter > 220 && context.IdleCounter < 245)
                     {
                         if (hero.vy >= -0.1f && hero.Grounded)
+                        {
                             hero.vy = -2.0f;
+                            _flapGroundY = hero.py;
+                        }
                     }
                 }
                 if (context.IdleCounter > 250)
@@ -500,6 +465,44 @@ namespace FrostyPlatformer.States
                 context.IdleCounter = 0;
                 if (hero.IsIdle) hero.IsIdle = false;
             }
+        }
+
+        // ── Hopp ─────────────────────────────────────────────────────────────────
+        // För spelaren står hjälten på marken även när vingflaxet lyfter honom en aning. Därför åldras
+        // inget tryck förrän han landat. Knuffas han undan eller faller från en kant gäller den vanliga gränsen.
+        private void UpdateJumpBuffer(DynamicGameObject hero, float elapsed)
+        {
+            if (hero.Grounded || !hero.Controllable || hero.py > _flapGroundY) _flapGroundY = null;
+            if (_flapGroundY == null) _jumpBuffer.Advance(elapsed);
+        }
+
+        private void HandleJump(DynamicCreatureHero hero)
+        {
+            var input = _services.Input;
+            bool isDown = input.IsJumpDown || input.IsConfirmPressed;
+
+            // Ett tryck räknas en gång. Knappen måste släppas innan nästa.
+            bool isNewPress = isDown && input.JumpButtonDownReleaseOnce;
+            input.JumpButtonDownReleaseOnce = !isDown;
+            if (isNewPress) _jumpBuffer.Press();
+
+            if (!isDown) input.JumpButtonState = 0;
+            else if (input.JumpButtonState < 3) input.JumpButtonState++;
+
+            // Grounded och inte vy == 0: farten är noll även när huvudet slår i taket.
+            bool fromGround = hero.Grounded && _jumpBuffer.HasRecentPress;
+            bool afterLedge = isNewPress && _allowCoyoteTime;
+            bool fromStomp  = isDown && _enemyJump > 0f;
+            if (fromGround || afterLedge || fromStomp) Jump(hero);
+        }
+
+        private void Jump(DynamicCreatureHero hero)
+        {
+            _services.Audio.Play(Global.GlobalNamespace.SoundRef.Jump);
+            hero.vy = GameConstants.JumpVelocity;
+            _jumpBuffer.Forget();
+            _flapGroundY = null;
+            _enemyJump = 0f;
         }
 
         // ── Fysik + kollision per objekt ──────────────────────────────────────────
@@ -551,7 +554,7 @@ namespace FrostyPlatformer.States
             // Vertikal kollision (karta)
             if (obj.vy <= 0)
             {
-                if (obj.IsHero) { _jumpMemory = 0f; _allowCoyoteTime = false; _fallCounter = 0f; if (context.HeroAirBornState < 3) context.HeroAirBornState++; }
+                if (obj.IsHero) { _allowCoyoteTime = false; _fallCounter = 0f; if (context.HeroAirBornState < 3) context.HeroAirBornState++; }
                 var (adjY, hitCeil, _) = CollisionSystem.ResolveVertical(newX, newY, obj.vy, map);
                 if (hitCeil) { newY = adjY; obj.vy = 0; if (obj.IsHero && _rememberJumpCollision <= 0f) _rememberJumpCollision = GameConstants.CeilingBonkSeconds; }
                 if (obj.IsHero) context.HeroLandedState = 0;
@@ -573,7 +576,6 @@ namespace FrostyPlatformer.States
                 if (obj.IsHero)
                 {
                     context.HeroAirBornState = 0;
-                    if (_jumpMemory > 0f) _jumpMemory -= elapsed;
                     if (obj.vy > 1 && _fallCounter < GameConstants.CoyoteFallCapSeconds) _fallCounter += elapsed;
                     if (_fallCounter > GameConstants.CoyoteFallCutoffSeconds) _allowCoyoteTime = false;
                 }

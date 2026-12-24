@@ -1,0 +1,15 @@
+# Hoppknappen trycks 42 bilder före landningen och hålls inne: inget nytt hopp, varken då eller senare. Först efter ett nytt tryck.
+seed 1
+start map mapone 22 22
+wait 60
+hold up 8
+wait 4
+hold up 60
+expect near DynamicCreatureHero 22 23 0.01
+hold up 30
+expect near DynamicCreatureHero 22 23 0.01
+wait 30
+expect played Jump 1
+hold up 10
+expect near DynamicCreatureHero 22 21.76 0.01
+expect played Jump 2

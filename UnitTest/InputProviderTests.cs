@@ -71,16 +71,6 @@ namespace UnitTest
         }
 
         [TestMethod]
-        public void JumpButtonDownRelease_CanBeSetAndReset()
-        {
-            _input.JumpButtonDownRelease = true;
-            Assert.IsTrue(_input.JumpButtonDownRelease);
-
-            _input.JumpButtonDownRelease = false;
-            Assert.IsFalse(_input.JumpButtonDownRelease);
-        }
-
-        [TestMethod]
         public void JumpButtonDownReleaseOnce_CanBeSetAndReset()
         {
             _input.JumpButtonDownReleaseOnce = true;

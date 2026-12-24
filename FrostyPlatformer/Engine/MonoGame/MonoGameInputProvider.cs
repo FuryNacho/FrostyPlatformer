@@ -58,8 +58,6 @@ namespace FrostyPlatformer.Engine.MonoGame
 
         // ─── Hopprelaterat tillstånd ───────────────────────────────────────────
         public int  JumpButtonState           { get; set; }
-        public bool JumpButtonPressRelease    { get; set; }
-        public bool JumpButtonDownRelease     { get; set; }
         public bool JumpButtonDownReleaseOnce { get; set; }
         public int  JumpButtonCounter         { get; set; }
 
@@ -117,21 +115,16 @@ namespace FrostyPlatformer.Engine.MonoGame
             {
                 if (JumpButtonState < 3) JumpButtonState++;
                 JumpButtonCounter++;
-                JumpButtonPressRelease = true;
             }
             else
             {
                 JumpButtonState   = 0;
                 JumpButtonCounter = 0;
-
-                if (JumpButtonPressRelease)
-                {
-                    JumpButtonDownRelease  = true;
-                    JumpButtonPressRelease = false;
-                }
             }
 
-            if (IsJumpPressed && !JumpButtonDownReleaseOnce)
+            // En andra hoppknapp räknas som ett nytt tryck även när den första hålls. Enter gör det bara
+            // när ingen hoppknapp är nere, till exempel i samma bild som hoppknappen släpps.
+            if (IsJumpPressed || (IsConfirmPressed && !jumpDown))
                 JumpButtonDownReleaseOnce = true;
         }
 

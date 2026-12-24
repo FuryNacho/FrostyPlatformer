@@ -1,0 +1,16 @@
+# Som hopp-for-tidigt, i 144 bilder per sekund. Trycket kommer 102 bilder före landningen.
+seed 1
+fps 144
+start map mapone 22 22
+wait 144
+hold up 19
+wait 10
+hold up 144
+expect near DynamicCreatureHero 22 23 0.01
+hold up 72
+expect near DynamicCreatureHero 22 23 0.01
+wait 72
+expect played Jump 1
+hold up 24
+expect near DynamicCreatureHero 22 21.74 0.02
+expect played Jump 2
