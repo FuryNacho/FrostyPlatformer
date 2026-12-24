@@ -1,0 +1,52 @@
+# Bana 3 med god: fartgränsen i ett långt fall, hopp strax efter kanten (coyote), hopp tryckt strax före landning, huvudet i taket glid med springknappen och vingflaxet när ingen rör något.
+seed 1
+start map mapthree 5 0
+god on
+wait 60
+expect near DynamicCreatureHero 5 10.64 0.01
+wait 10
+expect near DynamicCreatureHero 5 13.98 0.01
+wait 25
+place 7 20
+wait 2
+hold right 33
+expect near DynamicCreatureHero 9.26 20.04 0.02
+hold right+space 12
+expect played Jump 1
+hold right 10
+expect near DynamicCreatureHero 11.46 18.03 0.05
+shot 1-coyote
+wait 100
+place 5 20
+wait 5
+hold space 10
+expect played Jump 2
+wait 42
+expect near DynamicCreatureHero 5 19.68 0.01
+hold space 10
+expect near DynamicCreatureHero 5 19.07 0.01
+wait 60
+place 35 19
+wait 5
+hold space 7
+expect near DynamicCreatureHero 35 18.07 0.01
+wait 2
+expect near DynamicCreatureHero 35 18 0.01
+wait 5
+expect near DynamicCreatureHero 35 18.04 0.01
+shot 2-taket
+place 1 20
+hold z+right 30
+expect near DynamicCreatureHero 3.26 20 0.01
+hold z+left 10
+hold z 160
+expect near DynamicCreatureHero 4.91 20 0.01
+wait 210
+shot 3-vingflax
+expect near DynamicCreatureHero 4.91 20 0.01
+wait 16
+expect near DynamicCreatureHero 4.91 19.92 0.01
+hold left 2
+wait 10
+expect near DynamicCreatureHero 4.87 20 0.01
+shot 4-slut-flax

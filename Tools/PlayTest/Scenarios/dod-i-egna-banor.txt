@@ -1,0 +1,44 @@
+# Hjälten dör på en egen bana: från My Maps leder det tillbaka till listan, från provspelning tillbaka till editorn. Aldrig Game Over.
+seed 1
+usermaps tva-banor
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state UserMapsState
+tap enter
+wait 30
+expect map slot1
+health 0
+wait 20
+expect state UserMapsState
+shot 1-listan
+tap escape
+wait 20
+expect state MenuState
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+wait 20
+shot 2-editorn
+tap f5
+wait 30
+expect state GameplayState
+health 0
+wait 20
+expect state EditorState
+shot 3-editorn-igen

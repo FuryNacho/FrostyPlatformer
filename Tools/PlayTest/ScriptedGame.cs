@@ -19,7 +19,7 @@ namespace PlayTest
 {
     /// <summary>
     /// Det riktiga spelet, men med tangenter från ett manus, fast tid och låst slump.
-    /// Skriver trace.csv (en rad per bild) och sparar skärmdumpar.
+    /// Skriver trace.csv (en rad per bild), sound.csv (bilder där ett ljud startar eller stoppas) och sparar skärmdumpar.
     /// </summary>
     internal sealed class ScriptedGame : FrostyPlatformer.Program
     {
@@ -45,6 +45,7 @@ namespace PlayTest
         private Point  _mouse;           // i spelets pixlar (480x270)
         private bool   _leftButton, _rightButton;
         private MonoGameInputProvider _input = null!;
+        private SoundLog _sound = null!;
 
         public List<string> Failures { get; } = new();
         /// <summary>Falskt om körningen avbröts innan manuset var slut, till exempel om fönstret stängdes.</summary>
@@ -64,6 +65,12 @@ namespace PlayTest
 
         protected override MonoGameInputProvider CreateInput()
             => _input = new(() => true, () => new KeyboardState(_keys), () => default, ReadMouse);
+
+        protected override void LoadContent()
+        {
+            base.LoadContent();
+            _sound = SoundLog.Install(GameServices, Path.Combine(_outDir, PlayTestMain.SoundFile));
+        }
 
         private MouseState ReadMouse()
         {
@@ -93,6 +100,7 @@ namespace PlayTest
             _frame++;
             base.Update(new GameTime(_frameTime * _frame, _frameTime));
             LockSaveDates();
+            _sound.EndFrame(_frame, _frameTime.TotalSeconds);
         }
 
         private void LockSaveDates()
@@ -109,7 +117,7 @@ namespace PlayTest
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) _trace.Dispose();
+            if (disposing) { _trace.Dispose(); _sound?.Dispose(); }
             base.Dispose(disposing);
         }
 
@@ -144,6 +152,7 @@ namespace PlayTest
                 case "tap":     Press(step.Args[0], TapDownFrames + TapUpFrames, TapUpFrames);    break;
                 case "mouse":   _mouse = new Point(step.Int(0), step.Int(1));                     break;
                 case "place":   Place(step.Float(0), step.Float(1));                              break;
+                case "above":   Above(step.Args[0], step.Float(1), step.Args.Length > 2 ? step.Float(2) : 0f); break;
                 case "health":  Context.Player!.Health = step.Int(0);                             break;
                 case "god":     _god = step.Args[0] == "on";                                      break;
                 case "bosshit": Context.BossPhase!.TakeHit(step.Int(0));                          break;
@@ -161,6 +170,13 @@ namespace PlayTest
             hero.py = y;
             hero.vx = hero.vy = 0f;
             GameServices.Camera.SnapTo(x, y);
+        }
+
+        // Flyttar hjälten ovanför (eller under, med minus) det första objektet av en sort, för träffar på det som rör sig.
+        private void Above(string type, float height, float right)
+        {
+            var target = Context.ActiveObjects.First(o => o.GetType().Name == type && !o.Redundant);
+            Place(target.px + right, target.py - height);
         }
 
         // buttons är tangenter med + emellan. lmouse och rmouse är musens knappar.
@@ -195,6 +211,7 @@ namespace PlayTest
                 "count"    => Context.ActiveObjects.Count(o => o.GetType().Name == args[1]).ToString(),
                 "health"   => Context.Player!.Health.ToString(),
                 "stage"    => player.StageCompleted.ToString(),
+                "played"   => _sound.Starts(args[1]).ToString(),
                 "energi"   => Context.CollectedEnergiIds.Count.ToString(),
                 "saved"    => SavedSetting(args[1]),
                 "usermap"  => GameServices.UserMaps.Load(args[1])?.Objects.Count(o => o.ObjectType == args[2]).ToString() ?? "-",

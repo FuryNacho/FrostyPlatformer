@@ -1,0 +1,27 @@
+# Skada av frost (6) vid tre nivåer: hög hälsa (6-11), nästan slut (6-8) och en träff som borde döda, där hjälten har tur (1 på 13) och klarar sig med 1.
+seed 15
+start map mapseven 3 18
+wait 10
+health 40
+above DynamicCreatureEnemyFrost 0
+wait 2
+expect health 32
+shot 1-hog
+place 3 18
+wait 110
+health 10
+above DynamicCreatureEnemyFrost 0
+wait 2
+expect health 4
+place 3 18
+wait 110
+expect count DynamicItem 22
+health 5
+above DynamicCreatureEnemyFrost 0
+wait 2
+expect health 1
+shot 2-tur
+place 3 18
+wait 110
+expect health 1
+expect state GameplayState

@@ -1,0 +1,34 @@
+# Hjältens hälsomätare i alla steg. Tio bilder per steg, så att skärmens kontrollvärde räknas för vart och ett.
+seed 1
+start map mapone 2 23
+health 5
+wait 10
+health 13
+wait 10
+health 20
+wait 10
+health 27
+wait 10
+health 34
+wait 10
+health 41
+wait 10
+health 48
+wait 10
+health 55
+wait 10
+shot 1-55
+health 61
+wait 10
+health 68
+wait 10
+health 75
+wait 10
+health 81
+wait 10
+health 88
+wait 10
+health 100
+wait 10
+shot 2-full
+expect health 100

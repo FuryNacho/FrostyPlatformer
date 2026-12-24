@@ -1,0 +1,27 @@
+# Akt 2 mot slutet med riktiga stamp: vid 2 stamp kvar blir kopiorna 8, vid 1 kvar 16. Sista stampet gör alla ofarliga och jätten kommer.
+seed 1
+start boss Swarm
+god on
+wait 240
+expect count DynamicCreatureSwarmCopy 4
+bosshit 12
+expect bosshealth 12
+above DynamicCreatureSwarmCopy 1.3
+wait 12
+expect bosshealth 8
+wait 120
+expect count DynamicCreatureSwarmCopy 8
+shot 1-forsta-vagen
+above DynamicCreatureSwarmCopy 1.2
+wait 6
+wait 6
+expect bosshealth 4
+wait 200
+expect count DynamicCreatureSwarmCopy 16
+shot 2-andra-vagen
+above DynamicCreatureSwarmCopy 1.3
+wait 12
+expect act Giant
+shot 3-sista-stampet
+wait 30
+expect played ActSting2 1

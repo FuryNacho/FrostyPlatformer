@@ -1,0 +1,63 @@
+# Akt 3 mot slutet: fler istappar per slag, näven sitter fast kortare tid och vid ett stamp kvar regnar det istappar hela tiden.
+# En istapp krossas mot näven, en mot hjälten. Sista stampet ger akt 4 med eget tema, och där dör hjälten av att stampa på spegeln.
+seed 1
+start boss Giant
+god on
+wait 170
+bosshit 16
+expect bosshealth 24
+wait 20
+place 22 12
+wait 108
+expect count DynamicCreatureBossIcicle 2
+expect near DynamicCreatureGiantArm 13 10 0.01
+shot 1-tva-istappar
+wait 10
+bosshit 16
+expect bosshealth 8
+wait 172
+place 14 10
+wait 20
+place 8 12
+wait 100
+expect near DynamicCreatureGiantArm 14 10 0.01
+expect near DynamicCreatureBossIcicle 14 8.43 0.1
+expect played IceShatter 3
+wait 5
+expect near DynamicCreatureBossIcicle 14 9.06 0.1
+expect played IceShatter 4
+shot 2-istapp-mot-naven
+god off
+wait 55
+expect played DamageHero 0
+place 16 12
+wait 15
+expect played DamageHero 1
+expect played IceShatter 5
+expect health 93
+shot 3-istapp-mot-hjalten
+god on
+wait 25
+place 8 12
+wait 60
+place 20 12
+wait 40
+expect near DynamicCreatureGiantArm 8 12 0.01
+expect count DynamicCreatureBossIcicle 3
+place 8 10.6
+wait 15
+expect act Acceptance
+wait 5
+expect played GiantCollapse 1
+expect count DynamicCreatureBossIcicle 0
+shot 4-sista-stampet
+wait 335
+expect played ActSting3 1
+expect played BGSoundAcceptance 1
+expect near DynamicCreatureMirrorScarlet 22 10 0.01
+god off
+health 1
+above DynamicCreatureMirrorScarlet 1
+wait 20
+expect state GameOverState
+shot 5-game-over

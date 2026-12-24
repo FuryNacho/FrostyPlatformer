@@ -1,0 +1,29 @@
+# Akt 2, hjälten krockar med en kopia underifrån (ingen skadas), från sidan (hjälten skadas) och uppifrån (kopian dör).
+seed 1
+start boss Swarm
+wait 160
+health 60
+above DynamicCreatureSwarmCopy -1.3 0.3
+hold space 4
+expect played DamageHero 1
+expect health 60
+expect count DynamicCreatureSwarmCopy 3
+shot 1-underifran
+place 8 12
+wait 60
+expect health 60
+above DynamicCreatureSwarmCopy 0 0.9
+wait 1
+expect health 53
+expect count DynamicItem 4
+wait 6
+expect count DynamicItem 5
+shot 2-fran-sidan
+place 18 12
+wait 60
+health 60
+above DynamicCreatureSwarmCopy 1.2
+wait 12
+expect bosshealth 20
+expect played Damage 1
+shot 3-uppifran

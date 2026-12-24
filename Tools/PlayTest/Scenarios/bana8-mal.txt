@@ -1,0 +1,26 @@
+# Bana 8 klaras för första gången: världskartan visar 8 klarade banor. Uppåt och nedåt finns ingen väg, vänster går till bana 7 och sedan ända till början, där det inte finns någon bana att starta.
+seed 1
+start map mapeight 4 41
+wait 20
+place 376 8
+wait 20
+hold right 14
+wait 40
+expect state WorldMapState
+expect stage 8
+expect near DynamicCreatureHero 18 9 0.01
+shot 1-varldskartan
+tap up
+tap down
+wait 30
+expect near DynamicCreatureHero 18 9 0.01
+tap left
+wait 60
+expect near DynamicCreatureHero 16 9 0.01
+hold left 400
+wait 10
+expect near DynamicCreatureHero 1 9 0.01
+shot 2-borjan
+tap enter
+wait 30
+expect state WorldMapState

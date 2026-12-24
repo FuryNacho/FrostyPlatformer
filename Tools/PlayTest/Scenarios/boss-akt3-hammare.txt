@@ -1,0 +1,34 @@
+# Akt 3: hjälten står kvar på plattformen. Första slaget är vanligt, det andra lyfts högt och kommer rakt ned (hammarslaget) och går att stampa.
+# Med 24 av 40 hälsa kvar sitter näven fast 1,5 sekunder i stället för 3.
+seed 1
+start boss Giant
+god on
+wait 190
+place 22 12
+wait 105
+expect played SlamImpact 1
+expect played SlamHammer 0
+place 13 10
+wait 145
+place 6 12
+expect near DynamicCreatureGiantArm 13 4.9 0.1
+shot 1-hammaren-lyft
+wait 40
+expect near DynamicCreatureGiantArm 13 10 0.01
+expect played SlamHammer 1
+expect played SlamImpact 1
+expect bosshealth 40
+shot 2-hammaren-nere
+above DynamicCreatureGiantArm 1.5
+wait 20
+expect bosshealth 32
+wait 80
+expect played IceShatter 2
+bosshit 8
+place 28 12
+wait 60
+place 6 12
+wait 90
+expect near DynamicCreatureGiantArm 28 12 0.01
+wait 60
+expect near DynamicCreatureGiantArm 20.5 8.9 0.01

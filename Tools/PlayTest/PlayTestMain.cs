@@ -15,6 +15,7 @@ namespace PlayTest
         /// <summary>Utmappens fil med manusets missade kontroller. Skrivs sist, så den visar också att körningen blev klar.</summary>
         public const string ResultFile = "result.txt";
         public const string TraceFile  = "trace.csv";
+        public const string SoundFile  = "sound.csv";
 
         private static int Main(string[] args)
         {
@@ -56,7 +57,8 @@ namespace PlayTest
 
             Directory.CreateDirectory(outDir);
             foreach (string old in Directory.GetFiles(outDir, "*.png")
-                         .Append(Path.Combine(outDir, ResultFile)).Append(Path.Combine(outDir, TraceFile)))
+                         .Append(Path.Combine(outDir, ResultFile)).Append(Path.Combine(outDir, TraceFile))
+                         .Append(Path.Combine(outDir, SoundFile)))
                 File.Delete(old);
 
             UseCleanSettings(scenario.Settings);
@@ -146,6 +148,8 @@ namespace PlayTest
                 found.Add($"SKILLNAD i längd: {a.Length - 1} -> {b.Length - 1} bilder");
             }
 
+            found.AddRange(SoundDifferences(Path.Combine(before, SoundFile), Path.Combine(after, SoundFile)));
+
             var shots = new[] { before, after }.SelectMany(d => Directory.GetFiles(d, "*.png"))
                                                .Select(f => Path.GetFileName(f)!).Distinct().OrderBy(n => n);
             foreach (string shot in shots)
@@ -163,6 +167,17 @@ namespace PlayTest
                 found.AddRange(missedAfter.Except(missedBefore).Select(m => "  bara efter: " + m));
             }
             return found;
+        }
+
+        private static IEnumerable<string> SoundDifferences(string before, string after)
+        {
+            if (!File.Exists(before) || !File.Exists(after)) return new[] { "LJUD kan inte jämföras: sound.csv saknas. Spara om facit." };
+
+            string[] a = File.ReadAllLines(before), b = File.ReadAllLines(after);
+            int row = Enumerable.Range(0, Math.Max(a.Length, b.Length)).FirstOrDefault(i => a.ElementAtOrDefault(i) != b.ElementAtOrDefault(i), -1);
+            if (row < 0) return Array.Empty<string>();
+            return new[] { "SKILLNAD i ljud, första raden (bild,ljud):",
+                           "  före:  " + (a.ElementAtOrDefault(row) ?? "slut"), "  efter: " + (b.ElementAtOrDefault(row) ?? "slut") };
         }
 
         public static string[] Missed(string dir)

@@ -1,0 +1,16 @@
+# Akt 4: hjälten står till höger, så spegeln ställs till vänster. Ett stamp på henne är fel väg: hjälten skadas och striden går vidare.
+seed 1
+start boss Acceptance
+place 24 12
+health 20
+wait 30
+expect near DynamicCreatureMirrorScarlet 14 10 0.01
+above DynamicCreatureMirrorScarlet 1.1
+wait 9
+expect health 15
+expect act Acceptance
+shot 1-skadad
+wait 5
+expect played DamageHero 1
+expect count DynamicItem 4
+expect act Acceptance

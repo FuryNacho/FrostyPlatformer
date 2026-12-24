@@ -1,0 +1,9 @@
+# Akt 1: hjälten står still. Med nedåt hållen (ingen vingflax) vaknar spegeln efter 13 sekunder (bild 780), inte förr.
+seed 1
+start boss Mirror
+hold down 775
+expect near DynamicCreatureMirrorScarlet 21.94 10 0.01
+hold down 60
+expect near DynamicCreatureMirrorScarlet 20.21 10 0.1
+expect near DynamicCreatureHero 13 10 0
+shot 1-vaken
