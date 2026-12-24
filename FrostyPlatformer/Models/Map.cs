@@ -38,6 +38,12 @@ namespace FrostyPlatformer.Models
         public bool IsBossArena { get; set; }
 
         /// <summary>
+        /// Sant om marken är hal, så att hjälten glider längre. Sätts i banans konstruktor.
+        /// Egna banor är aldrig hala, inte ens med vinterutseende.
+        /// </summary>
+        public bool IsIcy { get; set; }
+
+        /// <summary>
         /// Plural for index
         /// </summary>
         private int[]? Indices { get; set; }
@@ -1004,6 +1010,7 @@ namespace FrostyPlatformer.Models
             };
 
             CreateFromChild();
+            IsIcy = true;
         }
 
         public void CreateFromChild()
@@ -1499,6 +1506,7 @@ namespace FrostyPlatformer.Models
             };
 
             CreateFromChild();
+            IsIcy = true;
         }
 
         public void CreateFromChild()
@@ -1974,6 +1982,7 @@ namespace FrostyPlatformer.Models
 
             // Boss-arena: BossPhaseController driver stridslogiken (skapas i BossFight).
             IsBossArena = true;
+            IsIcy = true;
         }
 
         public void CreateFromChild()

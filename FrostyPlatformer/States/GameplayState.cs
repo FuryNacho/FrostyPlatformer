@@ -514,9 +514,8 @@ namespace FrostyPlatformer.States
             _rememberJumpCollision = rjc;
 
             // Luftmotstånd
-            bool isIcy = map.Name == MapName.MapSeven || map.Name == MapName.MapEight || map.Name == MapName.MapTen;
             bool anyDir = _services.Input.IsLeftDown || _services.Input.IsRightDown;
-            PhysicsSystem.ApplyDrag(obj, _bPower, isIcy, anyDir, elapsed);
+            PhysicsSystem.ApplyDrag(obj, _bPower, map.IsIcy, anyDir, elapsed);
 
             if (PhysicsSystem.ClampVelocities(obj))
             {

@@ -92,7 +92,7 @@ namespace FrostyPlatformer.Systems
         /// Applicerar luftmotstånd (bromsning) på en hjälte som är markad.
         /// Påverkar bara objekt med IsHero=true och Grounded=true.
         ///
-        /// Isiga banor (mapseven, mapeight, mapten) har lägre friktion.
+        /// På hala banor (Map.IsIcy) stannar hjälten senare, först vid en lägre fart.
         /// BPower-läge har mjukare bromsning (glider längre).
         /// </summary>
         /// <param name="obj">Hjälteobjektet.</param>
