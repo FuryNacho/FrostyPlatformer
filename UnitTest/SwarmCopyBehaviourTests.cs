@@ -167,7 +167,7 @@ namespace UnitTest
         [DataRow(4, 16)]   // 1 stamp kvar → fördubbla igen
         [DataRow(1, 16)]   // sista stampet på väg
         public void CurrentSwarmTarget_DoublesTowardTheEnd(int bossHealth, int expected)
-            => Assert.AreEqual(expected, GameplayState.CurrentSwarmTarget(bossHealth));
+            => Assert.AreEqual(expected, BossFight.CurrentSwarmTarget(bossHealth));
     }
 
     /// <summary>
@@ -189,7 +189,7 @@ namespace UnitTest
         [DataRow(8,  2, 4)]   // sista stompen
         public void SlamBurstRange_GrowsWithDamageDealt(int bossHealth, int expectedLo, int expectedHi)
         {
-            var (lo, hi) = GameplayState.SlamBurstRange(bossHealth, bossMaxHealth: 40);
+            var (lo, hi) = BossFight.SlamBurstRange(bossHealth, bossMaxHealth: 40);
             Assert.AreEqual(expectedLo, lo, "min-antal");
             Assert.AreEqual(expectedHi, hi, "max-antal");
         }
@@ -215,7 +215,7 @@ namespace UnitTest
         [DataRow(8,  1.0f)]   // sista tredjedelen
         public void StuckSeconds_ShortensWithLostHealth(int bossHealth, float expected)
         {
-            Assert.AreEqual(expected, GameplayState.StuckSecondsForHealth(bossHealth, bossMaxHealth: 40), 0.001f);
+            Assert.AreEqual(expected, BossFight.StuckSecondsForHealth(bossHealth, bossMaxHealth: 40), 0.001f);
         }
     }
 }

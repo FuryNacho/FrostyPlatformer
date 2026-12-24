@@ -17,10 +17,10 @@ namespace FrostyPlatformer.Models.Objects
     /// sina egna tvivel. Därför är varje kopia avsiktligt enkel och billig (1 HP, stampbar
     /// med ett tramp), men de kommer i mängd och jagar utan paus. Stridens akt-progression
     /// bor i den testbara BossPhaseController (SRP); här bor bara en kopias rörelse. Antalet
-    /// kopior och hur stamp dränerar svärm-baren styrs av GameplayState (spawn/despawn).
+    /// kopior och hur stamp dränerar svärm-baren styrs av BossFight (spawn/despawn).
     ///
     /// ANVÄNDNING:
-    /// Spawnas av GameplayState så länge BossPhaseController.CurrentAct == Swarm. Stampas bort
+    /// Spawnas av BossFight så länge BossPhaseController.CurrentAct == Swarm. Stampas bort
     /// som vanlig fiende (JumpDamage), och varje stamp dränerar svärm-baren via controllern.
     /// </remarks>
     public class DynamicCreatureSwarmCopy : Creature
@@ -74,7 +74,7 @@ namespace FrostyPlatformer.Models.Objects
 
             // Exit (akt 2→3-final): ofarlig direkt, slutar jaga. I LUFTEN (inkastad båge / fall) behåller
             // den sin rörelse och glitchar INTE. Först när den nått marken stannar den, väntar en liten
-            // slumpad fördröjning, och börjar sedan glitcha idle — i väntan på att GameplayState poffar
+            // slumpad fördröjning, och börjar sedan glitcha idle — i väntan på att BossFight poffar
             // bort den (accelererande cascade). Gravitationen sköter fallet (vy rörs ej i luften).
             if (_exiting)
             {
@@ -177,7 +177,7 @@ namespace FrostyPlatformer.Models.Objects
         /// <summary>
         /// Sätter kopian i akt 2→3-exit: ofarlig DIREKT och slutar jaga, men behåller sin rörelse i
         /// luften (inkastad båge / fall). Den börjar glitcha FÖRST när den nått marken, efter en liten
-        /// slumpad fördröjning, och poffas sedan av GameplayState. Idempotent — redan i exit/borttagen rörs inte.
+        /// slumpad fördröjning, och poffas sedan av BossFight. Idempotent — redan i exit/borttagen rörs inte.
         /// </summary>
         public void BeginExit()
         {
@@ -189,7 +189,7 @@ namespace FrostyPlatformer.Models.Objects
         }
 
         /// <summary>Poff: kopian försvinner ur arenan i en glitch (markeras för borttagning). Anropas
-        /// av GameplayState i den accelererande poff-cascaden under akt 2→3-övergången.</summary>
+        /// av BossFight i den accelererande poff-cascaden under akt 2→3-övergången.</summary>
         public void Poff()
         {
             if (Redundant) return;

@@ -23,7 +23,7 @@ namespace FrostyPlatformer.Models.Objects
     /// eftersom de stretchar efter spelaren. Stridens hälsa/akt bor i BossPhaseController (SRP).
     ///
     /// ANVÄNDNING:
-    /// Spawnas/städas av GameplayState så länge BossPhaseController.CurrentAct == Giant.
+    /// Spawnas/städas av BossFight så länge BossPhaseController.CurrentAct == Giant.
     /// Slam-mekaniken sätter <see cref="Pose"/> (Telegraf vid uppladdning, Roar vid slag,
     /// Hit vid stamp, Cracked vid falsk seger). Kroppen är icke-solid; näven blir måltavlan.
     /// Programmerad rörelse (huvud/kropp-bob, blink, kärn-puls, fot-skifte) sker här i Behaviour/DrawSelf.

@@ -19,10 +19,11 @@ namespace FrostyPlatformer.Systems
     /// klassen känner inte till pixlar eller <see cref="Rendering.IRenderContext"/>.
     ///
     /// ANVÄNDNING:
-    /// Skapas när akt 4 vunnits (<see cref="BossOutcome.PlayerWon"/>). GameplayState anropar
-    /// <see cref="Update"/> varje frame, läser <see cref="CircleGrowth01"/>/<see cref="BossGlitch01"/>/
-    /// <see cref="PoffProgress01"/> för renderingen, reagerar på <see cref="TryConsumePoff"/>
-    /// (göm boss-kroppen, spela ev. effekt) och byter till EndState när <see cref="IsComplete"/>.
+    /// Skapas när akt 4 vunnits (<see cref="BossOutcome.PlayerWon"/>). BossFight anropar
+    /// <see cref="Update"/> varje frame, driver glitchen med <see cref="BossGlitch01"/>, reagerar på
+    /// <see cref="TryConsumePoff"/> (göm boss-kroppen, spela ev. effekt) och byter till EndState när
+    /// <see cref="IsComplete"/>. GameplayState läser <see cref="CircleGrowth01"/>/<see cref="PoffProgress01"/>
+    /// för renderingen.
     /// </remarks>
     public sealed class BossFinaleTransition
     {

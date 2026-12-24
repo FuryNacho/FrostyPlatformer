@@ -21,7 +21,7 @@ namespace FrostyPlatformer.Models.Objects
     /// kvarliggande plotter). Oförstörbar (kan inte stampas); skadar vid kontakt likt en is-spik.
     ///
     /// ANVÄNDNING:
-    /// Spawnas av GameplayState.ManageHazards under Giant-akten. Skadar hjälten via den vanliga
+    /// Spawnas av BossFight.ManageHazards under Giant-akten. Skadar hjälten via den vanliga
     /// kollisionslogiken (behandlas som is-spik).
     /// </remarks>
     public class DynamicCreatureBossIcicle : Creature
@@ -113,7 +113,7 @@ namespace FrostyPlatformer.Models.Objects
         }
 
         /// <summary>Läser och NOLLSTÄLLER "fallet startade precis"-signalen (Warn→Fall) — för whoosh-ljud.
-        /// GameplayState anropar denna en gång per istapp.</summary>
+        /// BossFight anropar denna en gång per istapp.</summary>
         public bool ConsumeFell()
         {
             if (!_fellSignal) return false;

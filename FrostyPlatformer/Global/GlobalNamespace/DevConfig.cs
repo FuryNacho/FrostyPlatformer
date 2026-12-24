@@ -47,7 +47,7 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         /// Vilken akt slutbossen ska STARTA i — så man kan speltesta en senare akt direkt
         /// utan att först klara de tidigare. <see cref="BossAct.Mirror"/> (=normalt) kör hela
         /// striden från början. Övriga värden hoppar in mitt i: Swarm (akt 2), Giant (akt 3),
-        /// Acceptance (akt 4). Läses när BossPhaseController skapas i GameplayState.Enter.
+        /// Acceptance (akt 4). Läses när BossPhaseController skapas i BossFight.Start.
         /// </summary>
         public static BossAct BossStartAct = BossAct.Mirror;
 

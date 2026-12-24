@@ -7,7 +7,7 @@ namespace UnitTest
 {
     /// <summary>
     /// Tester för jätte-armens nedslags-signal (akt 3). När näven slår i marken (Dropping→Stuck) ska
-    /// ConsumeSlamLanded() utlösas exakt EN gång — GameplayState använder det för att släppa en extra
+    /// ConsumeSlamLanded() utlösas exakt EN gång — BossFight använder det för att släppa en extra
     /// is-skur per slag, nära nedslagets kolumn (ImpactX).
     /// </summary>
     [TestClass]

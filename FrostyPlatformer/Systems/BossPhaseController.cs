@@ -45,7 +45,7 @@ namespace FrostyPlatformer.Systems
     /// bärs av striden själv, inte av en klocka. Förlust sker numera bara via hjältens hälsa.
     ///
     /// ANVÄNDNING:
-    /// Skapas när boss-arenan (mapten) laddas. GameplayState anropar TakeHit() när bossen
+    /// Skapas när boss-arenan (mapten) laddas. BossFight anropar TakeHit() när bossen
     /// stampas och ApproachToward() i akt 4. HUD läser BossHealth för baren och
     /// ConsumeFakeOut() för "baren reser sig igen"-beatet.
     /// </remarks>

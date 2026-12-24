@@ -21,8 +21,8 @@ namespace FrostyPlatformer.Models.Objects
     /// (bryter loopar). Argt läge (låg boss-hälsa) → snabbare/tätare/slumpigare.
     ///
     /// ANVÄNDNING:
-    /// Spawnas av MapTen.PopulateDynamics. GameplayState sätter Active/Angry, anropar OnStomped()
-    /// vid lyckad stamp och OnDealtDamage() när hon träffar hjälten.
+    /// Spawnas av MapTen.PopulateDynamics. BossFight sätter Active/Angry och anropar OnStomped()
+    /// vid lyckad stamp. GameplayState anropar OnDealtDamage() när hon träffar hjälten.
     /// </remarks>
     public class DynamicCreatureMirrorScarlet : Creature
     {
@@ -90,17 +90,17 @@ namespace FrostyPlatformer.Models.Objects
         private readonly float[] _dustVx = new float[DustCount];
         private readonly float[] _dustVy = new float[DustCount];
 
-        /// <summary>Sant medan akt 1 (Mirror) pågår. Sätts av GameplayState.</summary>
+        /// <summary>Sant medan akt 1 (Mirror) pågår. Sätts av BossFight.</summary>
         public bool Active { get; set; } = true;
 
-        /// <summary>Argt läge (låg boss-hälsa): snabbare, tätare/slumpigare språng. Sätts av GameplayState.</summary>
+        /// <summary>Argt läge (låg boss-hälsa): snabbare, tätare/slumpigare språng. Sätts av BossFight.</summary>
         public bool Angry { get; set; }
 
         /// <summary>Arenan (sätts av GameplayState) — låter henne känna av plattformskanter att hoppa upp på.</summary>
         public IMapData? Arena { get; set; }
 
         /// <summary>Akt 4: hon står stilla och passiv (slåss inte) men är stampbar — stampar du
-        /// fortsätter loopen i stället för att vinna. Sätts av GameplayState.</summary>
+        /// fortsätter loopen i stället för att vinna. Sätts av BossFight.</summary>
         public bool Accepting { get; set; }
 
         /// <summary>Sant medan akt 1→2-exiten pågår: glitch-upplösningen OCH dammets fall efteråt.
@@ -133,7 +133,7 @@ namespace FrostyPlatformer.Models.Objects
         }
 
         /// <summary>
-        /// Akt 4-finalen: låter GameplayState driva glitch-intensiteten (0..1) under glitch-hold-
+        /// Akt 4-finalen: låter BossFight driva glitch-intensiteten (0..1) under glitch-hold-
         /// fasen så bossen garanterat "skakar" innan poffen — oavsett merge-geometri (en luft-merge
         /// skulle annars ge glitch 0). Anropas efter objektuppdateringen, så den skriver <c>_glitch</c>
         /// sist före renderingen och överröstar Behaviour:s eget värde för denna frame.
@@ -192,7 +192,7 @@ namespace FrostyPlatformer.Models.Objects
 
             // Akt 4 — Spegeln: hennes rörelse är din, SPEGELVÄND. Går du mot henne går hon mot dig;
             // går du bort går hon bort; hoppar du hoppar hon. Ni möts i mittpunkten. Ingen
-            // kontakt-kollision (skada av/ingen block — akt 4 hanteras manuellt i GameplayState).
+            // kontakt-kollision (skada av/ingen block — akt 4 hanteras manuellt i BossFight).
             // Hon glitchar mer ju närmare du kommer.
             if (Accepting)
             {

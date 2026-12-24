@@ -1972,7 +1972,7 @@ namespace FrostyPlatformer.Models
 
             CreateFromChild();
 
-            // Boss-arena: BossPhaseController driver stridslogiken (skapas i GameplayState).
+            // Boss-arena: BossPhaseController driver stridslogiken (skapas i BossFight).
             IsBossArena = true;
         }
 
@@ -1985,8 +1985,8 @@ namespace FrostyPlatformer.Models
         {
             // Akt 1: spegel-Scarlet startar på den högra svävande plattformen (rad 11, kol 21–24),
             // spegelvänt mot hjälten på den vänstra — en symmetrisk duell-uppställning. Hon ligger
-            // idle tills hjälten tar initiativet (GameplayState väcker henne). Svärm (akt 2) och
-            // jätte (akt 3) hanteras av GameplayState när BossPhaseController byter akt.
+            // idle tills hjälten tar initiativet (BossFight väcker henne). Svärm (akt 2) och
+            // jätte (akt 3) hanteras av BossFight när BossPhaseController byter akt.
             var scarlet = new DynamicCreatureMirrorScarlet { px = 22, py = 10, Arena = this };
             listDynamicObjs.Add(scarlet);
             return true;

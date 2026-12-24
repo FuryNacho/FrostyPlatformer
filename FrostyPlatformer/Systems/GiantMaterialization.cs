@@ -19,10 +19,10 @@ namespace FrostyPlatformer.Systems
     /// och ritar; klassen känner inte till pixlar eller <see cref="Rendering.IRenderContext"/>.
     ///
     /// ANVÄNDNING:
-    /// Skapas i GameplayState.ManageGiant när akt 3 ska börja (efter svärm-exiten). GameplayState anropar
-    /// <see cref="Update"/> varje frame, spawnar jätten när <see cref="SpawnReady"/> blir sant, läser
-    /// <see cref="BallRadius01"/>/<see cref="SparkProgress01"/> för renderingen, och nollställer effekten
-    /// när <see cref="IsComplete"/>.
+    /// Skapas i BossFight.ManageGiant när akt 3 ska börja (efter svärm-exiten). BossFight anropar
+    /// <see cref="Update"/> varje frame, spawnar jätten när <see cref="SpawnReady"/> blir sant
+    /// och nollställer effekten när <see cref="IsComplete"/>. GameplayState läser
+    /// <see cref="BallRadius01"/>/<see cref="SparkProgress01"/> för renderingen.
     /// </remarks>
     public sealed class GiantMaterialization
     {

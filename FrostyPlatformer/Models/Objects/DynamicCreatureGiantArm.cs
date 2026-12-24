@@ -27,7 +27,7 @@ namespace FrostyPlatformer.Models.Objects
     /// BossPhaseController (auktoritativ hälsa, SRP).
     ///
     /// ANVÄNDNING:
-    /// Två instanser spawnas av GameplayState.ManageGiant och turas om att slå (TriggerSlam).
+    /// Två instanser spawnas av BossFight.ManageGiant och turas om att slå (TriggerSlam).
     /// Stampas via JumpDamage endast i Stuck-fasen.
     /// </remarks>
     public class DynamicCreatureGiantArm : Creature
@@ -44,7 +44,7 @@ namespace FrostyPlatformer.Models.Objects
 
         // Hammarslag — overhead-variant när hjälten campar på en plattform. Näven LADDAS UPP redan under
         // telegrafen (reser sig och hänger utsträckt högt över målkolumnen = själva varningen) och huggs
-        // sedan snabbt RAKT NER. Trigg/val sköts av GameplayState; i övrigt stampbart som ett vanligt slag.
+        // sedan snabbt RAKT NER. Trigg/val sköts av BossFight; i övrigt stampbart som ett vanligt slag.
         private const float HammerRaise      = 4f;    // hur högt över målet näven lyfts (apex)
         private const float HammerWindupFrac = 0.6f;  // andel av telegraf-tiden som lyftet tar (resten = håll utsträckt)
         private const float HammerChopTime   = 0.2f;  // snabbt nedhugg från apexen (näven är redan uppladdad)
@@ -53,7 +53,7 @@ namespace FrostyPlatformer.Models.Objects
         public float ShoulderX { get; set; }
         public float ShoulderY { get; set; }
 
-        /// <summary>Vänster/höger arm — så GameplayState kan växla sida.</summary>
+        /// <summary>Vänster/höger arm — så BossFight kan växla sida.</summary>
         public bool IsLeft { get; set; }
 
         /// <summary>Huvudet (kuliss) — armen styr dess uttryck under slaget.</summary>
@@ -63,7 +63,7 @@ namespace FrostyPlatformer.Models.Objects
         public IMapData? Arena { get; set; }
 
         /// <summary>Hur länge näven ligger planterad (Stuck, stampbar) i sekunder. Sätts per slag av
-        /// GameplayState efter bossens hälsa (ökar pressen mot slutet). Default = <see cref="StuckDur"/>.</summary>
+        /// BossFight efter bossens hälsa (ökar pressen mot slutet). Default = <see cref="StuckDur"/>.</summary>
         public float StuckSeconds { get; set; } = StuckDur;
 
         /// <summary>Sant när armen är mitt i ett slag (inte i vila).</summary>
@@ -71,15 +71,15 @@ namespace FrostyPlatformer.Models.Objects
 
         public GiantArmPhase Phase { get; private set; } = GiantArmPhase.Rest;
 
-        /// <summary>Kolumnen näven slår ner i (det låsta målet) — så GameplayState kan släppa extra is där.</summary>
+        /// <summary>Kolumnen näven slår ner i (det låsta målet) — så BossFight kan släppa extra is där.</summary>
         public float ImpactX => _targetX;
 
         /// <summary>Sant om det pågående/senaste slaget är ett overhead-hammarslag (camp-brytaren) —
-        /// så GameplayState kan välja det tyngre nedslags-ljudet.</summary>
+        /// så BossFight kan välja det tyngre nedslags-ljudet.</summary>
         public bool IsHammer => _hammer;
 
         /// <summary>
-        /// Läser och NOLLSTÄLLER "näven slog precis i marken"-signalen (Dropping→Stuck). GameplayState
+        /// Läser och NOLLSTÄLLER "näven slog precis i marken"-signalen (Dropping→Stuck). BossFight
         /// anropar denna för att trigga en extra is-skur per nedslag — exakt en gång per slag.
         /// </summary>
         public bool ConsumeSlamLanded()
@@ -95,7 +95,7 @@ namespace FrostyPlatformer.Models.Objects
         private float _targetX, _targetY;
         private int   _surfaceY;       // ytan näven planterar på (för markören)
         private bool  _locked;
-        private bool  _landedSignal;   // engångsflagga: näven slog precis i marken (konsumeras av GameplayState)
+        private bool  _landedSignal;   // engångsflagga: näven slog precis i marken (konsumeras av BossFight)
         private bool  _hammer;         // detta slag är ett overhead-hammarslag (ej stampbart)
 
         public DynamicCreatureGiantArm() : base("giant_arm", SpriteId.GiantArm)
