@@ -11,7 +11,7 @@ namespace UnitTest
     /// <summary>
     /// Enhetstester för IEnemyFactory — verifierar att EnemyFactory och
     /// FakeEnemyFactory uppfyller kontraktet korrekt.
-    /// Ingen spelmotor, fil-I/O eller Aggregate krävs.
+    /// Ingen spelmotor eller fil-I/O krävs.
     /// </summary>
     [TestClass]
     public class EnemyFactoryTests

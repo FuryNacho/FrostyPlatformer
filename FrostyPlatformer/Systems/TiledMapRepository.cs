@@ -26,7 +26,8 @@ namespace FrostyPlatformer.Systems
     /// ser bara ett LevelObj och är okänsligt för kartformat.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Aggregate.Load() med sökvägen till mappen med Tiled-kartor (MapData/Tiled/).
+    /// GameAssets och Program.LoadContent skapar var sin för spelets banor (MapData/Tiled/), och
+    /// Program.LoadContent en till för egna banor (MapData/UserMaps/).
     /// Kartfiler genereras av Tools/ConvertMaps eller sparas direkt av in-game-editorn.
     /// Filerna läses och skrivs genom SafeFile, så att ett avbrott mitt i en sparning inte förstör banan.
     /// Saknas banans fil finns banan inte, även om en reservkopia ligger kvar: den hör till en borttagen bana.

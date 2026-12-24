@@ -11,7 +11,7 @@ namespace UnitTest
 {
     /// <summary>
     /// Den gemensamma slumpserien och snön som dras ur den. Alla tal och kontrollsummor här är tagna
-    /// ur den gamla koden (Aggregate.RNG och MakeItSnow) med slumpen låst till 1.
+    /// ur koden som den var innan snön fick en egen klass, med slumpen låst till 1.
     /// </summary>
     [TestClass]
     public class SnowPatternTests

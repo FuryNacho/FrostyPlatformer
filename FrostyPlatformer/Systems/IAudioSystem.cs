@@ -3,21 +3,18 @@ namespace FrostyPlatformer.Systems
 {
     /// <summary>
     /// Abstraherar ljud-uppspelning och tillåter states att spela ljud utan att
-    /// känna till Audio.Library eller Aggregate.Instance.
+    /// känna till spelmotorn.
     /// </summary>
     /// <remarks>
     /// MÖNSTER: Dependency Inversion (Interface Segregation)
     ///
     /// MOTIVERING:
-    /// States anropade tidigare Aggregate.Instance.Sound direkt — ett singleton-beroende
-    /// som omöjliggör testning och kopplar states hårt till Audio.Library-implementationen.
-    /// IAudioSystem bryter beroendet: states beror på abstraktionen, AudioSystem wrapprar
-    /// den konkreta Audio.Library.Sound med null-säkert delegering.
+    /// States behöver spela ljud, men ska gå att testa utan ljudkort. Testerna använder
+    /// FakeAudioSystem i stället för MonoGameAudioSystem.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Program.OnCreate() som new AudioSystem(Aggregate.Instance.Sound) och
-    /// injiceras via GameServices.Audio. States anropar _services.Audio.Play(SoundRef.Jump)
-    /// utan null-check — AudioSystem hanterar null-fallet internt.
+    /// Program.LoadContent skapar en MonoGameAudioSystem. States når den genom GameServices.Audio
+    /// och anropar till exempel _services.Audio.Play(SoundRef.Jump).
     /// </remarks>
     public interface IAudioSystem
     {

@@ -13,7 +13,7 @@ namespace UnitTest
 {
     /// <summary>
     /// Enhetstester för ISaveLoadSystem — testar FakeSaveLoadSystem i isolation.
-    /// Ingen Aggregate, fil-I/O eller Clock krävs.
+    /// Ingen fil-I/O krävs.
     /// </summary>
     [TestClass]
     public class SaveLoadSystemTests

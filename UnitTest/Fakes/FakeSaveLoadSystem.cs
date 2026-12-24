@@ -5,7 +5,7 @@ namespace UnitTest.Fakes
 {
     /// <summary>
     /// Teststubb för ISaveLoadSystem. Loggar anrop och spårar slot-argument
-    /// utan Aggregate-beroende, fil-I/O eller Clock-kall.
+    /// utan fil-I/O.
     /// </summary>
     public class FakeSaveLoadSystem : ISaveLoadSystem
     {

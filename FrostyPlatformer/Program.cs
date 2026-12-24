@@ -75,6 +75,8 @@ namespace FrostyPlatformer
         private IStageProgress          _stageProgress   = null!;
         private Random                  _effectsRandom   = null!;
         private Core.ReadWrite          _readWrite       = null!;
+        private Core.IAssets            _assets          = null!;
+        private BuiltInMaps             _maps            = null!;
 
         // ── Tillståndsmaskin ──────────────────────────────────────────────────
         private States.GameStateManager _stateManager = null!;
@@ -215,9 +217,10 @@ namespace FrostyPlatformer
             _script        = new ScriptSystem(ChangeMap);
             _stageProgress = new StageProgress(_settings);
             _effectsRandom = GameRandom.Create(GameRandom.EffectsSeries);
-            Core.Aggregate.Instance.Load(_readWrite, _effectsRandom, _script, _stageProgress);
+            _assets        = new Core.GameAssets(_readWrite);
+            _maps          = new BuiltInMaps(_assets, _effectsRandom, _script, _stageProgress);
 
-            var wmLevelObj  = Core.Aggregate.Instance.GetMapData(MapName.WorldMap);
+            var wmLevelObj  = _assets.GetMapData(MapName.WorldMap);
             var stopPoints  = wmLevelObj?.Objects
                                   .Where(o => o.ObjectType == "StopPoint")
                                   .ToList() ?? new List<PlacedObject>();
@@ -270,7 +273,7 @@ namespace FrostyPlatformer
                 new ScoreSystem(_readWrite),
                 _script,
                 _settings,
-                Core.Aggregate.Instance,
+                _assets,
                 new Systems.TiledMapRepository(gameMapsPath),
                 new Systems.TiledMapRepository(userMapsPath, scanDirectory: true),
                 _dialog,
@@ -474,35 +477,33 @@ namespace FrostyPlatformer
 
         private void RegisterSprites()
         {
-            var agg = Core.Aggregate.Instance;
-
             void Reg(Rendering.SpriteId id, string? path)
             {
                 if (path != null) _renderContext.RegisterSprite(id, path);
             }
 
-            Reg(Rendering.SpriteId.Font,              agg.GetSpritePath(SpriteRef.Font));
-            Reg(Rendering.SpriteId.Items,             agg.GetSpritePath(SpriteRef.Items));
-            Reg(Rendering.SpriteId.Hero,              agg.GetSpritePath(SpriteRef.Hero));
-            Reg(Rendering.SpriteId.EnemyPenguin,      agg.GetSpritePath(SpriteRef.EnemyPenguin));
-            Reg(Rendering.SpriteId.EnemyWalrus,       agg.GetSpritePath(SpriteRef.EnemyWalrus));
-            Reg(Rendering.SpriteId.EnemyFrost,        agg.GetSpritePath(SpriteRef.EnemyFrost));
-            Reg(Rendering.SpriteId.EnemyWind,         agg.GetSpritePath(SpriteRef.EnemyWind));
-            Reg(Rendering.SpriteId.EnemyMirrorScarlet, agg.GetSpritePath(SpriteRef.MirrorScarlet));
-            Reg(Rendering.SpriteId.EnemySwarmCopy,     agg.GetSpritePath(SpriteRef.SwarmCopy));
-            Reg(Rendering.SpriteId.GiantBody,          agg.GetSpritePath(SpriteRef.GiantBody));
-            Reg(Rendering.SpriteId.GiantArm,           agg.GetSpritePath(SpriteRef.GiantArm));
-            Reg(Rendering.SpriteId.GiantWeakPoint,     agg.GetSpritePath(SpriteRef.GiantWeakPoint));
-            Reg(Rendering.SpriteId.GiantHazard,        agg.GetSpritePath(SpriteRef.GiantHazard));
-            Reg(Rendering.SpriteId.WorldMapTileSheet,  agg.GetSpritePath(SpriteRef.TileSheetWorldMap));
-            Reg(Rendering.SpriteId.SplashStart,        agg.GetSpritePath(SplashScreenRef.Start));
-            Reg(Rendering.SpriteId.SplashEnd,          agg.GetSpritePath(SplashScreenRef.End));
-            Reg(Rendering.SpriteId.EndArt,             agg.GetSpritePath(SpriteRef.EndArt));
+            Reg(Rendering.SpriteId.Font,              _assets.GetSpritePath(SpriteRef.Font));
+            Reg(Rendering.SpriteId.Items,             _assets.GetSpritePath(SpriteRef.Items));
+            Reg(Rendering.SpriteId.Hero,              _assets.GetSpritePath(SpriteRef.Hero));
+            Reg(Rendering.SpriteId.EnemyPenguin,      _assets.GetSpritePath(SpriteRef.EnemyPenguin));
+            Reg(Rendering.SpriteId.EnemyWalrus,       _assets.GetSpritePath(SpriteRef.EnemyWalrus));
+            Reg(Rendering.SpriteId.EnemyFrost,        _assets.GetSpritePath(SpriteRef.EnemyFrost));
+            Reg(Rendering.SpriteId.EnemyWind,         _assets.GetSpritePath(SpriteRef.EnemyWind));
+            Reg(Rendering.SpriteId.EnemyMirrorScarlet, _assets.GetSpritePath(SpriteRef.MirrorScarlet));
+            Reg(Rendering.SpriteId.EnemySwarmCopy,     _assets.GetSpritePath(SpriteRef.SwarmCopy));
+            Reg(Rendering.SpriteId.GiantBody,          _assets.GetSpritePath(SpriteRef.GiantBody));
+            Reg(Rendering.SpriteId.GiantArm,           _assets.GetSpritePath(SpriteRef.GiantArm));
+            Reg(Rendering.SpriteId.GiantWeakPoint,     _assets.GetSpritePath(SpriteRef.GiantWeakPoint));
+            Reg(Rendering.SpriteId.GiantHazard,        _assets.GetSpritePath(SpriteRef.GiantHazard));
+            Reg(Rendering.SpriteId.WorldMapTileSheet,  _assets.GetSpritePath(SpriteRef.TileSheetWorldMap));
+            Reg(Rendering.SpriteId.SplashStart,        _assets.GetSpritePath(SplashScreenRef.Start));
+            Reg(Rendering.SpriteId.SplashEnd,          _assets.GetSpritePath(SplashScreenRef.End));
+            Reg(Rendering.SpriteId.EndArt,             _assets.GetSpritePath(SpriteRef.EndArt));
             Reg(Rendering.SpriteId.MapTileSheet,       CurrentMap.SpritePath);
 
             // ── Parallax-bakgrundslager ──────────────────────────────────────────
             // Bilderna är 512×224 spelpixlar (PNG med alpha-kanal för mid-lager).
-            // Sökvägen byggs direkt utan att gå via Aggregate — samma rot som övriga sprites.
+            // Sökvägen byggs direkt utan att gå via GameAssets — samma rot som övriga sprites.
             var bgPath = System.IO.Path.Combine(_readWrite.GetRoot,
                                                 "Resources", "Assets", "Sprites");
             void RegBg(Rendering.SpriteId id, string file)
@@ -606,7 +607,7 @@ namespace FrostyPlatformer
         {
             listDynamics.Clear();
             listDynamics.Add(hero);
-            var map = Core.Aggregate.Instance.GetMap(MapName);
+            var map = _maps.Get(MapName);
             if (map == null)
             {
                 _readWrite.WriteToLog($"ChangeMap: kartan '{MapName}' finns inte.");

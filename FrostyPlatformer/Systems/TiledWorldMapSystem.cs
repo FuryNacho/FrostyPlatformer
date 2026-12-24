@@ -24,7 +24,7 @@ namespace FrostyPlatformer.Systems
     /// toleransfönster på en tile i den korsande axeln — precis som i SMB3.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Program.OnCreate() med StopPoint-noder från Aggregate.GetMapData().
+    /// Skapas i Program.Initialize med StopPoint-noder från GameAssets.GetMapData().
     /// Injiceras via GameServices.WorldMap. WorldMapState anropar GetCurrentNode,
     /// GetNextNode och GetNodeState per frame; GetSpawnTile vid enter av världskartan.
     /// Om node-listan är tom faller metoderna igenom till säkra null/defaultvärden

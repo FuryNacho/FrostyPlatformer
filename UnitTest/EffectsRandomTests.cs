@@ -49,12 +49,8 @@ namespace UnitTest
         [TestMethod]
         public void Portal_OnBuiltInMap_FlickersWithTheSharedRandom()
         {
-            var level = LevelWithGoal();
-            level.StageNumber = 1;
-            level.Objects[0].TargetX = level.Objects[0].TargetY = 0f;
-            var map = new LevelMap(MapName.MapOne, new OneMapAssets(level), new EnemyFactory(), new ItemFactory(_random),
-                _random, new FakeScriptSystem(), new StageProgress(new FakeSettingsService()));
-            map.PopulateDynamics(_context.ActiveObjects);
+            var maps = new BuiltInMaps(new GameAssets(new ReadWrite()), _random, _services.Script, _services.StageProgress);
+            maps.Get(MapName.MapOne)!.PopulateDynamics(_context.ActiveObjects);
 
             AssertPortalUsesSharedRandom();
         }
@@ -153,6 +149,7 @@ namespace UnitTest
         {
             var portal = _context.ActiveObjects.OfType<Teleport>().Single();
             Assert.AreEqual(0, _random.Draws.Count, "Inget ska dras innan portalen ritas.");
+            (portal.px, portal.py) = (1f, 2f);
 
             portal.DrawSelf(new FakeRenderContext(), 0f, 0f);
 
@@ -175,16 +172,6 @@ namespace UnitTest
                 Draws.Add((minValue, maxValue));
                 return base.Next(minValue, maxValue);
             }
-        }
-
-        private sealed class OneMapAssets : IAssets
-        {
-            private readonly LevelObj _level;
-            public OneMapAssets(LevelObj level) => _level = level;
-
-            public string?   GetSpritePath(string name) => null;
-            public Item?     GetItem(string name)       => null;
-            public LevelObj? GetMapData(string name)    => _level;
         }
     }
 }

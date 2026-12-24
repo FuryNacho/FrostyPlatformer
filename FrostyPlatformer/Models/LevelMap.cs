@@ -23,7 +23,7 @@ namespace FrostyPlatformer.Models
     /// säger vad och var, för annars skulle spelaren tyst få en bana som är fel.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Aggregate.LoadMaps med banans namn. Objekten läggs ut i samma ordning som i filen.
+    /// Skapas i BuiltInMaps med banans namn. Objekten läggs ut i samma ordning som i filen.
     /// Ändra inte ordningen: den avgör vilket objekt som får vilket slumptal.
     /// </remarks>
     public class LevelMap : Map

@@ -52,7 +52,7 @@ namespace FrostyPlatformer.States
         /// <summary>Inställningar och sparslottar.</summary>
         public ISettingsService Settings { get; }
 
-        /// <summary>Sprites, items och kartdata via Aggregates IAssets-implementation.</summary>
+        /// <summary>Sprites, items och bandata.</summary>
         public Core.IAssets Assets { get; }
 
         /// <summary>Repository för inbyggda spelkartor (Tiled/). Editorn läser härifrån, sparar aldrig hit.</summary>

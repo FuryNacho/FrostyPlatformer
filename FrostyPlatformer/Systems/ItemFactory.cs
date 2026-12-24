@@ -19,7 +19,7 @@ namespace FrostyPlatformer.Systems
     /// från banorna.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Aggregate.LoadMaps och i UserMap, och injiceras i banorna.
+    /// Skapas i BuiltInMaps och i UserMap.
     /// </remarks>
     public class ItemFactory : IItemFactory
     {

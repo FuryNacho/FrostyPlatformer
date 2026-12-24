@@ -19,7 +19,7 @@ namespace FrostyPlatformer.Models
     /// (IWorldMapSystem) som inte ska bli spelobjekt.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Aggregate.LoadMaps.
+    /// Skapas i BuiltInMaps.
     /// </remarks>
     public class WorldMap : Map
     {

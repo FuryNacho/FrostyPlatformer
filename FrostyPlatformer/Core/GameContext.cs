@@ -14,21 +14,13 @@ namespace FrostyPlatformer.Core
     /// MÖNSTER: Blackboard (Parameter Object)
     ///
     /// MOTIVERING:
-    /// Spelstatens data var utspridd i statiska fält på Aggregate.Instance och som
-    /// instansfält direkt på Program. Det gjorde det omöjligt att isolera eller
-    /// testa system utan att starta hela applikationen. GameContext samlar all
-    /// levande speldata på ett ställe och skickas explicit som parameter — inga
-    /// dolda beroenden via singletons.
-    ///
-    /// Alternativet (fortsätta med Aggregate.Instance) innebär att varje system
-    /// håller en implicit global koppling som varken går att ersätta i tester
-    /// eller byta ut utan att röra all spelkod.
+    /// GameContext samlar all levande speldata på ett ställe och skickas som
+    /// parameter. Det syns därför vem som använder den, och ett test kan skapa
+    /// en egen utan att starta hela spelet.
     ///
     /// ANVÄNDNING:
-    /// Skapas en gång i Program.OnCreate() (Composition Root) och hålls som
-    /// privat fält. Delegeras till via property-wrappers i Program.cs för att
-    /// befintlig kod fortsätter kompilera utan ändringar. Framtida system och
-    /// spellägen tar emot GameContext som konstruktor- eller Update-parameter.
+    /// Skapas en gång av Program (Composition Root) och hålls som privat fält.
+    /// System och spellägen tar emot den i konstruktorn eller i Update.
     ///
     /// GameContext är ett dataobjekt — ingen logik läggs här. Logik hör hemma
     /// i system eller tillstånd (IGameState).
@@ -39,7 +31,7 @@ namespace FrostyPlatformer.Core
         // Kärnentiteter
         // ─────────────────────────────────────────────
 
-        /// <summary>Spelaren (hjälten). Sätts i OnCreate och hålls uppdaterad via Hero-wrappern.</summary>
+        /// <summary>Spelaren (hjälten). Sätts i Program.Initialize och hålls uppdaterad via Hero-wrappern.</summary>
         public DynamicCreatureHero? Player { get; set; }
 
         /// <summary>Aktiv karta/nivå. Byts ut vid ChangeMap.</summary>

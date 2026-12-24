@@ -17,7 +17,7 @@ namespace FrostyPlatformer.Systems
     /// att lägga till nya itemtyper utan att ändra kartkod.
     ///
     /// ANVÄNDNING:
-    /// Aggregate.LoadMaps skapar en ItemFactory som injiceras i banorna.
+    /// BuiltInMaps skapar en ItemFactory som injiceras i banorna. UserMap skapar sin egen.
     /// I tester används FakeItemFactory.
     /// </remarks>
     public interface IItemFactory

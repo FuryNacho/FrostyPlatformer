@@ -2,9 +2,9 @@
 namespace FrostyPlatformer.Global.GlobalNamespace
 {
     /// <summary>
-    /// Nycklar för sprites laddade via Aggregate.GetSpritePath().
-    /// Varje konstant matchar exakt det friendly-name som registrerades i
-    /// Aggregate.LoadSprites() — en stavning, en definition, noll magic strings.
+    /// Nycklar för sprites i GameAssets.GetSpritePath().
+    /// Varje konstant är exakt bildfilens namn utan .png. Nya bilder ska också in i
+    /// listan i GameAssets.
     /// Obs: splash-sprites hanteras av SplashScreenRef (Start/End).
     /// </summary>
     public static class SpriteRef
@@ -71,7 +71,7 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         public const string EndArt = "endart";
     }
 
-    /// <summary>Nycklar för items laddade via Aggregate.GetItem().</summary>
+    /// <summary>Nycklar för items i GameAssets.GetItem().</summary>
     public static class ItemRef
     {
         public const string Energi = "energi";

@@ -8,7 +8,7 @@ namespace UnitTest.Fakes
     /// <summary>
     /// In-memory-implementering av IMapRepository för testning.
     /// Låter tester kontrollera vilka kartposter som finns tillgängliga
-    /// utan fil-I/O eller Aggregate-beroende.
+    /// utan fil-I/O.
     /// </summary>
     public class FakeMapRepository : IMapRepository
     {

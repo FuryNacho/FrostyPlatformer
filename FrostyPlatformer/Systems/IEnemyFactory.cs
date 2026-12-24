@@ -18,8 +18,8 @@ namespace FrostyPlatformer.Systems
     /// konkret objekt som ska skapas.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Aggregate.LoadMaps som new EnemyFactory() och injiceras i banorna
-    /// via konstruktorn. I tester används FakeEnemyFactory som
+    /// BuiltInMaps skapar en EnemyFactory som injiceras i banorna
+    /// via konstruktorn. UserMap skapar sin egen. I tester används FakeEnemyFactory som
     /// returnerar förkonfigurerade fiendeobjekt.
     /// </remarks>
     public interface IEnemyFactory

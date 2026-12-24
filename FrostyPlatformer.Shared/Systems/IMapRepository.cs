@@ -11,15 +11,12 @@ namespace FrostyPlatformer.Systems
     /// MÖNSTER: Repository
     ///
     /// MOTIVERING:
-    /// Aggregate.LoadAllMapData() anropade tidigare ReadWrite.ReadJson direkt för varje
-    /// karta, vilket blandade fil-I/O med Aggregates övriga ansvar och omöjliggjorde
-    /// testning utan tillgång till filsystemet. IMapRepository isolerar detta ansvar
-    /// bakom ett interface så att beroende kod kan testas med en in-memory-fake.
+    /// Den som behöver en karta ska inte veta att den ligger i en fil. Koden kan därför
+    /// testas utan disk.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Aggregate.Load() som new TiledMapRepository(basePath) och används internt
-    /// för att ladda LevelObj-data. I tester används FakeMapRepository med förifyllda
-    /// kartposter.
+    /// Program.LoadContent skapar en TiledMapRepository för spelets banor och en för egna banor.
+    /// States når dem genom GameServices. I tester används FakeMapRepository med förifyllda kartposter.
     /// </remarks>
     public interface IMapRepository
     {

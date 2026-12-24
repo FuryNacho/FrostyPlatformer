@@ -11,7 +11,7 @@ namespace UnitTest
     /// <summary>
     /// Enhetstester för IMapRepository — testar FakeMapRepository-kontraktet
     /// och verifierar att interfacet uppfyller de krav som konsumenter ställer.
-    /// Ingen fil-I/O, Aggregate eller spelmotor krävs.
+    /// Ingen fil-I/O eller spelmotor krävs.
     /// </summary>
     [TestClass]
     public class MapRepositoryTests

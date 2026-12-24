@@ -11,7 +11,7 @@ namespace UnitTest
     /// <summary>
     /// Enhetstester för IItemFactory — verifierar att FakeItemFactory uppfyller
     /// kontraktet och att koordinater och ID:n spåras korrekt.
-    /// Ingen spelmotor, fil-I/O eller Aggregate krävs.
+    /// Ingen spelmotor eller fil-I/O krävs.
     /// </summary>
     [TestClass]
     public class ItemFactoryTests

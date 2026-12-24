@@ -6,7 +6,7 @@ namespace FrostyPlatformer.Core
 {
     /// <summary>
     /// Abstraherar åtkomst till speltillgångar (sprites, items, kartdata).
-    /// Implementeras av Aggregate i produktion och FakeAssets i tester.
+    /// Implementeras av GameAssets i spelet och FakeAssets i tester.
     /// </summary>
     public interface IAssets
     {
