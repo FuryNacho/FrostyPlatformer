@@ -5,7 +5,6 @@ using System.Linq;
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global;
 using FrostyPlatformer.Global.GlobalNamespace;
-using FrostyPlatformer.Models;
 using FrostyPlatformer.Models.Items;
 using FrostyPlatformer.Models.Objects;
 using FrostyPlatformer.Rendering;
@@ -48,10 +47,7 @@ namespace FrostyPlatformer.States
         private float _jumpMemory;
         private float _fallCounter;
         private bool _allowCoyoteTime;
-        private int _tempMemJumpCounter;
-        private int _tempMemCoyoteCounter;
         private bool _detHarBallatUrLog;
-        private float _maxR, _maxL;
 
         // Fiende-AI
         private float _enemyJump;
@@ -64,6 +60,7 @@ namespace FrostyPlatformer.States
 
         // Slutbossens strid. Gör inget på andra banor än boss-arenan.
         private readonly BossFight _boss;
+        private readonly BossFightRenderer _bossRenderer;
 
         // Krockar mellan objekt. Väggar och golv räknas ut i UpdateObject.
         private readonly ObjectCollisions _collisions;
@@ -86,6 +83,7 @@ namespace FrostyPlatformer.States
             _parallax = services.Parallax;
             _heroDamage = new HeroDamage(services, _rng);
             _boss = new BossFight(services, _rng, _heroDamage);
+            _bossRenderer = new BossFightRenderer(_rc, _rng, _boss);
             _collisions = new ObjectCollisions(services, _heroDamage, _boss);
         }
 
@@ -156,7 +154,6 @@ namespace FrostyPlatformer.States
             _services.Input.ButtonsHasGoneIdle        = false;
             _jumpMemory = 0f;
             _allowCoyoteTime = false;
-            _tempMemCoyoteCounter = 0;
         }
 
         public void Update(GameContext context, float elapsed)
@@ -291,23 +288,23 @@ namespace FrostyPlatformer.States
                 // Slut-övergångens vita cirkel ritas MELLAN banan och objekten → den sväljer arenan
                 // men hjälten (och bossen fram till poffen) syns kvar som silhuett ovanpå det vita.
                 if (_boss.Finale != null)
-                    DrawFinaleCircle(cam, context);
+                    _bossRenderer.DrawFinaleCircle(cam, context);
 
                 // Akt 3: jätte-materialiseringens energiboll ritas BAKOM objekten → jätten framträder
                 // ur glöden (och bollen kollapsar bakom henne).
                 if (_boss.GiantMaterialize != null)
-                    DrawGiantMaterializeGlow(cam, context);
+                    _bossRenderer.DrawGiantMaterializeGlow(cam, context);
 
                 foreach (var obj in context.ActiveObjects)
                     obj.DrawSelf(_rc, cam.OffsetX, cam.OffsetY);
 
                 // Bossens pixel-explosion ritas ovanpå allt — glitchen blir en liten poff.
                 if (_boss.Finale != null)
-                    DrawFinalePoff(cam, context);
+                    _bossRenderer.DrawFinalePoff(cam, context);
 
                 // Jätte-materialiseringens glitch-gnistor flyger ovanpå allt vid framträdandet.
                 if (_boss.GiantMaterialize != null)
-                    DrawGiantMaterializeSparks(cam, context);
+                    _bossRenderer.DrawGiantMaterializeSparks(cam, context);
             }
 
             // Dölj HUD:en under slut-övergången (ren, filmisk utblekning).
@@ -337,175 +334,6 @@ namespace FrostyPlatformer.States
         {
             _services.Audio.Stop(Global.GlobalNamespace.SoundRef.BGSoundAcceptanceIntro);
             _services.Audio.Stop(Global.GlobalNamespace.SoundRef.BGSoundAcceptance);
-        }
-
-        // ── Slut-övergång (akt 4 → slutskärm) ─────────────────────────────────────
-        // Rendering av BossFinaleTransition: en vit iris-in som växer bakom hjälten plus bossens
-        // pixel-explosion. Ren rendering (som all annan DrawSelf-kod) — timing/kurvor ligger i den
-        // testbara BossFinaleTransition; här översätts bara 0..1-värdena till pixlar.
-
-        private const int FinaleEdgeBand = 3;   // bredd (px) på cirkelns dithrade ytterkant
-
-        /// <summary>Ritar den växande vita cirkeln, centrerad på hjältens kropp, med en brusig
-        /// (dithrad) ytterkant så den "äter" banan lite organiskt.</summary>
-        private void DrawFinaleCircle(CameraView cam, GameContext context)
-        {
-            float growth = _boss.Finale!.CircleGrowth01;
-            if (growth <= 0f || context.Player == null) return;
-
-            int cx = ScreenPixel(context.Player.px + 0.5f, cam.OffsetX);   // centrera på kroppen
-            int cy = ScreenPixel(context.Player.py + 0.5f, cam.OffsetY);
-
-            // Maxradie = avstånd till hörnet längst bort → cirkeln täcker garanterat hela skärmen.
-            int maxR = MaxCornerDistance(cx, cy, context.ScreenWidth, context.ScreenHeight);
-            FillCircle(cx, cy, (int)(growth * maxR), RenderColor.White, FinaleEdgeBand);
-        }
-
-        /// <summary>
-        /// Ritar en fylld cirkel via horisontella scanlines (FillRect per rad). Om
-        /// <paramref name="ditherBand"/> &gt; 0 ditheras de yttersta pixlarna (avtagande sannolikhet
-        /// utåt) → en brusig, "ätande" kant. Delas av slut-övergången och jätte-materialiseringen.
-        /// </summary>
-        private void FillCircle(int cx, int cy, int r, RenderColor color, int ditherBand)
-        {
-            if (r <= 0) return;
-            int w = _rc.ScreenWidth;
-            int h = _rc.ScreenHeight;
-            int rSq = r * r;
-            for (int y = Math.Max(0, cy - r); y <= Math.Min(h - 1, cy + r); y++)
-            {
-                int dy = y - cy;
-                int half = (int)Math.Sqrt(rSq - dy * dy);
-
-                int solid = ditherBand > 0 ? Math.Max(0, half - ditherBand) : half;
-                int left  = Math.Max(0, cx - solid);
-                int right = Math.Min(w - 1, cx + solid);
-                if (right >= left)
-                    _rc.FillRect(left, y, right - left + 1, 1, color);
-
-                for (int e = solid + 1; e <= half && ditherBand > 0; e++)
-                {
-                    float pEdge = 1f - (float)(e - solid) / (ditherBand + 1);
-                    int rx = cx + e;
-                    if (rx >= 0 && rx < w && _rng.NextDouble() < pEdge) _rc.DrawPixel(rx, y, color);
-                    int lx = cx - e;
-                    if (lx >= 0 && lx < w && _rng.NextDouble() < pEdge) _rc.DrawPixel(lx, y, color);
-                }
-            }
-        }
-
-        /// <summary>Ritar bossens pixel-explosion — skärvor (cyan/magenta/vitt) som slungas radiellt
-        /// utåt från där bossen stod, med utbredningen driven av poff-förloppet.</summary>
-        private void DrawFinalePoff(CameraView cam, GameContext context)
-        {
-            if (!_boss.Finale!.BossPoffed) return;
-            float p = _boss.Finale.PoffProgress01;
-            if (p >= 1f) return;   // skärvorna har flugit ut → inget mer att rita
-
-            var scarlet = context.ActiveObjects.OfType<DynamicCreatureMirrorScarlet>().FirstOrDefault();
-            if (scarlet == null) return;
-
-            int bx = ScreenPixel(scarlet.px + 0.5f, cam.OffsetX);
-            int by = ScreenPixel(scarlet.py + 0.5f, cam.OffsetY);
-
-            const int shards  = 48;
-            const int maxDist = 26;
-            for (int i = 0; i < shards; i++)
-            {
-                double ang   = i * (Math.PI * 2 / shards) + (_rng.NextDouble() - 0.5) * 0.3;
-                double reach = maxDist * p * (0.55 + _rng.NextDouble() * 0.45);
-                int sxp = bx + (int)(Math.Cos(ang) * reach);
-                int syp = by + (int)(Math.Sin(ang) * reach);
-                var col = _rng.Next(3) switch
-                {
-                    0 => new RenderColor(40, 230, 230),   // cyan
-                    1 => new RenderColor(230, 40, 230),   // magenta
-                    _ => RenderColor.White,
-                };
-                _rc.FillRect(sxp, syp, 2 + _rng.Next(0, 2), 2 + _rng.Next(0, 2), col);
-            }
-        }
-
-        /// <summary>World- → skärm-pixel längs en axel (samma avrundning som DynamicGameObject.ToPixel).</summary>
-        private static int ScreenPixel(float world, float cameraOffset)
-            => (int)Math.Round((world - cameraOffset) * GameConstants.TileSize, MidpointRounding.AwayFromZero);
-
-        /// <summary>Avstånd (px) från (cx,cy) till skärmens mest avlägsna hörn — cirkelns fulla radie.</summary>
-        private static int MaxCornerDistance(int cx, int cy, int w, int h)
-        {
-            int dxMax = Math.Max(cx, w - 1 - cx);
-            int dyMax = Math.Max(cy, h - 1 - cy);
-            return (int)Math.Ceiling(Math.Sqrt((double)dxMax * dxMax + dyMax * dyMax));
-        }
-
-        // ── Akt 3: jätte-materialisering ──────────────────────────────────────────
-        // Rendering av GiantMaterialization: en energiboll i jättens isblå/cyan-palett som byggs upp
-        // och kollapsar, plus en cyan/magenta glitch-gnist-burst. Timing/kurvor ligger i den testbara
-        // GiantMaterialization; här översätts bara 0..1-värdena till pixlar.
-
-        private const float GiantMatRadiusTiles = 6.5f;   // bollens fulla radie ≈ jättens storlek
-        // Koncentriska band, ytterst → innerst (jättens kalla palett med het kärna).
-        private static readonly RenderColor[] GiantMatBands =
-        {
-            new RenderColor( 20,  60, 120),   // mörk isblå ytterkant
-            new RenderColor( 60, 130, 200),   // isblå
-            new RenderColor(120, 220, 240),   // ljus cyan
-            new RenderColor(230, 255, 255),   // nästan vit kärna
-        };
-        private static readonly float[] GiantMatBandFracs = { 1.0f, 0.72f, 0.45f, 0.22f };
-
-        /// <summary>Skärm-mitt för jätte-materialiseringen = jättens kommande kropp-centrum.</summary>
-        private void GiantMatCenter(CameraView cam, IMapData map, out int cx, out int cy)
-        {
-            float gx = (map.Width - BossFight.GiantWidthTiles) / 2f + BossFight.GiantNudgeX;   // samma som spawn i BossFight.ManageGiant
-            cx = ScreenPixel(gx + BossFight.GiantWidthTiles / 2f, cam.OffsetX);
-            cy = ScreenPixel(BossFight.GiantAnchorY + 4f, cam.OffsetY);              // ungefär torso-centrum
-        }
-
-        /// <summary>Ritar energibollen (bakom jätten): koncentriska palett-band med pulserande radie
-        /// och dithrad ytterkant. Växer i Charge, kollapsar i Reveal och avslöjar jätten.</summary>
-        private void DrawGiantMaterializeGlow(CameraView cam, GameContext context)
-        {
-            var mat = _boss.GiantMaterialize;
-            if (mat == null || context.CurrentLevel == null) return;
-            float rad01 = mat.BallRadius01;
-            if (rad01 <= 0f) return;
-
-            GiantMatCenter(cam, context.CurrentLevel, out int cx, out int cy);
-
-            // Subtil energi-puls medan den laddar (dämpas när gnist-bursten tar över).
-            float pulse = 1f + 0.08f * (float)Math.Sin(mat.Elapsed * 25f) * (1f - mat.SparkProgress01);
-            int rOuter = (int)(rad01 * pulse * GiantMatRadiusTiles * GameConstants.TileSize);
-            if (rOuter <= 0) return;
-
-            for (int b = 0; b < GiantMatBands.Length; b++)
-                FillCircle(cx, cy, (int)(rOuter * GiantMatBandFracs[b]), GiantMatBands[b],
-                           b == 0 ? FinaleEdgeBand : 0);   // brusig kant bara på ytterbandet
-        }
-
-        /// <summary>Ritar cyan/magenta glitch-gnistorna som flyger radiellt utåt när jätten
-        /// framträder (ovanpå allt). Utbredningen drivs av materialiseringens gnist-förlopp.</summary>
-        private void DrawGiantMaterializeSparks(CameraView cam, GameContext context)
-        {
-            var mat = _boss.GiantMaterialize;
-            if (mat == null || context.CurrentLevel == null) return;
-            float sp = mat.SparkProgress01;
-            if (sp <= 0f || sp >= 1f) return;
-
-            GiantMatCenter(cam, context.CurrentLevel, out int cx, out int cy);
-
-            const int shards = 44;
-            int reachMax = (int)(GiantMatRadiusTiles * 1.2f * GameConstants.TileSize);
-            for (int i = 0; i < shards; i++)
-            {
-                double ang   = i * (Math.PI * 2 / shards) + (_rng.NextDouble() - 0.5) * 0.3;
-                double reach = reachMax * sp * (0.5 + _rng.NextDouble() * 0.5);
-                int sxp = cx + (int)(Math.Cos(ang) * reach);
-                int syp = cy + (int)(Math.Sin(ang) * reach);
-                var col = _rng.Next(2) == 0 ? new RenderColor(40, 230, 230)    // cyan
-                                            : new RenderColor(230, 40, 230);   // magenta
-                _rc.FillRect(sxp, syp, 2 + _rng.Next(0, 2), 2 + _rng.Next(0, 2), col);
-            }
         }
 
         // ── Preview-hjälpmetod ───────────────────────────────────────────────────
@@ -579,9 +407,6 @@ namespace FrostyPlatformer.States
                     (_allowCoyoteTime && _services.Input.JumpButtonDownReleaseOnce) ||
                     _enemyJump > 0f)
                 {
-                    if (hero.vy != 0 && _allowCoyoteTime)
-                        _tempMemCoyoteCounter++;
-
                     _services.Audio.Play(Global.GlobalNamespace.SoundRef.Jump);
 
                     hero.vy = GameConstants.JumpVelocity;
@@ -605,7 +430,6 @@ namespace FrostyPlatformer.States
 
             if (_jumpMemory > 0f && hero.Grounded)
             {
-                _tempMemJumpCounter++;
                 hero.vy = GameConstants.JumpVelocity;
                 _services.Input.JumpButtonDownRelease = false;
                 _jumpMemory = 0f;
@@ -693,12 +517,6 @@ namespace FrostyPlatformer.States
             bool isIcy = map.Name == MapName.MapSeven || map.Name == MapName.MapEight || map.Name == MapName.MapTen;
             bool anyDir = _services.Input.IsLeftDown || _services.Input.IsRightDown;
             PhysicsSystem.ApplyDrag(obj, _bPower, isIcy, anyDir, elapsed);
-
-            if (obj.IsHero)
-            {
-                if (obj.vx < _maxL) _maxL = obj.vx;
-                if (obj.vx > _maxR) _maxR = obj.vx;
-            }
 
             if (PhysicsSystem.ClampVelocities(obj))
             {

@@ -15,14 +15,14 @@ namespace FrostyPlatformer.Systems
     /// Slutet var förr en hård klippning (en enda vit blixt). En riktig övergång är ren
     /// koreografi ovanpå motorn: fas-ordning, timing och tillväxt-kurvor hör hemma i en
     /// deterministisk, testbar klass — inte i den motorbundna render-koden (SRP/DIP).
-    /// GameplayState läser de normaliserade 0..1-värdena och ritar därefter (cirkel, poff);
+    /// BossFightRenderer läser de normaliserade 0..1-värdena och ritar därefter (cirkel, poff);
     /// klassen känner inte till pixlar eller <see cref="Rendering.IRenderContext"/>.
     ///
     /// ANVÄNDNING:
     /// Skapas när akt 4 vunnits (<see cref="BossOutcome.PlayerWon"/>). BossFight anropar
     /// <see cref="Update"/> varje frame, driver glitchen med <see cref="BossGlitch01"/>, reagerar på
     /// <see cref="TryConsumePoff"/> (göm boss-kroppen, spela ev. effekt) och byter till EndState när
-    /// <see cref="IsComplete"/>. GameplayState läser <see cref="CircleGrowth01"/>/<see cref="PoffProgress01"/>
+    /// <see cref="IsComplete"/>. BossFightRenderer läser <see cref="CircleGrowth01"/>/<see cref="PoffProgress01"/>
     /// för renderingen.
     /// </remarks>
     public sealed class BossFinaleTransition

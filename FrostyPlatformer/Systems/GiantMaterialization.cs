@@ -15,13 +15,13 @@ namespace FrostyPlatformer.Systems
     /// MOTIVERING:
     /// Samma skäl som <see cref="BossFinaleTransition"/>: en tids-koreograferad visuell effekt är
     /// ren logik (faser, timing, tillväxt-kurvor) som hör hemma i en deterministisk, testbar klass —
-    /// inte i den motorbundna render-koden (SRP/DIP). GameplayState läser de normaliserade 0..1-värdena
+    /// inte i den motorbundna render-koden (SRP/DIP). BossFightRenderer läser de normaliserade 0..1-värdena
     /// och ritar; klassen känner inte till pixlar eller <see cref="Rendering.IRenderContext"/>.
     ///
     /// ANVÄNDNING:
     /// Skapas i BossFight.ManageGiant när akt 3 ska börja (efter svärm-exiten). BossFight anropar
     /// <see cref="Update"/> varje frame, spawnar jätten när <see cref="SpawnReady"/> blir sant
-    /// och nollställer effekten när <see cref="IsComplete"/>. GameplayState läser
+    /// och nollställer effekten när <see cref="IsComplete"/>. BossFightRenderer läser
     /// <see cref="BallRadius01"/>/<see cref="SparkProgress01"/> för renderingen.
     /// </remarks>
     public sealed class GiantMaterialization

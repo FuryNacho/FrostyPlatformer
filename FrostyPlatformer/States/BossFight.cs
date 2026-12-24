@@ -140,10 +140,10 @@ namespace FrostyPlatformer.States
             _heroDamage = heroDamage;
         }
 
-        /// <summary>Slut-övergången, eller null när den inte pågår. Ritas av GameplayState.</summary>
+        /// <summary>Slut-övergången, eller null när den inte pågår. Ritas av BossFightRenderer.</summary>
         public BossFinaleTransition? Finale => _finale;
 
-        /// <summary>Jättens energiboll, eller null när den inte pågår. Ritas av GameplayState.</summary>
+        /// <summary>Jättens energiboll, eller null när den inte pågår. Ritas av BossFightRenderer.</summary>
         public GiantMaterialization? GiantMaterialize => _giantMaterialize;
 
         /// <summary>Tid kvar (sekunder) av den vita blixten när jätten rasar. Ritas av GameplayState.</summary>
@@ -797,7 +797,7 @@ namespace FrostyPlatformer.States
 
             // Vunnet → filmisk slut-övergång i stället för en hård klippning: bossen glitchar upp,
             // poffar i en pixel-explosion, och en vit cirkel växer ut bakom hjälten och sväljer
-            // arenan. Först när övergången spelat klart byter vi till slutskärmen. (Se GameplayState.Draw för
+            // arenan. Först när övergången spelat klart byter vi till slutskärmen. (Se BossFightRenderer för
             // själva renderingen; BossFinaleTransition äger timing/kurvor.)
             if (bp.Outcome == BossOutcome.PlayerWon)
             {

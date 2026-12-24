@@ -142,7 +142,7 @@ namespace FrostyPlatformer.Models.Objects
             => _glitch = level < 0f ? 0f : level > 1f ? 1f : level;
 
         /// <summary>
-        /// Akt 4-finalen: bossen "poffar" i en pixel-explosion (ritad av GameplayState) och kroppen
+        /// Akt 4-finalen: bossen "poffar" i en pixel-explosion (ritad av BossFightRenderer) och kroppen
         /// slutar ritas för resten av slut-övergången. Kroppen behålls i objektlistan så att
         /// acceptans-loopen fortfarande hittar henne — hon är bara osynlig. Idempotent.
         /// </summary>
@@ -604,7 +604,7 @@ namespace FrostyPlatformer.Models.Objects
         public override void DrawSelf(IRenderContext gfx, float ox, float oy)
         {
             // Akt 4-final: efter poffen ritas kroppen (och dammet) inte alls — pixel-explosionen och
-            // den vita cirkeln tar över helt, driven av GameplayState.
+            // den vita cirkeln tar över helt, ritad av BossFightRenderer.
             if (_finalePoffed) return;
 
             // Dammet ritas även när kroppen är dold (det faller kvar efter att hon försvunnit).
