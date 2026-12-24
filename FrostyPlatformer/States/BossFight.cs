@@ -35,11 +35,16 @@ namespace FrostyPlatformer.States
         // Skada bossen tar per lyckad stamp (mirrorHealth 30 / 6 ≈ 5 stamps per akt).
         private const int MirrorStompDamage = 6;
 
-        // Akt 1: bossen ligger idle vid spawn och vaknar på hjältens första rörelse — eller efter
-        // denna frist om spelaren står helt stilla (så striden ändå kommer igång).
-        private const float BossWakeIdleSeconds = 13f;
+        // Akt 1: bossen ligger idle vid spawn och vaknar när hjälten flyttar sig. Annars gäller två tider:
+        // Spelaren rör inte kontrollen. Användaren har bestämt att cirka 4 s ska gälla. Talet ger samma logiksteg
+        // vid 60 fps (222) som när vingflaxets lyft väckte bossen, med 0,6 stegs marginal mot flyttalsfel.
+        // Regeln räknar själv, så att ändringar i flaxet inte ändrar bossen.
+        private const float BossWakeNoInputSeconds = 3.69f;
+        // Senast, även om spelaren håller en knapp som inte flyttar hjälten.
+        private const float BossWakeLatestSeconds = 13f;
         private bool _bossAwake;
-        private float _bossIdleTimer;
+        private float _bossWaitTimer;      // hela väntan
+        private float _bossNoInputTimer;   // tid sedan spelaren senast rörde kontrollen
         private float _heroSpawnPx;
         private float _heroSpawnPy;
 
@@ -164,7 +169,8 @@ namespace FrostyPlatformer.States
             // Akt 1: bossen ligger idle tills hjälten tar initiativet. Spara spawn-läget
             // så vi kan upptäcka första rörelsen; dev-hopp förbi akt 1 vaknar direkt.
             _bossAwake = DevConfig.BossStartAct != BossAct.Mirror;
-            _bossIdleTimer = 0f;
+            _bossWaitTimer = 0f;
+            _bossNoInputTimer = 0f;
             _heroSpawnPx = context.Player!.px;
             _heroSpawnPy = context.Player!.py;
 
@@ -259,17 +265,9 @@ namespace FrostyPlatformer.States
                 bool angry = context.BossPhase.BossMaxHealth > 0 &&
                              context.BossPhase.BossHealth <= context.BossPhase.BossMaxHealth * 0.4f;
 
-                // Akt 1: bossen vaknar först när hjälten tar initiativet — hon ligger idle tills
-                // hjälten rört sig från sin spawn, eller efter en idle-frist (BossWakeIdleSeconds)
-                // så att en helt passiv spelare ändå får igång striden.
+                // Akt 1: bossen ligger idle tills någon av väckningsreglerna slår till.
                 if (mirrorAct && !_bossAwake && context.Player != null)
-                {
-                    _bossIdleTimer += elapsed;
-                    bool heroMoved = Math.Abs(context.Player.px - _heroSpawnPx) > 0.05f ||
-                                     Math.Abs(context.Player.py - _heroSpawnPy) > 0.05f;
-                    if (heroMoved || _bossIdleTimer >= BossWakeIdleSeconds)
-                        _bossAwake = true;
-                }
+                    UpdateWakeUp(context.Player, elapsed);
 
                 foreach (var o in context.ActiveObjects)
                     if (o is DynamicCreatureMirrorScarlet ms)
@@ -285,6 +283,23 @@ namespace FrostyPlatformer.States
                             ms.Vanish();
                     }
             }
+        }
+
+        /// <summary>Väcker bossen när hjälten flyttat sig, eller när någon av väntetiderna gått ut.</summary>
+        private void UpdateWakeUp(DynamicGameObject hero, float elapsed)
+        {
+            _bossWaitTimer += elapsed;
+
+            // Utan fokus läses inte kontrollen, så då står räkningen still.
+            var input = _services.Input;
+            if (input.IsWindowFocused)
+                _bossNoInputTimer = input.IsIdle && !input.IsAnyKeyPressed ? _bossNoInputTimer + elapsed : 0f;
+
+            bool heroMoved = Math.Abs(hero.px - _heroSpawnPx) > 0.05f ||
+                             Math.Abs(hero.py - _heroSpawnPy) > 0.05f;
+            _bossAwake = heroMoved
+                         || _bossNoInputTimer >= BossWakeNoInputSeconds
+                         || _bossWaitTimer >= BossWakeLatestSeconds;
         }
 
         // ── Akt 2: svärm-hantering ─────────────────────────────────────────────────
