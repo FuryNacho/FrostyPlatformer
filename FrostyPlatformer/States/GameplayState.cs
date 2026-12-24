@@ -65,6 +65,9 @@ namespace FrostyPlatformer.States
         // Slutbossens strid. Gör inget på andra banor än boss-arenan.
         private readonly BossFight _boss;
 
+        // Krockar mellan objekt. Väggar och golv räknas ut i UpdateObject.
+        private readonly ObjectCollisions _collisions;
+
         // Paus: sätts när pausmenyn öppnas, så att Exit och Enter vet att omgången ska fortsätta.
         private bool _isPaused;
         private readonly List<string> _pausedMusic = new();   // det som lät när pausen började
@@ -83,6 +86,7 @@ namespace FrostyPlatformer.States
             _parallax = services.Parallax;
             _heroDamage = new HeroDamage(services, _rng);
             _boss = new BossFight(services, _rng, _heroDamage);
+            _collisions = new ObjectCollisions(services, _heroDamage, _boss);
         }
 
         public void Enter(GameContext context)
@@ -766,9 +770,12 @@ namespace FrostyPlatformer.States
             {
                 if (other == obj) continue;
                 if (other.SolidVsDynamic && obj.SolidVsDynamic)
-                    HandleDynamicCollision(obj, other, context, ref dx, ref dy);
+                {
+                    if (_collisions.HandleDynamicCollision(obj, other, context, ref dx, ref dy))
+                        _enemyJump = GameConstants.EnemyStompWindowSeconds;
+                }
                 else if (obj.IsHero)
-                    HandleHeroPickup(obj, other, context, dx);
+                    _collisions.HandleHeroPickup(obj, other, context, dx);
             }
 
             if (!obj.detHarBallatUr)
@@ -777,129 +784,6 @@ namespace FrostyPlatformer.States
                 System.Diagnostics.Debug.WriteLine($"Position ej uppdaterad. {obj.Name} vx={obj.vx} vy={obj.vy}");
 
             obj.Update(elapsed, context.Player!);
-        }
-
-        // ── Dynamisk kollision ────────────────────────────────────────────────────
-        private void HandleDynamicCollision(DynamicGameObject obj, DynamicGameObject other,
-            GameContext context, ref float dx, ref float dy)
-        {
-            // Istapp mot jättens näve → krossas PÅ PLATS (som mot marken) i stället för att fastna/blockeras
-            // på den (båda är icke-vänliga → vanlig kollision skulle bara knuffa). Hoppar över positions-
-            // resolutionen så skärvorna lossnar där de möttes.
-            if ((obj is DynamicCreatureBossIcicle || other is DynamicCreatureBossIcicle) &&
-                (obj is DynamicCreatureGiantArm    || other is DynamicCreatureGiantArm) &&
-                dx < other.px + 1f && dx + 1f > other.px &&
-                dy < other.py + 1f && dy + 1f > other.py)
-            {
-                var ic = (obj as DynamicCreatureBossIcicle) ?? (DynamicCreatureBossIcicle)other;
-                ic.Shatter();
-                return;
-            }
-
-            // Horisontell krock
-            if (dx < (other.px + 1f) && (dx + 1f) > other.px &&
-                obj.py < (other.py + 1f) && (obj.py + 1f) > other.py)
-            {
-                if (obj.vx < 0)
-                {
-                    dx = other.px + 1f;
-                    if (other.Friendly != obj.Friendly)
-                    {
-                        if (other.IsHero) _heroDamage.DamageHero((Creature)obj, (Creature)other);
-                        else _heroDamage.DamageHero((Creature)other, (Creature)obj);
-                    }
-                }
-                else
-                {
-                    dx = other.px - 1f;
-                    if (other.Friendly != obj.Friendly)
-                    {
-                        if (other.IsHero) _heroDamage.DamageHero((Creature)obj, (Creature)other);
-                        else _heroDamage.DamageHero((Creature)other, (Creature)obj);
-                    }
-                }
-
-                if ((obj is DynamicCreatureEnemyWalrus || obj is DynamicCreatureEnemyFrost) && !other.Friendly)
-                {
-                    if (obj.Patrol == Enum.Actions.Right) { obj.Patrol = Enum.Actions.Left; obj.vx = -2; }
-                    else { obj.Patrol = Enum.Actions.Right; obj.vx = 2; }
-                }
-            }
-
-            // Vertikal krock
-            if (dx < (other.px + 1f) && (dx + 1f) > other.px &&
-                dy < (other.py + 1f) && (dy + 1f) > other.py)
-            {
-                if (obj.vy < 0)
-                {
-                    dy = other.py + 1f;
-                    if (other.Friendly != obj.Friendly)
-                    {
-                        if (!other.Friendly)
-                        { if (context.Player!.px > other.px) _heroDamage.DamageHero((Creature)obj, (Creature)other); }
-                        else
-                        { if (!obj.IsHero) { context.Player!.vy = -5.5f; context.Player.Grounded = true; JumpDamage((Creature)context.Player, (Creature)obj, context); } }
-                    }
-                }
-                else
-                {
-                    dy = other.py - 1f;
-                    if (other.Friendly != obj.Friendly)
-                    {
-                        if (!other.Friendly)
-                        {
-                            if (other is DynamicCreatureBossIcicle)
-                                _heroDamage.DamageHero((Creature)other, (Creature)context.Player!);
-                            else
-                            { context.Player!.vy = -5.5f; context.Player.Grounded = true; JumpDamage((Creature)context.Player, (Creature)other, context); }
-                        }
-                        else
-                            _heroDamage.DamageHero((Creature)obj, (Creature)context.Player!);
-                    }
-                    // Akt 2: en svärm-kopia som landar ovanpå en annan hoppar sidledes av (sprider
-                    // ut klungan i stället för att torna). Den ÖVRE kopian (obj) får impulsen.
-                    else if (obj is DynamicCreatureSwarmCopy topCopy && other is DynamicCreatureSwarmCopy)
-                        topCopy.OnStackedOn(other.px);
-                }
-            }
-        }
-
-        private void HandleHeroPickup(DynamicGameObject hero, DynamicGameObject other,
-            GameContext context, float dx)
-        {
-            // Spegel-Scarlet är icke-solid i akt 4 men är ingen pickup — hennes interaktion
-            // (sammansmältning/stamp) sköts i BossFight.ManageAcceptance.
-            if (other is DynamicCreatureMirrorScarlet) return;
-
-            if (dx < (other.px + 1f) && (dx + 1f) > other.px &&
-                hero.py < (other.py + 1f) && (hero.py + 1f) > other.py)
-            {
-                if (hero.IsAttackable)
-                    _services.Audio.Play(Global.GlobalNamespace.SoundRef.PickUp);
-
-                if (other.CoinId > 0)
-                    context.CollectedEnergiIds.Add(other.CoinId);
-
-                context.CurrentLevel!.OnInteraction(context.ActiveObjects, other, Enum.NATURE.WALK);
-                other.OnInteract(hero);
-            }
-        }
-
-        // ── Skada / kollision-hjälpare ────────────────────────────────────────────
-        private void JumpDamage(Creature assailant, Creature victim, GameContext context)
-        {
-            _services.Audio.Play(Global.GlobalNamespace.SoundRef.Damage);
-
-            if (_boss.HandleStomp(assailant, victim, context, out bool opensJumpWindow))
-            {
-                if (opensJumpWindow) _enemyJump = GameConstants.EnemyStompWindowSeconds;
-                return;
-            }
-
-            if (!victim.IsIndestructible)
-            {
-                victim.Health = 0; victim.Redundant = true; victim.RemoveCount = 1; _enemyJump = GameConstants.EnemyStompWindowSeconds;
-            }
         }
     }
 }

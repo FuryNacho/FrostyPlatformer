@@ -1,5 +1,6 @@
 #nullable enable
 using FrostyPlatformer.Models;
+using FrostyPlatformer.Models.Objects;
 
 namespace FrostyPlatformer.Systems
 {
@@ -16,12 +17,20 @@ namespace FrostyPlatformer.Systems
     /// (träff horisontellt, vertikalt, hörn) utan spelmotor eller hårdvara (SRP).
     ///
     /// ANVÄNDNING:
-    /// Anropas från GameplayState varje frame för hjälte och fiender.
-    /// Returnerar en tupel — anroparen ansvarar för att reagera på resultatet
+    /// Anropas varje frame från GameplayState och ObjectCollisions, och från WorldMapState.
+    /// Resolve-metoderna returnerar en tupel — anroparen ansvarar för att reagera på resultatet
     /// (t.ex. nollställa hastighet, spela ljud, trigga fiende-AI).
     /// </remarks>
     public static class CollisionSystem
     {
+        /// <summary>
+        /// Avgör om en ruta på platsen (x, y) överlappar ett objekt. Alla objekt är en ruta stora.
+        /// Att bara stå kant i kant räknas inte.
+        /// </summary>
+        public static bool Overlaps(float x, float y, DynamicGameObject other)
+            => x < (other.px + 1f) && (x + 1f) > other.px &&
+               y < (other.py + 1f) && (y + 1f) > other.py;
+
         /// <summary>
         /// Löser horisontell kollision mot kartan.
         /// </summary>

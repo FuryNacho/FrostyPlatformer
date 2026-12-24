@@ -1,5 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using FrostyPlatformer.Models;
+using FrostyPlatformer.Models.Objects;
 using FrostyPlatformer.Systems;
 
 namespace UnitTest
@@ -214,6 +215,27 @@ namespace UnitTest
             var (_, hitWall) = CollisionSystem.ResolveHorizontal(posY, newPosX, velX: -1f, Border, map);
 
             Assert.IsTrue(hitWall);
+        }
+
+        // ─────────────────────────────────────────────
+        // Overlaps — objekt på (10, 10)
+        // ─────────────────────────────────────────────
+
+        [TestMethod]
+        [DataRow(10f,   10f,   true,  DisplayName = "samma plats")]
+        [DataRow(9.1f,  9.1f,  true,  DisplayName = "hörnen går in i varandra")]
+        [DataRow(10.9f, 10.9f, true,  DisplayName = "andra hörnet")]
+        [DataRow(9f,    10f,   false, DisplayName = "kant i kant till vänster")]
+        [DataRow(11f,   10f,   false, DisplayName = "kant i kant till höger")]
+        [DataRow(10f,   9f,    false, DisplayName = "kant i kant ovanför")]
+        [DataRow(10f,   11f,   false, DisplayName = "kant i kant under")]
+        [DataRow(10.5f, 12f,   false, DisplayName = "bara x överlappar")]
+        [DataRow(12f,   10.5f, false, DisplayName = "bara y överlappar")]
+        public void Overlaps_ObjectAtTenTen_TrueOnlyWhenBothAxesOverlap(float x, float y, bool expected)
+        {
+            var other = new DynamicGameObject("test") { px = 10f, py = 10f };
+
+            Assert.AreEqual(expected, CollisionSystem.Overlaps(x, y, other));
         }
     }
 }

@@ -328,7 +328,11 @@ namespace FrostyPlatformer.States
 
                 float border = GameConstants.CollisionBorderPrecision;
                 newX = ResolveHorizontal(obj, newX, map, border);
-                newY = ResolveVertical(obj, newX, newY, map);
+
+                var (adjY, hitCeiling, grounded) = CollisionSystem.ResolveVertical(newX, newY, obj.vy, map);
+                newY = adjY;
+                obj.Grounded = grounded;
+                if (hitCeiling || grounded) obj.vy = 0;
 
                 // Dynamisk kollision (sällan aktuellt på världskartan)
                 float dx = newX, dy = newY;
@@ -337,14 +341,12 @@ namespace FrostyPlatformer.States
                     if (other == obj) continue;
                     if (other.SolidVsDynamic && obj.SolidVsDynamic)
                     {
-                        if (dx < (other.px + 1f) && (dx + 1f) > other.px &&
-                            obj.py < (other.py + 1f) && (obj.py + 1f) > other.py)
+                        if (CollisionSystem.Overlaps(dx, obj.py, other))
                         {
                             if (obj.vx < 0) { dx = other.px + 1f; }
                             else            { dx = other.px - 1f; }
                         }
-                        if (dx < (other.px + 1f) && (dx + 1f) > other.px &&
-                            dy < (other.py + 1f) && (dy + 1f) > other.py)
+                        if (CollisionSystem.Overlaps(dx, dy, other))
                         {
                             if (obj.vy < 0) dy = other.py + 1f;
                             else            dy = other.py - 1f;
@@ -352,8 +354,7 @@ namespace FrostyPlatformer.States
                     }
                     else if (obj.IsHero)
                     {
-                        if (dx < (other.px + 1f) && (dx + 1f) > other.px &&
-                            obj.py < (other.py + 1f) && (obj.py + 1f) > other.py)
+                        if (CollisionSystem.Overlaps(dx, obj.py, other))
                         {
                             map.OnInteraction(context.ActiveObjects, other, Enum.NATURE.WALK);
                             other.OnInteract(obj);
@@ -367,6 +368,8 @@ namespace FrostyPlatformer.States
             }
         }
 
+        // Egen uträkning: åt vänster hamnar hjälten alltid i rutan till höger om väggen. CollisionSystem
+        // kan lämna kvar ett objekt som är nästan en hel ruta in i väggen, så de två är inte utbytbara.
         private static float ResolveHorizontal(DynamicGameObject obj, float newX, Map map, float border)
         {
             float inset = GameConstants.HitboxInset;
@@ -383,24 +386,6 @@ namespace FrostyPlatformer.States
                 { newX = (int)newX; obj.vx = 0; }
             }
             return newX;
-        }
-
-        private static float ResolveVertical(DynamicGameObject obj, float newX, float newY, Map map)
-        {
-            obj.Grounded = false;
-            if (obj.vy <= 0)
-            {
-                if (map.GetSolid((int)(newX + 0f), (int)newY) ||
-                    map.GetSolid((int)(newX + 0.9f), (int)newY))
-                { newY = (int)newY + 1; obj.vy = 0; }
-            }
-            else
-            {
-                if (map.GetSolid((int)(newX + 0f), (int)(newY + 1f)) ||
-                    map.GetSolid((int)(newX + 0.9f), (int)(newY + 1f)))
-                { newY = (int)newY; obj.vy = 0; obj.Grounded = true; }
-            }
-            return newY;
         }
     }
 }
