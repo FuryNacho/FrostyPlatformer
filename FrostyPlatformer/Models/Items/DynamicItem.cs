@@ -1,4 +1,5 @@
 ﻿using FrostyPlatformer.Models.Objects;
+using FrostyPlatformer.Global;
 using FrostyPlatformer.Rendering;
 using System;
 
@@ -47,11 +48,7 @@ namespace FrostyPlatformer.Models.Items
 
         public override void DrawSelf(IRenderContext graphics, float ox, float oy)
         {
-            if (Collected)
-            {
-                this.RemoveCount = 5;
-                return;
-            }
+            if (Collected) return;
 
             int spriteX = 0;
             int spriteY = 0;
@@ -117,6 +114,7 @@ namespace FrostyPlatformer.Models.Items
             item.OnInteract(player!);
 
             Collected = true;
+            RemoveCount = GameConstants.ObjectCleanupCount;   // borta före nästa logiksteg, som kan komma innan något ritas
         }
     }
 }

@@ -1,0 +1,9 @@
+# Bana 3, upp på en kant som är exakt 2 rutor hög, med ansats två och en halv ruta ifrån. Går i 60 bilder per sekund och ska gå i 20.
+seed 1
+fps 20
+start map mapthree 40.5 18
+wait 5
+hold left+up 24
+expect played Jump 1
+expect near DynamicCreatureHero 35 16 1
+shot 1-uppe

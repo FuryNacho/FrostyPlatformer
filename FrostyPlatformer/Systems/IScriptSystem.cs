@@ -26,7 +26,7 @@ namespace FrostyPlatformer.Systems
 
         /// <summary>
         /// Kör nästa steg i kön: antingen körs det första kommandot, eller så tas det bort om det är klart.
-        /// Ska anropas en gång per bild.
+        /// Ska anropas en gång per logiksteg.
         /// </summary>
         void Tick();
 

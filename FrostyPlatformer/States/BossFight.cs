@@ -23,7 +23,7 @@ namespace FrostyPlatformer.States
     ///
     /// ANVÄNDNING:
     /// Skapas av GameplayState och lever lika länge, alltså en omgång. Start() körs när banan är
-    /// en boss-arena, Update() varje bild efter objekt-loopen och HandleStomp() vid varje stamp.
+    /// en boss-arena, Update() varje logiksteg efter objekt-loopen och HandleStomp() vid varje stamp.
     /// Slumpen delas med GameplayState: ändras ordningen på dragningarna så ändras hela omgången.
     /// </remarks>
     internal sealed class BossFight
@@ -173,7 +173,7 @@ namespace FrostyPlatformer.States
             _prevBossAct = context.BossPhase.CurrentAct;
         }
 
-        /// <summary>Driver striden en bild framåt. Körs efter objekt-loopen.</summary>
+        /// <summary>Driver striden ett logiksteg framåt. Körs efter objekt-loopen.</summary>
         public void Update(GameContext context, float elapsed)
         {
             ManageMirror(context, elapsed);

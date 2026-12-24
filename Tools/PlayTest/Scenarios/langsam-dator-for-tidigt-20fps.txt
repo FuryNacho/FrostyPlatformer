@@ -1,0 +1,21 @@
+# I 20 bilder per sekund gäller samma tidsgräns som i 60: ett hopptryck räknas om det kommer högst 5/60 sekund före landningen.
+seed 1
+fps 20
+start map mapone 22 23
+wait 20
+hold up 2
+wait 14
+# för tidigt, och knappen hålls kvar: inget hopp
+hold up 6
+expect near DynamicCreatureHero 22 23 0.01
+hold up 20
+expect near DynamicCreatureHero 22 23 0.01
+expect played Jump 1
+wait 60
+hold up 2
+wait 15
+# en bild senare: ett hopp när hjälten landar
+hold up 6
+expect near DynamicCreatureHero 22 21.41 0.1
+hold up 60
+expect near DynamicCreatureHero 22 23 0.01

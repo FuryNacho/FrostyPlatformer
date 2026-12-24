@@ -220,7 +220,8 @@ namespace FrostyPlatformer.Systems
         // ─────────────────────────────────────────────
 
         /// <summary>
-        /// Uppdaterar gamepad-tillståndet. Kallas en gång per frame.
+        /// Läser knapparna på nytt. Kallas en gång per logiksteg. Ett tryck syns bara till nästa anrop,
+        /// så det räknas en gång även när en bild har flera logiksteg.
         /// </summary>
         void Poll();
     }

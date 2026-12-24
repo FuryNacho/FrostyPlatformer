@@ -21,7 +21,7 @@ namespace FrostyPlatformer.States
     ///
     /// ANVÄNDNING:
     /// Skapas av GameplayState och lever lika länge, så att regnet fortsätter efter en paus.
-    /// DamageHero() körs vid varje träff (även från BossFight) och Update() varje bild.
+    /// DamageHero() körs vid varje träff (även från BossFight) och Update() varje logiksteg.
     /// Slumpen delas med GameplayState: ändras ordningen på dragningarna så ändras hela omgången.
     /// Klotens kast slumpas däremot med GameServices.EffectsRandom, som delas med portalerna och snön.
     /// </remarks>
@@ -40,7 +40,7 @@ namespace FrostyPlatformer.States
             _rng = rng;
         }
 
-        /// <summary>Släpper ut fler klot så länge energi-regnet pågår. Körs varje bild efter objekt-loopen.</summary>
+        /// <summary>Släpper ut fler klot så länge energi-regnet pågår. Körs varje logiksteg efter objekt-loopen.</summary>
         public void Update(GameContext context)
         {
             if (_energiRain.MakeItRain)

@@ -270,7 +270,7 @@ namespace UnitTest
             Assert.AreEqual(0, _context.CollectedEnergiIds.Count);
         }
 
-        // Bilderna ritas inte här, så klotet ligger kvar i listan. Därför prövas "bara en gång" på riktigt.
+        // Ingenting ritas mellan stegen, precis som när en lång bild delas i flera logiksteg.
         [TestMethod]
         public void HeroWalksIntoEnergy_GetsOneHealthOnce_AndTheIdIsRemembered()
         {
@@ -284,6 +284,19 @@ namespace UnitTest
             Assert.AreEqual(51, _hero.Health);
             Assert.IsTrue(energy.Collected);
             CollectionAssert.AreEqual(new[] { 7 }, _context.CollectedEnergiIds.ToArray());
+            Assert.AreEqual(1, _audio.PlayCalls.Count(sound => sound == SoundRef.PickUp));
+            CollectionAssert.DoesNotContain(_context.ActiveObjects, energy);
+        }
+
+        [TestMethod]
+        public void TouchingTheSameEnergyTwice_GivesOneHealth()
+        {
+            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), new Random(1), id: 7);
+
+            energy.OnInteract(_hero);
+            energy.OnInteract(_hero);
+
+            Assert.AreEqual(51, _hero.Health);
         }
 
         [TestMethod]

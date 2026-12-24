@@ -50,7 +50,7 @@ att spelet bad om ett ljud som inte hunnit ta slut, det hörs inte. `check` och 
 | Rad | Gör |
 |---|---|
 | `seed 1` | Vilken låst slump som används |
-| `fps 60` | Bilder per sekund i spelets tid |
+| `fps 60` | Bilder per sekund i spelets tid. Under 45 räknar spelet varje bild i flera logiksteg, under 20 saktar det in |
 | `usermaps tva-banor` | Lägg in egna banor från `Data/tva-banor` före körningen |
 | `settings trasig-sparfil` | Lägg in sparfiler från `Data/trasig-sparfil` före körningen |
 | `start menu` | Börja på startskärmen |

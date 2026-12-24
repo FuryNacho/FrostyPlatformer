@@ -44,7 +44,7 @@ namespace FrostyPlatformer
     /// spelloopen.
     ///
     /// MONOGAME-LOOPMÖNSTER:
-    /// Logik körs i Update(GameTime) via _stateManager.Update().
+    /// Logik körs i Update(GameTime) via _stateManager.Update(), flera gånger om bilden tog lång tid (se FrameSteps).
     /// Rendering körs i Draw(GameTime) via _stateManager.Draw().
     /// IGameState.Update hanterar input och spellogik; IGameState.Draw hanterar rendering (SRP).
     ///
@@ -91,8 +91,8 @@ namespace FrostyPlatformer
         // elapsed-baserad fysik blir det ett gigantiskt position-hopp på en frame → objekt tunnlar
         // genom varandra och kartan (ingen kollision, ingen skada) och kan fastna i trasigt läge. Att
         // kapa elapsed gör att spelet saktar in en aning vid en spik i stället för att teleportera.
+        // Tiden som blir kvar delas i logiksteg av FrameSteps, högst tre per bild.
         private const float MaxFrameElapsed = 1f / 20f;   // ~3 normal-frames @60 Hz; under 20 Hz saktar spelet in
-        private float    _elapsed     = 0f;
         private TimeSpan _runningTime = TimeSpan.Zero;
 
         // ── Frame-tidsmätning (diagnostik) ───────────────────────────────────
@@ -162,7 +162,7 @@ namespace FrostyPlatformer
             // (60, 75, 144, 165 Hz etc.) utan ackumulatordrift. IsFixedTimeStep = true
             // orsakar periodiska catch-up-uppdateringar på skärmar som inte kör exakt
             // 60 Hz, vilket upplevs som sporadiskt ryck trots att Update-kroppen är snabb.
-            // All fysik och kameralerp använder elapsed-tid och är frame-rate-oberoende.
+            // Fysik och kameralerp använder elapsed-tid. Långa bilder delas i flera logiksteg (se FrameSteps).
             IsFixedTimeStep = false;
             Window.AllowUserResizing = true;
             Content.RootDirectory  = ".";
@@ -298,15 +298,13 @@ namespace FrostyPlatformer
         }
 
         /// <summary>
-        /// Spårar förfluten tid, hanterar fönsterkontrollen F11 (helskärm) och
-        /// kör spellogik via _stateManager.Update().
+        /// Mäter bildens tid, hanterar fönsterkontrollen F11 (helskärm) och
+        /// kör bildens logiksteg.
         /// </summary>
         protected override void Update(GameTime gameTime)
         {
-            _elapsed = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            if (_elapsed > MaxFrameElapsed) _elapsed = MaxFrameElapsed;   // se MaxFrameElapsed: skydd mot fokus-tapp-spik
-            _runningTime += TimeSpan.FromSeconds(_elapsed);
-            _context.GameTotalTime = _runningTime + _context.ActualTotalTime;
+            float elapsed = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (elapsed > MaxFrameElapsed) elapsed = MaxFrameElapsed;   // se MaxFrameElapsed: skydd mot fokus-tapp-spik
 
             var kb = Microsoft.Xna.Framework.Input.Keyboard.GetState();
             if (kb.IsKeyDown(Microsoft.Xna.Framework.Input.Keys.F11) &&
@@ -318,12 +316,26 @@ namespace FrostyPlatformer
             _prevKeyboard = kb;
 
             _updateWatch.Restart();
-            _stateManager.Update(_context, _elapsed);
+            RunLogicSteps(new Core.FrameSteps(elapsed));
             _updateWatch.Stop();
 
             LogFrameSpike(gameTime);
 
             base.Update(gameTime);
+        }
+
+        /// <summary>
+        /// Kör bildens logiksteg, oftast ett enda. Varje steg läser knapparna på nytt genom Poll(),
+        /// så ett tryck syns bara i ett av dem.
+        /// </summary>
+        private void RunLogicSteps(Core.FrameSteps steps)
+        {
+            for (int step = 0; step < steps.Count; step++)
+            {
+                _runningTime += steps.ClockTime(step);
+                _context.GameTotalTime = _runningTime + _context.ActualTotalTime;
+                _stateManager.Update(_context, steps.Elapsed);
+            }
         }
 
         /// <summary>

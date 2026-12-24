@@ -35,8 +35,8 @@ namespace FrostyPlatformer.Core
         void Enter(GameContext context);
 
         /// <summary>
-        /// Körs varje frame medan tillståndet är aktivt. Hanterar input, spellogik
-        /// och tillståndsövergångar (via GameStateManager — inte direkt).
+        /// Körs varje logiksteg medan tillståndet är aktivt, oftast en gång per bild men flera gånger om bilden
+        /// tog lång tid (se FrameSteps). Hanterar input, spellogik och tillståndsövergångar (via GameStateManager — inte direkt).
         /// </summary>
         void Update(GameContext context, float deltaTime);
 

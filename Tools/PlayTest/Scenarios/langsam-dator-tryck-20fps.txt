@@ -1,0 +1,45 @@
+# I 20 bilder per sekund, där varje bild räknas i flera steg, ska ett tryck ändå räknas en gång: menyer, paus och hopp.
+seed 1
+fps 20
+start menu
+wait 30
+tap space
+expect state MenuState
+# två steg i stället för ett skulle öppna topplistan
+tap down
+tap enter
+expect state SettingsState
+# escape två gånger skulle flytta markören till Exit Game
+tap escape
+expect state MenuState
+# upp från rad 2 till rad 1
+tap down
+tap up
+tap space
+expect state WorldMapState
+# mellanslag startar banan och får inte hoppa där
+tap space
+wait 20
+expect state GameplayState
+expect played Jump 0
+tap space
+wait 60
+expect played Jump 1
+hold space 60
+expect played Jump 2
+wait 5
+tap p
+expect state PauseState
+tap p
+expect state GameplayState
+tap escape
+expect state PauseState
+# två steg i pausmenyn skulle hamna på Resume igen
+tap down
+tap enter
+wait 5
+expect state WorldMapState
+tap p
+expect state PauseState
+tap escape
+expect state WorldMapState

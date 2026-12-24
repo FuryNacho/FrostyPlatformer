@@ -17,7 +17,8 @@ namespace UnitTest
 {
     /// <summary>
     /// När ett tryck på hoppknappen ger ett hopp. Kör det riktiga GameplayState och den riktiga
-    /// knappläsningen med ett fejkat tangentbord, i 60 och 144 bilder per sekund.
+    /// knappläsningen med ett fejkat tangentbord, i 60 och 144 bilder per sekund. Långa bilder (20 och 25 per sekund)
+    /// delas i logiksteg precis som i Program.
     /// </summary>
     [TestClass]
     public class JumpRulesTests
@@ -46,6 +47,8 @@ namespace UnitTest
         [DataRow(144, Keys.Space)]
         [DataRow(60,  Keys.Up)]
         [DataRow(144, Keys.Up)]
+        [DataRow(20,  Keys.Space)]
+        [DataRow(25,  Keys.Enter)]
         public void PressedTooEarlyAndHeld_NeverJumps(int fps, Keys key)
         {
             FallAndPress(fps, secondsBefore: 0.3f, tap: false, key);
@@ -57,6 +60,8 @@ namespace UnitTest
         [TestMethod]
         [DataRow(60)]
         [DataRow(144)]
+        [DataRow(20)]
+        [DataRow(25)]
         public void PressedTooEarlyAndHeld_JumpsAfterReleaseAndNewPress(int fps)
         {
             FallAndPress(fps, secondsBefore: 0.3f, tap: false);
@@ -113,6 +118,8 @@ namespace UnitTest
         [TestMethod]
         [DataRow(60)]
         [DataRow(144)]
+        [DataRow(20)]
+        [DataRow(25)]
         public void HeldSinceTheJumpBefore_DoesNotJumpAgain(int fps)
         {
             StandOnFloor(fps);
@@ -191,6 +198,8 @@ namespace UnitTest
         [TestMethod]
         [DataRow(60)]
         [DataRow(144)]
+        [DataRow(20)]
+        [DataRow(25)]
         public void PressedInTheAirAndHeldIntoCeiling_ChangesNothing(int fps)
         {
             float[] expected = JumpIntoCeiling(fps, pressAgain: false);
@@ -203,6 +212,8 @@ namespace UnitTest
         [TestMethod]
         [DataRow(60)]
         [DataRow(144)]
+        [DataRow(20)]
+        [DataRow(25)]
         public void StandingUnderLowCeiling_SoundsOncePerPress(int fps)
         {
             StandOnFloor(fps, LowCeiling(FloorRow - 2));
@@ -313,6 +324,8 @@ namespace UnitTest
         [TestMethod]
         [DataRow(60)]
         [DataRow(144)]
+        [DataRow(20)]
+        [DataRow(25)]
         public void SecondJumpButton_JumpsWhileFirstIsHeld(int fps)
         {
             StandOnFloor(fps);
@@ -327,6 +340,8 @@ namespace UnitTest
         [TestMethod]
         [DataRow(60)]
         [DataRow(144)]
+        [DataRow(20)]
+        [DataRow(25)]
         public void EnterInTheSameFrameAsSpaceIsReleased_Jumps(int fps)
         {
             StandOnFloor(fps);
@@ -339,6 +354,8 @@ namespace UnitTest
         [TestMethod]
         [DataRow(60)]
         [DataRow(144)]
+        [DataRow(20)]
+        [DataRow(25)]
         public void EnterWhileSpaceIsHeld_DoesNotJump(int fps)
         {
             StandOnFloor(fps);
@@ -354,6 +371,8 @@ namespace UnitTest
         [DataRow(144, Keys.Space)]
         [DataRow(60,  Keys.Enter)]
         [DataRow(144, Keys.Enter)]
+        [DataRow(20,  Keys.Space)]
+        [DataRow(20,  Keys.Enter)]
         public void HeldWhenLevelStarts_DoesNotJumpUntilPressedAgain(int fps, Keys key)
         {
             _keys = new[] { key };
@@ -369,6 +388,8 @@ namespace UnitTest
         [TestMethod]
         [DataRow(60)]
         [DataRow(144)]
+        [DataRow(20)]
+        [DataRow(25)]
         public void HeldWhenPauseCloses_DoesNotJumpUntilPressedAgain(int fps)
         {
             StandOnFloor(fps);
@@ -384,6 +405,22 @@ namespace UnitTest
             Step(None);
             Step(Keys.Space);
             AssertJumpedNow();
+        }
+
+        // ── Långsamma datorer ────────────────────────────────────────────────────
+
+        // Banorna är byggda för hopp på 2 rutor.
+        [TestMethod]
+        [DataRow(20)]
+        [DataRow(25)]
+        [DataRow(28)]
+        public void LongFrames_AreSplit_SoTheJumpReachesTwoTiles(int fps)
+        {
+            float whole = JumpHeight(fps, StepWithoutSplitting);
+            float split = JumpHeight(fps, Step);
+
+            Assert.IsTrue(whole < 2f, $"Utan uppdelning: {whole}. Räcker det behövs inte FrameSteps.");
+            Assert.IsTrue(split >= 2f, $"Med uppdelning: {split}");
         }
 
         // ── Hjälpare ─────────────────────────────────────────────────────────────
@@ -547,7 +584,24 @@ namespace UnitTest
         private void Step(params Keys[] keys)
         {
             _keys = keys;
+            var steps = new FrameSteps(1f / _fps);
+            for (int i = 0; i < steps.Count; i++) _states.Update(_context, steps.Elapsed);
+        }
+
+        private void StepWithoutSplitting(params Keys[] keys)
+        {
+            _keys = keys;
             _states.Update(_context, 1f / _fps);
+        }
+
+        private float JumpHeight(int fps, Action<Keys[]> step)
+        {
+            StandOnFloor(fps);
+            float top = _hero.py;
+            for (int i = 0; i < fps * LongWait; i++) { step(new[] { Keys.Space }); top = Math.Min(top, _hero.py); }
+
+            Assert.AreEqual(1, Jumps);
+            return OnFloor - top;
         }
     }
 }

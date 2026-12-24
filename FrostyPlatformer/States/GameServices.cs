@@ -46,7 +46,7 @@ namespace FrostyPlatformer.States
         /// <summary>Topplistan.</summary>
         public IScoreSystem Score { get; }
 
-        /// <summary>Tickar spelets kommandokö en gång per bild. Banorna lägger kartbyten i samma kö.</summary>
+        /// <summary>Tickar spelets kommandokö en gång per logiksteg. Banorna lägger kartbyten i samma kö.</summary>
         public IScriptSystem Script { get; }
 
         /// <summary>Inställningar och sparslottar.</summary>

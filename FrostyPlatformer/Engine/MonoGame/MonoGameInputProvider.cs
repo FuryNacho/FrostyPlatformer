@@ -33,9 +33,9 @@ namespace FrostyPlatformer.Engine.MonoGame
     ///   Start (paus)           : Buttons.Start
     ///
     /// PRESSED-LOGIK:
-    /// MonoGame saknar direkt "just tryckt"-API. Klassen håller föregående frames
+    /// MonoGame saknar direkt "just tryckt"-API. Klassen håller föregående logikstegs
     /// KeyboardState och GamePadState för att beräkna IsKeyPressed = nedtryckt nu
-    /// men inte i förra framen. Poll() uppdaterar båda states — anropas en gång per frame.
+    /// men inte i förra steget. Poll() uppdaterar båda states — anropas en gång per logiksteg.
     ///
     /// ANVÄNDNING:
     /// Skapas i FrostyGame.Initialize() (Composition Root) och injiceras i GameServices.
@@ -93,8 +93,8 @@ namespace FrostyPlatformer.Engine.MonoGame
         // ─── Uppdatering ──────────────────────────────────────────────────────
 
         /// <summary>
-        /// Sparar föregående frame och läser ny tangentbord + gamepad-snapshot.
-        /// Kallas en gång i början av varje frame.
+        /// Sparar det förra läget och läser tangentbord, handkontroll och mus på nytt.
+        /// Kallas en gång i varje logiksteg.
         /// </summary>
         public void Poll()
         {

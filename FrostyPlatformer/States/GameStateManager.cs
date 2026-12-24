@@ -6,7 +6,7 @@ namespace FrostyPlatformer.States
 {
     /// <summary>
     /// Hanterar det aktiva spelläget och alla övergångar mellan lägen.
-    /// Ansvarar för att anropa Enter/Exit vid övergång samt Update/Draw varje frame.
+    /// Ansvarar för att anropa Enter/Exit vid övergång samt Update varje logiksteg och Draw varje bild.
     /// </summary>
     /// <remarks>
     /// MÖNSTER: State Machine (Context)
@@ -16,13 +16,13 @@ namespace FrostyPlatformer.States
     /// och lät HasSwitchedState-flaggan koordinera övergångar. Det band samman alla
     /// spellägens initierings- och avslutslogik i ett enda stort block.
     /// GameStateManager kapslar in övergångsmekanismen: ett IGameState-objekt är alltid
-    /// aktivt, övergångar är uppskjutna tills slutet av nuvarande frame för att undvika
+    /// aktivt, övergångar är uppskjutna till nästa logiksteg för att undvika
     /// re-entransproblem.
     ///
     /// ANVÄNDNING:
     /// Skapas en gång i Program.cs (Composition Root). Program.OnCreate() anropar
-    /// SetInitial() med startstaten. Program.OnUpdate() anropar Update() och Draw()
-    /// varje frame. States anropar StateManager.Transition() för att byta läge.
+    /// SetInitial() med startstaten. Program anropar Update() varje logiksteg och Draw()
+    /// varje bild. States anropar StateManager.Transition() för att byta läge.
     /// Enter/Exit anropas automatiskt — states ska aldrig anropa dem manuellt.
     /// </remarks>
     public class GameStateManager
@@ -56,7 +56,7 @@ namespace FrostyPlatformer.States
 
         /// <summary>
         /// Verkställer eventuell uppskjuten övergång och anropar sedan det aktiva
-        /// lädets Update. Kallas varje frame från Program.OnUpdate().
+        /// lägets Update. Kallas varje logiksteg från Program, ibland flera gånger per bild (se FrameSteps).
         /// </summary>
         public void Update(GameContext context, float deltaTime)
         {
@@ -72,7 +72,7 @@ namespace FrostyPlatformer.States
         }
 
         /// <summary>
-        /// Anropar det aktiva lädets Draw. Kallas direkt efter Update varje frame.
+        /// Anropar det aktiva lägets Draw. Kallas en gång per bild, efter bildens alla logiksteg.
         /// </summary>
         public void Draw(IRenderContext renderContext, GameContext context)
         {
