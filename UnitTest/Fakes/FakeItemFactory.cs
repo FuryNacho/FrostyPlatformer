@@ -3,6 +3,7 @@ using FrostyPlatformer.Core;
 using FrostyPlatformer.Models;
 using FrostyPlatformer.Models.Items;
 using FrostyPlatformer.Systems;
+using System;
 using System.Collections.Generic;
 
 namespace UnitTest.Fakes
@@ -31,7 +32,7 @@ namespace UnitTest.Fakes
             CreateCallCount++;
             LastCreatedType = type;
             CreatedItems.Add((type, x, y, id));
-            return new DynamicItem(x, y, null!, collectable, id);
+            return new DynamicItem(x, y, null!, new Random(1), collectable, id);
         }
     }
 }

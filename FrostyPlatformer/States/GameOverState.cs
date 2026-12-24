@@ -53,7 +53,7 @@ namespace FrostyPlatformer.States
 
         public void Update(GameContext context, float elapsed)
         {
-            _services.Script.Tick(elapsed);
+            _services.Script.Tick();
             _services.Input.Poll();
 
             if (!_services.Input.ButtonsHasGoneIdle && _services.Input.IsIdle && !_services.Input.IsAnyKeyPressed)

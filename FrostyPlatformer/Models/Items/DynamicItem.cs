@@ -8,7 +8,8 @@ namespace FrostyPlatformer.Models.Items
     {
 
 
-        public DynamicItem(float x, float y, Item item, int Collectable = 0, int id = 0)
+        /// <param name="random">Slumpen för kastet när energin sprutar ut. Delas med portalerna och snön.</param>
+        public DynamicItem(float x, float y, Item item, Random random, int Collectable = 0, int id = 0)
         : base("pickup")
         {
             px = x;
@@ -18,6 +19,7 @@ namespace FrostyPlatformer.Models.Items
             Friendly = true;
             Collected = false;
             this.item = item;
+            _random = random;
             this.Collectable = Collectable;
             
             if (Collectable > 0)
@@ -35,6 +37,8 @@ namespace FrostyPlatformer.Models.Items
         /// Räknar ned i 60fps-ekvivalenta frames. Positivt värde = ännu inte plockbar.
         /// </summary>
         public int Collectable { get; set; }
+
+        private readonly Random _random;
 
         // Normaliserar tidsmätning mot 60 fps så skyddsperioden stämmer oavsett verklig FPS.
         private bool  _launched = false;
@@ -87,8 +91,8 @@ namespace FrostyPlatformer.Models.Items
             if (!_launched)
             {
                 _launched = true;
-                vx = Core.Aggregate.Instance.RNG(-5, 5);
-                vy = Core.Aggregate.Instance.RNG(-14, -3);
+                vx = _random.Next(-5, 5);
+                vy = _random.Next(-14, -3);
             }
 
             // Räkna ned Collectable i 60 fps-ekvivalenta steg så att skyddsperioden

@@ -56,7 +56,21 @@ namespace UnitTest
             Assert.AreEqual(Season.Winter, map.MapSeason);
         }
 
-        private static UserMap CreateMap()
+        // Portalen ska lägga kartbytet i kön en gång, och inget annat ska göra det.
+        [TestMethod]
+        public void OnInteraction_OnlyThePortalQueuesTheMapChange()
+        {
+            var map = CreateMap();
+            var objects = ObjectsOn(map);
+
+            foreach (var obj in objects) map.OnInteraction(objects, obj, FrostyPlatformer.Enum.NATURE.WALK);
+
+            CollectionAssert.AreEqual(new[] { (MapName.WorldMap, 2f, 3f) }, _script.QueuedMapChanges);
+        }
+
+        private readonly FakeScriptSystem _script = new();
+
+        private UserMap CreateMap()
         {
             string json = $@"{{ ""width"": 4, ""height"": 4,
                 ""properties"": [
@@ -67,7 +81,7 @@ namespace UnitTest
                 ""layers"": [
                     {{ ""name"": ""Tiles"", ""type"": ""tilelayer"", ""data"": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] }},
                     {{ ""name"": ""Objects"", ""type"": ""objectgroup"", ""objects"": [{Objects}] }}] }}";
-            return new UserMap(TiledMapRepository.ParseTiledJson(json)!, "slot1", new FakeAssets());
+            return new UserMap(TiledMapRepository.ParseTiledJson(json)!, "slot1", new FakeAssets(), new System.Random(1), _script);
         }
 
         private static List<DynamicGameObject> ObjectsOn(Map map)

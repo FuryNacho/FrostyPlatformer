@@ -39,7 +39,7 @@ namespace UnitTest
                 userMaps: maps, dialog: new FakeDialogSystem(),
                 worldMap: new FakeWorldMapSystem(), saveLoad: null!, parallax: new ParallaxSystem(),
                 userMapScores: _scores, changeMap: (_, _, _) => { }, reset: null!, exitGame: null!,
-                setScreenMode: null!, checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
+                setScreenMode: null!, stageProgress: new StageProgress(new FakeSettingsService()), effectsRandom: new Random(1));
             _state = new UserMapsState(_services);
         }
 

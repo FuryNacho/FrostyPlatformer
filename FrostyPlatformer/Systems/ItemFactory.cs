@@ -19,10 +19,15 @@ namespace FrostyPlatformer.Systems
     /// från banorna.
     ///
     /// ANVÄNDNING:
-    /// Skapas en gång i Aggregate.LoadMaps och injiceras i banorna.
+    /// Skapas i Aggregate.LoadMaps och i UserMap, och injiceras i banorna.
     /// </remarks>
     public class ItemFactory : IItemFactory
     {
+        private readonly Random _random;
+
+        /// <param name="random">Slumpen som varje item får. Delas med portalerna och snön.</param>
+        public ItemFactory(Random random) => _random = random;
+
         /// <summary>
         /// Skapar rätt DynamicItem-subtyp för angiven ItemType.
         /// Kastar ArgumentOutOfRangeException för okänd typ.
@@ -30,7 +35,7 @@ namespace FrostyPlatformer.Systems
         public DynamicItem Create(ItemType type, float x, float y, IAssets assets, int collectable = 0, int id = 0) =>
             type switch
             {
-                ItemType.Energi => new DynamicItem(x, y, assets.GetItem(ItemRef.Energi)!, collectable, id),
+                ItemType.Energi => new DynamicItem(x, y, assets.GetItem(ItemRef.Energi)!, _random, collectable, id),
                 _               => throw new ArgumentOutOfRangeException(nameof(type), type, $"Okänd itemtyp: {type}")
             };
     }

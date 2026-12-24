@@ -1,6 +1,6 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
-using FrostyPlatformer.Commands;
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models.Items;
@@ -22,17 +22,19 @@ namespace FrostyPlatformer.Models
     /// över, energin numreras här, portalen leder alltid till samma ruta, objekten står på
     /// hela rutor, och banan är aldrig hal och aldrig en bossarena, vad filen än säger.
     ///
-    /// EnemyFactory och ItemFactory skapas internt eftersom de är tillståndslösa.
+    /// EnemyFactory och ItemFactory skapas internt eftersom de inte har något eget tillstånd.
     ///
     /// ANVÄNDNING:
-    /// Skapas av EditorState.HandlePreviewPlay() vid F5-tryck.
-    /// Konstruktorn tar LevelObj + IAssets; fabriker skapas internt.
+    /// Skapas av EditorState.HandlePreviewPlay() vid F5-tryck och av UserMapsState.StartMap().
+    /// Slumpen och kommandokön ska vara spelets egna, ur GameServices.
     /// context.CurrentLevel sätts till den skapade instansen innan
     /// övergång till GameplayState.
     /// </remarks>
     public class UserMap : Map
     {
         private readonly LevelObj _level;
+        private readonly Random _random;
+        private readonly IScriptSystem _script;
 
         /// <summary>
         /// Skapar en spelbar Map från en editorladdad LevelObj.
@@ -40,11 +42,15 @@ namespace FrostyPlatformer.Models
         /// <param name="level">Kartdata — tiles, kollision och placerade objekt.</param>
         /// <param name="mapName">Kartans namn (t.ex. "slot1"). Måste skilja sig från "worldmap".</param>
         /// <param name="assets">Speltillgångar — sprites och items.</param>
-        public UserMap(LevelObj level, string mapName, IAssets assets)
+        /// <param name="random">Slumpen för portalens flimmer och energin. Delas med snön.</param>
+        /// <param name="script">Kön där portalen lägger kartbytet.</param>
+        public UserMap(LevelObj level, string mapName, IAssets assets, Random random, IScriptSystem script)
         {
+            _random      = random;
+            _script      = script;
             Assets       = assets;
             EnemyFactory = new EnemyFactory();
-            ItemFactory  = new ItemFactory();
+            ItemFactory  = new ItemFactory(random);
             _level       = level;
 
             string? spritePath = assets.GetSpritePath(SpriteRef.TileSheetForTileset(level.TilesetSource));
@@ -71,7 +77,7 @@ namespace FrostyPlatformer.Models
                 switch (obj.ObjectType)
                 {
                     case PlacedObjectNames.Goal:
-                        list.Add(new Teleport(obj.TileX, obj.TileY, MapName.WorldMap, 2f, 3f));
+                        list.Add(new Teleport(obj.TileX, obj.TileY, MapName.WorldMap, 2f, 3f, _random));
                         break;
 
                     case PlacedObjectNames.Pickup when obj.SubType == PlacedObjectNames.Energy:
@@ -100,11 +106,8 @@ namespace FrostyPlatformer.Models
         /// </summary>
         public override bool OnInteraction(List<DynamicGameObject> list, DynamicGameObject target, Enum.NATURE nature)
         {
-            if (target.Name == "Teleport")
-                Script.AddCommand(new CommandChangeMap(
-                    ((Teleport)target).MapName,
-                    ((Teleport)target).MapPosX,
-                    ((Teleport)target).MapPosY));
+            if (target is Teleport portal)
+                _script.QueueMapChange(portal.MapName, portal.MapPosX, portal.MapPosY);
             return false;
         }
     }

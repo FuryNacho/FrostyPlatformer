@@ -46,7 +46,7 @@ namespace FrostyPlatformer.States
         /// <summary>Topplistan.</summary>
         public IScoreSystem Score { get; }
 
-        /// <summary>Tickar spelets kommandokö (ScriptProcessor) en gång per frame.</summary>
+        /// <summary>Tickar spelets kommandokö en gång per bild. Banorna lägger kartbyten i samma kö.</summary>
         public IScriptSystem Script { get; }
 
         /// <summary>Inställningar och sparslottar.</summary>
@@ -88,20 +88,20 @@ namespace FrostyPlatformer.States
         /// <summary>Laddar och sparar spel till/från namngivna sparslottar.</summary>
         public ISaveLoadSystem SaveLoad { get; }
 
-        /// <summary>Avslutar spelloopen. Kallar Program.Finish() via Aggregate.</summary>
+        /// <summary>Avslutar spelloopen. Kallar Program.Exit().</summary>
         public Action ExitGame { get; }
 
         /// <summary>Applicerar ett fönsterläge (Windowed/BorderlessFullscreen). Kallar Program.SetScreenMode().</summary>
         public Action<FrostyPlatformer.Models.ScreenMode> SetScreenMode { get; }
 
-        /// <summary>
-        /// Kontrollerar om ett skript triggat en kartwitch denna frame och nollställer flaggan.
-        /// Returnerar true om en switch är väntande (GameplayState ska rensa aktiva objekt).
-        /// </summary>
-        public Func<bool> CheckAndClearSwitchedState { get; }
+        /// <summary>Tar emot klarade banor. Samma objekt som banorna har.</summary>
+        public IStageProgress StageProgress { get; }
 
-        /// <summary>Nollställer ScriptSwitchedState-flaggan (anropas i Enter).</summary>
-        public Action ClearSwitchedState { get; }
+        /// <summary>
+        /// Den gemensamma slumpen för snön, portalernas flimmer och energi-regnets kast.
+        /// Skapa aldrig en egen i stället: alla ska dra ur samma serie.
+        /// </summary>
+        public Random EffectsRandom { get; }
 
         /// <summary>
         /// Skapar ett nytt GameServices med alla beroenden och callbacks.
@@ -128,8 +128,8 @@ namespace FrostyPlatformer.States
             Action reset,
             Action exitGame,
             Action<FrostyPlatformer.Models.ScreenMode> setScreenMode,
-            Func<bool> checkAndClearSwitchedState,
-            Action clearSwitchedState)
+            IStageProgress stageProgress,
+            Random effectsRandom)
         {
             Input                    = input;
             Camera                   = camera;
@@ -152,8 +152,8 @@ namespace FrostyPlatformer.States
             Reset                    = reset;
             ExitGame                 = exitGame;
             SetScreenMode            = setScreenMode;
-            CheckAndClearSwitchedState = checkAndClearSwitchedState;
-            ClearSwitchedState       = clearSwitchedState;
+            StageProgress            = stageProgress;
+            EffectsRandom            = effectsRandom;
         }
     }
 }

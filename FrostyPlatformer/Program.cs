@@ -71,6 +71,9 @@ namespace FrostyPlatformer
         private IWorldMapSystem         _worldMapSystem  = null!;
         private ISaveLoadSystem         _saveLoadSystem  = null!;
         private ISettingsService        _settings        = null!;
+        private IScriptSystem           _script          = null!;
+        private IStageProgress          _stageProgress   = null!;
+        private Random                  _effectsRandom   = null!;
         private Core.ReadWrite          _readWrite       = null!;
 
         // ── Tillståndsmaskin ──────────────────────────────────────────────────
@@ -209,7 +212,10 @@ namespace FrostyPlatformer
 
             _readWrite = new Core.ReadWrite();
             _settings  = new SettingsService(_readWrite);   // först: kan slå på loggen för allt som läses efteråt
-            Core.Aggregate.Instance.Load(this, _readWrite, () => _settings.ActivePlayer);
+            _script        = new ScriptSystem(ChangeMap);
+            _stageProgress = new StageProgress(_settings);
+            _effectsRandom = GameRandom.Create(GameRandom.EffectsSeries);
+            Core.Aggregate.Instance.Load(_readWrite, _effectsRandom, _script, _stageProgress);
 
             var wmLevelObj  = Core.Aggregate.Instance.GetMapData(MapName.WorldMap);
             var stopPoints  = wmLevelObj?.Objects
@@ -262,7 +268,7 @@ namespace FrostyPlatformer
                 _input, _camera, _tileRenderer, _renderContext, _stateManager,
                 _audioSystem,
                 new ScoreSystem(_readWrite),
-                new ScriptSystem(),
+                _script,
                 _settings,
                 Core.Aggregate.Instance,
                 new Systems.TiledMapRepository(gameMapsPath),
@@ -272,12 +278,12 @@ namespace FrostyPlatformer
                 _saveLoadSystem,
                 new Systems.ParallaxSystem(),
                 new Systems.UserMapScoreRepository(_readWrite),
-                (mapName, x, y) => ChangeMap(mapName, x, y),
+                ChangeMap,
                 Reset,
                 () => Exit(),
                 SetScreenMode,
-                () => { bool v = Core.Aggregate.Instance.HasSwitchedState; Core.Aggregate.Instance.HasSwitchedState = false; return v; },
-                () => Core.Aggregate.Instance.HasSwitchedState = false
+                _stageProgress,
+                _effectsRandom
             );
             _stateManager.SetInitial(new States.SplashState(_services), _context);
 
@@ -593,10 +599,10 @@ namespace FrostyPlatformer
                 Hero.Health = Hero.MaxHealth;
         }
 
-        public void ChangeMap(string MapName, float x, float y)
+        private void ChangeMap(string MapName, float x, float y)
             => ChangeMap(MapName, x, y, this.Hero);
 
-        public void ChangeMap(string MapName, float x, float y, DynamicGameObject hero)
+        private void ChangeMap(string MapName, float x, float y, DynamicGameObject hero)
         {
             listDynamics.Clear();
             listDynamics.Add(hero);
@@ -627,8 +633,5 @@ namespace FrostyPlatformer
         /// Visar en dialogruta. Inget anropar den i dag.
         /// </summary>
         public void ShowDialog(List<string> listLines) => _dialog.Show(listLines);
-
-        /// <summary>Stänger spelfönstret och avslutar spelloopen via MonoGames Exit().</summary>
-        public void Finish() => Exit();
     }
 }

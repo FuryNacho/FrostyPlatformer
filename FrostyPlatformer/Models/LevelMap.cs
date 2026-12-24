@@ -2,9 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using FrostyPlatformer.Commands;
 using FrostyPlatformer.Core;
-using FrostyPlatformer.Global;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models.Items;
 using FrostyPlatformer.Models.Objects;
@@ -31,18 +29,22 @@ namespace FrostyPlatformer.Models
     public class LevelMap : Map
     {
         private readonly LevelObj _level;
-        private readonly Func<SaveSlot> _activePlayer;
+        private readonly Random _random;
+        private readonly IScriptSystem _script;
+        private readonly IStageProgress _progress;
 
         /// <summary>Läser banfilen med det namnet och bygger banan.</summary>
         /// <param name="mapName">Banans namn ur <see cref="MapName"/>. Samma som filens namn.</param>
-        /// <param name="activePlayer">
-        /// Hämtar den aktiva spelarens framsteg. Frågas varje gång: objektet byts ut när ett spel börjar eller laddas.
-        /// </param>
+        /// <param name="random">Slumpen för portalens flimmer. Delas med energi-regnet och snön.</param>
+        /// <param name="script">Kön där portalen lägger kartbytet.</param>
+        /// <param name="progress">Får veta när banan är klarad.</param>
         /// <exception cref="InvalidDataException">Banfilen saknas eller är trasig.</exception>
         public LevelMap(string mapName, IAssets assets, IEnemyFactory enemyFactory, IItemFactory itemFactory,
-                        Func<SaveSlot> activePlayer)
+                        Random random, IScriptSystem script, IStageProgress progress)
         {
-            _activePlayer = activePlayer;
+            _random      = random;
+            _script      = script;
+            _progress    = progress;
             Assets       = assets;
             EnemyFactory = enemyFactory;
             ItemFactory  = itemFactory;
@@ -72,21 +74,9 @@ namespace FrostyPlatformer.Models
         {
             if (target is not Teleport portal) return false;
 
-            SaveProgress(RequireStageNumber());
-            Script.AddCommand(new CommandChangeMap(portal.MapName, portal.MapPosX, portal.MapPosY));
+            _progress.Complete(RequireStageNumber());
+            _script.QueueMapChange(portal.MapName, portal.MapPosX, portal.MapPosY);
             return false;
-        }
-
-        private void SaveProgress(int stage)
-        {
-            var player = _activePlayer();
-            if (player.StageCompleted < stage)
-            {
-                player.StageCompleted = stage;
-                // Ber GameplayState att en gång till ta bort energi som redan är plockad.
-                if (stage == GameConstants.LastStageBeforeBoss) Aggregate.Instance.HasSwitchedState = true;
-            }
-            player.SpawnAtWorldMap = stage;
         }
 
         // ── Från banfilens objekt till spelets ───────────────────────────────────
@@ -105,7 +95,7 @@ namespace FrostyPlatformer.Models
             RequireStageNumber();
             return new Teleport(obj.X, obj.Y, MapName.WorldMap,
                 Require(obj, obj.TargetX, TiledProperties.TargetX),
-                Require(obj, obj.TargetY, TiledProperties.TargetY));
+                Require(obj, obj.TargetY, TiledProperties.TargetY), _random);
         }
 
         private DynamicItem CreateEnergy(PlacedObject obj)

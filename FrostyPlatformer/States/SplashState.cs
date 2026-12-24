@@ -13,7 +13,7 @@ namespace FrostyPlatformer.States
     ///
     /// MOTIVERING:
     /// Extraherat från Program.DisplaySplashScreen (ca 115 rader). Flytten isolerar
-    /// snöeffektens tillstånd (MakeItSnow-objekt, räknare) från resten av spelet.
+    /// snöeffektens tillstånd (mönster, räknare) från resten av spelet.
     ///
     /// ANVÄNDNING:
     /// Aktiveras av GameStateManager som initial state. Övergår till MenuState
@@ -28,8 +28,8 @@ namespace FrostyPlatformer.States
         private int _countDown = 60;
 
         // Snöeffekt-tillstånd
-        private Aggregate.MakeItSnow? _snowSlow;
-        private Aggregate.MakeItSnow? _snowFast;
+        private SnowPattern? _snowSlow;
+        private SnowPattern? _snowFast;
         private int  _counterSlow = 1;
         private int  _counterFast = 1;
         private float _incSlow;
@@ -106,10 +106,10 @@ namespace FrostyPlatformer.States
         private void AdvanceSnow(float elapsed, int height)
         {
             if (_snowSlow == null || _snowFast == null ||
-                _snowSlow.arrayList.Count <= height - 1)
+                _snowSlow.Rows.Count <= height - 1)
             {
-                _snowSlow = new Aggregate.MakeItSnow(1, 400, height);
-                _snowFast = new Aggregate.MakeItSnow(1, 400, height);
+                _snowSlow = new SnowPattern(_services.EffectsRandom, height);
+                _snowFast = new SnowPattern(_services.EffectsRandom, height);
             }
 
             _incSlow += elapsed;
@@ -136,7 +136,7 @@ namespace FrostyPlatformer.States
                 int absI = System.Math.Abs(_counterSlow - i);
                 if (absI < 1) absI = 1;
                 if (absI > height - 1) absI = height - 1;
-                foreach (var x in _snowSlow.arrayList[absI])
+                foreach (var x in _snowSlow.Rows[absI])
                     _rc.DrawPixel(offsetX + x, offsetY + i, RenderColor.White);
             }
             for (int i = height; i > 0; i--)
@@ -144,7 +144,7 @@ namespace FrostyPlatformer.States
                 int absI = System.Math.Abs(_counterFast - i);
                 if (absI < 1) absI = 1;
                 if (absI > height - 1) absI = height - 1;
-                foreach (var x in _snowFast.arrayList[absI])
+                foreach (var x in _snowFast.Rows[absI])
                     _rc.DrawPixel(offsetX + x, offsetY + i, RenderColor.White);
             }
         }

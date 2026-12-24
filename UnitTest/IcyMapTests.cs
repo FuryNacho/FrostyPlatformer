@@ -70,12 +70,13 @@ namespace UnitTest
         private static IEnumerable<object[]> PlayableMapNames()
             => BuiltInMapNames().Where(name => name != MapName.WorldMap).Select(name => new object[] { name });
 
-        private static Map CreateMap(string name) => BuiltInMapTests.CreateMap(name, new FlatMapAssets());
+        private static Map CreateMap(string name) => BuiltInMapTests.CreateMap(name, new FlatMapAssets(),
+            new FakeScriptSystem(), new StageProgress(new FakeSettingsService()));
 
         private static UserMap CreateUserMap(string tileset)
         {
             var level = MakeFlat(new LevelObj { TilesetSource = tileset });
-            return new UserMap(level, "slot1", new FlatMapAssets());
+            return new UserMap(level, "slot1", new FlatMapAssets(), new System.Random(1), new FakeScriptSystem());
         }
 
         private static bool HeroSlidesOn(Map map)
@@ -100,7 +101,7 @@ namespace UnitTest
             dialog: new FakeDialogSystem(), worldMap: new FakeWorldMapSystem(),
             saveLoad: null!, parallax: new ParallaxSystem(), userMapScores: null!,
             changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,
-            checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
+            stageProgress: new StageProgress(new FakeSettingsService()), effectsRandom: new System.Random(1));
 
         // Gör banan tom med golv på rad 13 och nedåt. Allt annat är kvar.
         private static LevelObj MakeFlat(LevelObj level)

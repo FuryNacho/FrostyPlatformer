@@ -23,6 +23,7 @@ namespace FrostyPlatformer.States
     /// Skapas av GameplayState och lever lika länge, så att regnet fortsätter efter en paus.
     /// DamageHero() körs vid varje träff (även från BossFight) och Update() varje bild.
     /// Slumpen delas med GameplayState: ändras ordningen på dragningarna så ändras hela omgången.
+    /// Klotens kast slumpas däremot med GameServices.EffectsRandom, som delas med portalerna och snön.
     /// </remarks>
     internal sealed class HeroDamage
     {
@@ -166,7 +167,7 @@ namespace FrostyPlatformer.States
 
             int toSpawn = Math.Min(SpillPerFrame, _energiRain.RemainingToSpawn);
             for (int i = 0; i < toSpawn; i++)
-                context.ActiveObjects.Add(new DynamicItem(sx, sy, _services.Assets.GetItem(ItemRef.Energi)!, whenCollectable));
+                context.ActiveObjects.Add(new DynamicItem(sx, sy, _services.Assets.GetItem(ItemRef.Energi)!, _services.EffectsRandom, whenCollectable));
 
             _energiRain.RemainingToSpawn -= toSpawn;
             if (_energiRain.RemainingToSpawn == 0)

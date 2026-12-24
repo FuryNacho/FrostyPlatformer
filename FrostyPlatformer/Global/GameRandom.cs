@@ -23,6 +23,13 @@ namespace FrostyPlatformer
     /// </remarks>
     public static class GameRandom
     {
+        /// <summary>
+        /// Serien för snön, portalernas flimmer och energi-regnets kast. De delar ETT Random-objekt, som
+        /// Program skapar en gång. Texten är namnet på klassen som ägde slumpen förut. Den får aldrig
+        /// ändras: serien räknas ur texten, och med en annan text slutar gamla facit att stämma.
+        /// </summary>
+        public const string EffectsSeries = "Aggregate";
+
         private static int? _seed;
         private static readonly Dictionary<string, int> _created = new();
 

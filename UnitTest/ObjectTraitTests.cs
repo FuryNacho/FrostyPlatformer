@@ -56,8 +56,8 @@ namespace UnitTest
 
         private static DynamicGameObject Create(Type type)
         {
-            if (type == typeof(DynamicItem)) return new DynamicItem(0f, 0f, null!);
-            if (type == typeof(Teleport))    return new Teleport(0f, 0f, "", 0f, 0f);
+            if (type == typeof(DynamicItem)) return new DynamicItem(0f, 0f, null!, new Random(1));
+            if (type == typeof(Teleport))    return new Teleport(0f, 0f, "", 0f, 0f, new Random(1));
             return (DynamicGameObject)Activator.CreateInstance(type)!;
         }
     }

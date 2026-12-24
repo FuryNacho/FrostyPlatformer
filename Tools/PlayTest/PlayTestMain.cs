@@ -63,7 +63,7 @@ namespace PlayTest
 
             UseCleanSettings(scenario.Settings);
             UseCleanUserMaps(scenario.UserMaps);
-            GameRandom.UseSeed(scenario.Seed);   // före spelet: Aggregate skapar slump direkt
+            GameRandom.UseSeed(scenario.Seed);   // före spelet: Program skapar slump direkt
 
             using (var game = new ScriptedGame(scenario, outDir))
             {

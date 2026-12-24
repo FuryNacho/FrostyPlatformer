@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,6 +10,7 @@ using FrostyPlatformer.Models;
 using FrostyPlatformer.Models.Items;
 using FrostyPlatformer.Models.Objects;
 using FrostyPlatformer.Systems;
+using UnitTest.Fakes;
 
 namespace UnitTest
 {
@@ -113,7 +115,8 @@ namespace UnitTest
         };
 
         private static LevelMap CreateMap(LevelObj? level)
-            => new(MapName.MapOne, new OneMapAssets(level), new EnemyFactory(), new ItemFactory(), () => new SaveSlot());
+            => new(MapName.MapOne, new OneMapAssets(level), new EnemyFactory(), new ItemFactory(new Random(1)),
+                new Random(1), new FakeScriptSystem(), new StageProgress(new FakeSettingsService()));
 
         private static List<DynamicGameObject> ObjectsOn(Map map)
         {

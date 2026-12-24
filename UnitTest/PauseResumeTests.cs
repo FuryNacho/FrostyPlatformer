@@ -46,7 +46,7 @@ namespace UnitTest
                 dialog: new FakeDialogSystem(), worldMap: new FakeWorldMapSystem(),
                 saveLoad: null!, parallax: new ParallaxSystem(), userMapScores: null!,
                 changeMap: (name, _, _) => LoadMap(name), reset: null!, exitGame: null!, setScreenMode: null!,
-                checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
+                stageProgress: new StageProgress(new FakeSettingsService()), effectsRandom: new Random(1));
             _context.Player = new DynamicCreatureHero();
         }
 

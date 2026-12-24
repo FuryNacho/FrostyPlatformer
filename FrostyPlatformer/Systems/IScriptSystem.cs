@@ -2,30 +2,36 @@
 namespace FrostyPlatformer.Systems
 {
     /// <summary>
-    /// Abstraherar skript-processorn och tillåter states att ticka kommandokön
-    /// utan att känna till Aggregate.Instance eller ScriptProcessor direkt.
+    /// Spelets kommandokö. Det som läggs i kön körs i början av en senare bild.
     /// </summary>
     /// <remarks>
-    /// MÖNSTER: Dependency Inversion (Adapter)
+    /// MÖNSTER: Dependency Inversion
     ///
     /// MOTIVERING:
-    /// States anropade tidigare Aggregate.Instance.Script.ProcessCommands(elapsed)
-    /// direkt — sex identiska singleton-beroenden utspridda i alla states. IScriptSystem
-    /// bryter beroendet: states anropar Tick(elapsed) utan vetskap om ScriptProcessor
-    /// eller Aggregate.
+    /// Banorna behöver byta karta och states behöver köra kön, men ingen av dem behöver veta
+    /// hur det går till. Testerna kan därför använda FakeScriptSystem, utan spelmotor.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Program.OnCreate() som new ScriptSystem() och injiceras via
-    /// GameServices.Script. Varje state anropar _services.Script.Tick(elapsed)
-    /// en gång per Update-anrop.
+    /// Program.Initialize skapar en ScriptSystem. Banorna får den i konstruktorn och states når
+    /// den genom GameServices.Script.
     /// </remarks>
     public interface IScriptSystem
     {
-        /// <summary>Tickar kommandokön ett steg. Anropas en gång per frame i varje state.</summary>
-        void Tick(float elapsed);
+        /// <summary>
+        /// Byter karta vid nästa Tick, om inget annat ligger före i kön.
+        /// </summary>
+        /// <param name="x">Hjältens ruta på den nya kartan.</param>
+        /// <param name="y">Hjältens ruta på den nya kartan.</param>
+        void QueueMapChange(string mapName, float x, float y);
 
         /// <summary>
-        /// Markerar det pågående skriptkommandot som klart så att köen kan gå vidare.
+        /// Kör nästa steg i kön: antingen körs det första kommandot, eller så tas det bort om det är klart.
+        /// Ska anropas en gång per bild.
+        /// </summary>
+        void Tick();
+
+        /// <summary>
+        /// Markerar det första kommandot i kön som klart så att kön kan gå vidare.
         /// Anropas av GameplayState när spelaren avfärdar en dialogruta.
         /// </summary>
         void CompleteCurrentCommand();

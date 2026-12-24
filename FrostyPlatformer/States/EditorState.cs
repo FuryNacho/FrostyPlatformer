@@ -869,7 +869,7 @@ namespace FrostyPlatformer.States
                 return;
             }
 
-            var userMap = new UserMap(_levelObj, _mapId, _services.Assets);
+            var userMap = new UserMap(_levelObj, _mapId, _services.Assets, _services.EffectsRandom, _services.Script);
 
             // Förbered context för preview
             var hero = context.Player!;

@@ -1,12 +1,17 @@
 ﻿#nullable enable
+using System;
 using FrostyPlatformer.Rendering;
 
 namespace FrostyPlatformer.Models.Objects
 {
     public class Teleport : DynamicGameObject
     {
-        public Teleport(float x, float y, string MapName, float tx, float ty) : base("Teleport")
+        private readonly Random _random;
+
+        /// <param name="random">Slumpen för flimret. Delas med energi-regnet och snön.</param>
+        public Teleport(float x, float y, string MapName, float tx, float ty, Random random) : base("Teleport")
         {
+            _random = random;
             px = x;
             py = y;
             this.MapPosX = tx;
@@ -29,8 +34,8 @@ namespace FrostyPlatformer.Models.Objects
 
         private (int x, int y) Flicker(int cx, int cy)
         {
-            int rx = Core.Aggregate.Instance.RNG(cx - 5, cx + 5);
-            int ry = Core.Aggregate.Instance.RNG(cy - 5, cy + 5);
+            int rx = _random.Next(cx - 5, cx + 5);
+            int ry = _random.Next(cy - 5, cy + 5);
             return (rx, ry);
         }
 

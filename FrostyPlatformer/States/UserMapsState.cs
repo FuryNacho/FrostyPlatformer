@@ -180,7 +180,7 @@ namespace FrostyPlatformer.States
                 return;
             }
 
-            var userMap = new UserMap(levelObj, slotId, _services.Assets);
+            var userMap = new UserMap(levelObj, slotId, _services.Assets, _services.EffectsRandom, _services.Script);
 
             var hero = context.Player!;
             hero.px     = levelObj.SpawnX;

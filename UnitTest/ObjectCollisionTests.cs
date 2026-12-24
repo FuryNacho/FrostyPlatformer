@@ -43,7 +43,7 @@ namespace UnitTest
                 dialog: new FakeDialogSystem(), worldMap: new FakeWorldMapSystem(),
                 saveLoad: null!, parallax: new ParallaxSystem(), userMapScores: null!,
                 changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,
-                checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
+                stageProgress: new StageProgress(new FakeSettingsService()), effectsRandom: new Random(1));
             var rng = new Random(1);
             _heroDamage = new HeroDamage(_services, rng);
             _collisions = new ObjectCollisions(_services, _heroDamage, new BossFight(_services, rng, _heroDamage));
@@ -276,7 +276,7 @@ namespace UnitTest
         {
             var state = StartLevelWithWall(column: 30);
             _hero.px = 5f; _hero.py = 12f;
-            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), id: 7);
+            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), new Random(1), id: 7);
             _context.ActiveObjects.Add(energy);
 
             for (int i = 0; i < 10; i++) state.Update(_context, Frame);
@@ -290,7 +290,7 @@ namespace UnitTest
         public void HeroWithFullHealth_StillTakesTheEnergy()
         {
             _hero.Health = _hero.MaxHealth;
-            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), id: 7);
+            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), new Random(1), id: 7);
 
             energy.OnInteract(_hero);
 
@@ -301,7 +301,7 @@ namespace UnitTest
         [TestMethod]
         public void EnergyFromDamage_CannotBeTakenUntilTheProtectionIsOver()
         {
-            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), Collectable: 35);
+            var energy = new DynamicItem(5f, 12f, new ItemEnergi(), new Random(1), Collectable: 35);
 
             for (int i = 0; i < 30; i++) { energy.Update(Frame); energy.OnInteract(_hero); }
             Assert.AreEqual(50, _hero.Health);

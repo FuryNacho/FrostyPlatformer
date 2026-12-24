@@ -33,7 +33,7 @@ namespace UnitTest
                 dialog: new FakeDialogSystem(), worldMap: new FakeWorldMapSystem(),
                 saveLoad: null!, parallax: new ParallaxSystem(), userMapScores: null!,
                 changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,
-                checkAndClearSwitchedState: () => false, clearSwitchedState: () => { });
+                stageProgress: new StageProgress(new FakeSettingsService()), effectsRandom: new System.Random(1));
             _state = new WorldMapState(services);
         }
 

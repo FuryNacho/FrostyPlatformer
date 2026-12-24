@@ -8,7 +8,6 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using FrostyPlatformer.Commands;
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global;
 using FrostyPlatformer.Global.GlobalNamespace;
@@ -16,6 +15,7 @@ using FrostyPlatformer.Models;
 using FrostyPlatformer.Models.Items;
 using FrostyPlatformer.Models.Objects;
 using FrostyPlatformer.Systems;
+using UnitTest.Fakes;
 
 namespace UnitTest
 {
@@ -25,7 +25,6 @@ namespace UnitTest
     /// genom att de filerna kopierades till Data/Maps för hand, när banorna låg i Map.cs.
     /// </summary>
     [TestClass]
-    [DoNotParallelize] // Portalerna skriver i Aggregate.Instance, som alla delar.
     public class BuiltInMapTests
     {
         private const int LastStage = 9;
@@ -38,26 +37,13 @@ namespace UnitTest
             MapName.MapFive, MapName.MapSix, MapName.MapSeven, MapName.MapEight, MapName.MapTen,
         };
 
-        // Den aktiva spelaren som banorna frågar efter. Touch byter ut objektet varje gång, precis som spelet gör
-        // när ett spel börjar om eller laddas, så en bana som håller fast i ett gammalt objekt upptäcks.
-        private static SaveSlot _activePlayer = new();
+        // Det banorna pratar med. Touch byter ut den aktiva spelaren varje gång, precis som spelet gör när ett spel
+        // börjar om eller laddas, så en bana som håller fast i ett gammalt objekt upptäcks.
+        private readonly FakeSettingsService _settings = new();
+        private readonly FakeScriptSystem _script = new();
+        private readonly StageProgress _progress;
 
-        private ScriptProcessor _savedScript = null!;
-        private bool _savedSwitchedState;
-
-        [TestInitialize]
-        public void SaveSharedState()
-        {
-            _savedScript = Aggregate.Instance.Script;
-            _savedSwitchedState = Aggregate.Instance.HasSwitchedState;
-        }
-
-        [TestCleanup]
-        public void RestoreSharedState()
-        {
-            Aggregate.Instance.Script = _savedScript;
-            Aggregate.Instance.HasSwitchedState = _savedSwitchedState;
-        }
+        public BuiltInMapTests() => _progress = new StageProgress(_settings);
 
         [TestMethod]
         [DynamicData(nameof(AllMaps))]
@@ -133,16 +119,17 @@ namespace UnitTest
 
         private static IEnumerable<object[]> AllMaps() => MapNames.Select(name => new object[] { name });
 
-        private static Map CreateMap(string name) => CreateMap(name, new MapFileAssets());
+        private Map CreateMap(string name) => CreateMap(name, new MapFileAssets(), _script, _progress);
 
         // Enda stället som vet hur en inbyggd bana skapas. Används också av IcyMapTests.
-        internal static Map CreateMap(string name, IAssets assets)
+        internal static Map CreateMap(string name, IAssets assets, IScriptSystem script, IStageProgress progress)
         {
+            var random = new Random(1);
             var enemies = new EnemyFactory();
-            var items = new ItemFactory();
+            var items = new ItemFactory(random);
             return name == MapName.WorldMap
                 ? new WorldMap(assets, enemies, items)
-                : new LevelMap(name, assets, enemies, items, () => _activePlayer);
+                : new LevelMap(name, assets, enemies, items, random, script, progress);
         }
 
         private static List<DynamicGameObject> ObjectsOn(Map map)
@@ -152,7 +139,7 @@ namespace UnitTest
             return objects;
         }
 
-        private static List<int> CoinIdsOn(string name)
+        private List<int> CoinIdsOn(string name)
             => ObjectsOn(CreateMap(name)).Select(o => o.CoinId).Where(id => id != 0).Order().ToList();
 
         // Ändrar det som ett besök på banan kan ändra.
@@ -171,9 +158,9 @@ namespace UnitTest
 
         // ── Från bana till text ──────────────────────────────────────────────────
 
-        private static List<string> DescribeMap(Map map) => DescribeMap(map, ObjectsOn(map));
+        private List<string> DescribeMap(Map map) => DescribeMap(map, ObjectsOn(map));
 
-        private static List<string> DescribeMap(Map map, List<DynamicGameObject> objects)
+        private List<string> DescribeMap(Map map, List<DynamicGameObject> objects)
         {
             var lines = DescribeValues(map);
             lines.Add($"Antal objekt={objects.Count}");
@@ -224,8 +211,8 @@ namespace UnitTest
 
         private static DynamicGameObject CreateUntouched(DynamicGameObject obj) => obj switch
         {
-            Teleport         => new Teleport(0, 0, "", 0, 0),
-            DynamicItem item => new DynamicItem(0, 0, item.item),
+            Teleport         => new Teleport(0, 0, "", 0, 0, new Random(1)),
+            DynamicItem item => new DynamicItem(0, 0, item.item, new Random(1)),
             _                => (DynamicGameObject)Activator.CreateInstance(obj.GetType())!,
         };
 
@@ -243,28 +230,28 @@ namespace UnitTest
 
         // ── När hjälten rör något ────────────────────────────────────────────────
 
-        private static IEnumerable<string> DescribePortal(Map map, Teleport portal)
+        private IEnumerable<string> DescribePortal(Map map, Teleport portal)
             => Enumerable.Range(0, LastStage + 1).Select(stage => $"Portal vid StageCompleted={stage}: {Touch(map, portal, stage)}");
 
-        private static string Touch(Map map, DynamicGameObject target, int stage)
+        private string Touch(Map map, DynamicGameObject target, int stage)
         {
-            var player = _activePlayer = new SaveSlot { StageCompleted = stage, SpawnAtWorldMap = NoSpawn };
-            var script = new RecordingScript();
-            Aggregate.Instance.Script = script;
-            Aggregate.Instance.HasSwitchedState = false;
+            var player = _settings.ActivePlayer = new SaveSlot { StageCompleted = stage, SpawnAtWorldMap = NoSpawn };
+            _script.QueuedMapChanges.Clear();
+            _progress.ClearEnergyCleanupRequest();
 
             map.OnInteraction(new List<DynamicGameObject> { target }, target, FrostyPlatformer.Enum.NATURE.WALK);
 
             return DescribeProgress(player.StageCompleted, player.SpawnAtWorldMap,
-                Aggregate.Instance.HasSwitchedState, DescribeCommands(script.Commands, map));
+                _progress.TakeEnergyCleanupRequest(), DescribeMapChanges(map));
         }
 
+        // HasSwitchedState är flaggans gamla namn. Det står kvar för att facit inte ska ändras.
         private static string DescribeProgress(int stage, int spawn, bool switchedState, string command)
             => $"StageCompleted={stage} SpawnAtWorldMap={spawn} HasSwitchedState={switchedState} kommando={command}";
 
-        private static string DescribeCommands(List<Command> commands, Map map)
-            => commands.Count == 0 ? "inget" : string.Join(", ", commands.Cast<CommandChangeMap>()
-                .Select(c => $"{c.MapName} {Format(c.MapPosX, map)} {Format(c.MapPosY, map)}"));
+        private string DescribeMapChanges(Map map)
+            => _script.QueuedMapChanges.Count == 0 ? "inget" : string.Join(", ", _script.QueuedMapChanges
+                .Select(change => $"{change.MapName} {Format(change.X, map)} {Format(change.Y, map)}"));
 
         // ── Jämförelsen med facit ────────────────────────────────────────────────
 
@@ -306,12 +293,6 @@ namespace UnitTest
             public Item? GetItem(string name) => name == ItemRef.Energi ? new ItemEnergi() : null;
             public LevelObj? GetMapData(string name)
                 => _maps.Load(name) ?? throw new FileNotFoundException($"Banfilen {name} saknas eller är trasig.");
-        }
-
-        private sealed class RecordingScript : ScriptProcessor
-        {
-            public List<Command> Commands { get; } = new();
-            public override void AddCommand(Command cmd) => Commands.Add(cmd);
         }
     }
 }

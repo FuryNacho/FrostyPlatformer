@@ -107,7 +107,7 @@ namespace FrostyPlatformer.States
 
         private void StartRound(GameContext context)
         {
-            _services.ClearSwitchedState();
+            _services.StageProgress.ClearEnergyCleanupRequest();
 
             // Välj parallax-bakgrund för den aktuella kartans årstid. Användarbanor
             // bär sin årstid explicit (utifrån vald tileset); inbyggda banor härleds
@@ -158,9 +158,9 @@ namespace FrostyPlatformer.States
 
         public void Update(GameContext context, float elapsed)
         {
-            _services.Script.Tick(elapsed);
+            _services.Script.Tick();
 
-            if (_services.CheckAndClearSwitchedState())
+            if (_services.StageProgress.TakeEnergyCleanupRequest())
             {
                 context.ActiveObjects.RemoveAll(x =>
                     context.CollectedEnergiIds.Any(id => id == x.CoinId));

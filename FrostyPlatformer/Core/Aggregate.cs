@@ -5,7 +5,7 @@ using System.IO;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models;
 using FrostyPlatformer.Models.Items;
-using FrostyPlatformer.Commands;
+using FrostyPlatformer.Systems;
 
 namespace FrostyPlatformer.Core
 {
@@ -30,9 +30,6 @@ namespace FrostyPlatformer.Core
                 }
             }
         }
-        public bool HasSwitchedState { get; set; } = false;
-        /// <summary>Sätts i Load() — null före dess.</summary>
-        public Program? ThisGame { get; set; }
         /// <summary>Sätts i Load() — null! före dess (garanterat initierat via Load).</summary>
         private ReadWrite ReadWrite { get; set; } = null!;
         private Dictionary<string, string> MapSpritePaths { get; set; } = new Dictionary<string, string>();
@@ -40,22 +37,19 @@ namespace FrostyPlatformer.Core
         private Dictionary<string, Item> MapItems { get; set; } = new Dictionary<string, Item>();
         private FrostyPlatformer.Systems.IMapRepository MapRepository { get; set; } = null!;
         private string PathSprites => $@"\{MapPath.Resources}\{MapPath.Assets}\{MapPath.Sprites}";
-        /// <summary>Sätts i Load() — null! före dess (garanterat initierat via Load).</summary>
-        public ScriptProcessor Script { get; set; } = null!;
-        private Random Random { get; set; } = GameRandom.Create(nameof(Aggregate));
 
-        /// <param name="activePlayer">Hämtar den aktiva spelarens framsteg. Banorna behöver dem.</param>
-        internal void Load(Program game, ReadWrite readWrite, Func<SaveSlot> activePlayer)
+        /// <param name="effectsRandom">Slumpen som portaler och energi delar med snön.</param>
+        /// <param name="script">Kön där portalerna lägger kartbyten.</param>
+        /// <param name="progress">Får veta när en bana är klarad.</param>
+        internal void Load(ReadWrite readWrite, Random effectsRandom, IScriptSystem script, IStageProgress progress)
         {
-            ThisGame = game;
             ReadWrite = readWrite;
 
             string tiledMapPath = Path.Combine(ReadWrite.GetRoot, MapPath.Resources, MapPath.Assets, MapPath.MapData, MapPath.Tiled);
             MapRepository = new FrostyPlatformer.Systems.TiledMapRepository(tiledMapPath);
             LoadSprites();
-            LoadMaps(activePlayer);
+            LoadMaps(effectsRandom, script, progress);
             LoadItems();
-            Script = new ScriptProcessor();
         }
 
         private void LoadSprites()
@@ -110,16 +104,16 @@ namespace FrostyPlatformer.Core
             MapName.MapSeven, MapName.MapEight, MapName.MapTen,
         };
 
-        private void LoadMaps(Func<SaveSlot> activePlayer)
+        private void LoadMaps(Random effectsRandom, IScriptSystem script, IStageProgress progress)
         {
-            var enemyFactory = new FrostyPlatformer.Systems.EnemyFactory();
-            var itemFactory  = new FrostyPlatformer.Systems.ItemFactory();
+            var enemyFactory = new EnemyFactory();
+            var itemFactory  = new ItemFactory(effectsRandom);
 
             var wm = new WorldMap(this, enemyFactory, itemFactory);
             MapMaps.Add(MapName.WorldMap, wm);
 
             foreach (var name in LevelNames)
-                MapMaps.Add(name, new LevelMap(name, this, enemyFactory, itemFactory, activePlayer));
+                MapMaps.Add(name, new LevelMap(name, this, enemyFactory, itemFactory, effectsRandom, script, progress));
         }
 
         private void LoadItems()
@@ -142,43 +136,5 @@ namespace FrostyPlatformer.Core
 
         public Map? GetMap(string name) =>
             MapMaps.TryGetValue(name, out var map) ? map : null;
-
-        public int RNG(int SmallNumber, int BigNumber)
-        {
-            if (SmallNumber > BigNumber)
-                return Random.Next(BigNumber, SmallNumber);
-
-            return Random.Next(SmallNumber, BigNumber);
-        }
-
-
-        #region Snow
-        public class MakeItSnow
-        {
-            public List<int[]> arrayList = new List<int[]>();
-
-            public MakeItSnow(int from=1, int to=100, int hight = 224)
-            {
-                for (int i = 0; i < hight; i++)
-                {
-                    var rowToAdd = new List<int>();
-
-                    for (int j = 0; j < 254; j++)
-                    {
-                        var randomNo = Core.Aggregate.Instance.RNG(from, to);
-                        if (randomNo < 10)
-                        {
-                            rowToAdd.Add(j);
-                        }
-                    }
-
-                    arrayList.Add(rowToAdd.ToArray());
-                }
-            }
-        }
-        #endregion
-
     }
-
-
 }

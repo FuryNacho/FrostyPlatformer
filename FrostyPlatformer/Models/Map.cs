@@ -1,5 +1,4 @@
 #nullable enable
-using FrostyPlatformer.Commands;
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models.Objects;
@@ -45,8 +44,6 @@ namespace FrostyPlatformer.Models
         protected IAssets? Assets { get; set; }
         protected IEnemyFactory? EnemyFactory { get; set; }
         protected IItemFactory? ItemFactory { get; set; }
-
-        public static ScriptProcessor Script { get { return Core.Aggregate.Instance.Script;} }
 
         public Map()
         {
