@@ -16,11 +16,34 @@ namespace FrostyPlatformer.Models
         /// <summary>Specifik typ inom kategorin, t.ex. "Penguin" för Enemy.</summary>
         public string SubType    { get; set; } = "";
 
-        /// <summary>Horisontell tile-koordinat.</summary>
-        public int    TileX      { get; set; }
+        /// <summary>Exakt plats i sidled, i rutor. Får vara en halv ruta, t.ex. 57.5.</summary>
+        public float  X          { get; set; }
 
-        /// <summary>Vertikal tile-koordinat.</summary>
-        public int    TileY      { get; set; }
+        /// <summary>Exakt plats i höjdled, i rutor.</summary>
+        public float  Y          { get; set; }
+
+        /// <summary>Rutan i sidled som objektet står i: <see cref="X"/> utan decimaler.</summary>
+        public int    TileX      { get => (int)X; set => X = value; }
+
+        /// <summary>Rutan i höjdled som objektet står i: <see cref="Y"/> utan decimaler.</summary>
+        public int    TileY      { get => (int)Y; set => Y = value; }
+
+        // Värdena nedan används bara på de inbyggda banorna. Null = står inte i banfilen.
+
+        /// <summary>Energins nummer i sparfilen, 1–93.</summary>
+        public int?   CoinId     { get; set; }
+
+        /// <summary>Rutan längst till vänster där en Frost går.</summary>
+        public int?   FromCor    { get; set; }
+
+        /// <summary>Rutan längst till höger där en Frost går.</summary>
+        public int?   ToCor      { get; set; }
+
+        /// <summary>Var på världskartan portalen släpper av hjälten, i sidled.</summary>
+        public float? TargetX    { get; set; }
+
+        /// <summary>Var på världskartan portalen släpper av hjälten, i höjdled.</summary>
+        public float? TargetY    { get; set; }
     }
 
 
@@ -56,7 +79,18 @@ namespace FrostyPlatformer.Models
         public List<PlacedObject> Objects { get; set; } = new List<PlacedObject>();
 
         /// <summary>True om kartan har ett mål-/portal-objekt.</summary>
-        public bool HasGoal => Objects.Exists(o => o.ObjectType == "Goal");
+        public bool HasGoal => Objects.Exists(o => o.ObjectType == PlacedObjectNames.Goal);
+
+        // Värdena nedan används bara på de inbyggda banorna. Egna banor bryr sig inte om dem.
+
+        /// <summary>Sant om marken är hal.</summary>
+        public bool IsIcy { get; set; }
+
+        /// <summary>Sant om banan är en bossarena.</summary>
+        public bool IsBossArena { get; set; }
+
+        /// <summary>Banans nummer, 1–8, som portalen skriver i sparfilen. Null = banan har inget nummer.</summary>
+        public int? StageNumber { get; set; }
     }
 
 

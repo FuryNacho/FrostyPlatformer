@@ -165,80 +165,6 @@ namespace FrostyPlatformer.Models
     }
 
 
-    public class MapOne : Map
-    {
-        public CreateObj CreateObj { get; set; }
-
-        public MapOne(IAssets assets, IEnemyFactory enemyFactory, IItemFactory itemFactory)
-        {
-            Assets = assets;
-            EnemyFactory = enemyFactory;
-            ItemFactory = itemFactory;
-
-            this.CreateObj = new CreateObj()
-            {
-                levelObj = assets.GetMapData(MapName.MapOne),
-                spritePath = assets.GetSpritePath(SpriteRef.TileSheetSpring),
-                name = MapName.MapOne,
-            };
-
-            CreateFromChild();
-        }
-
-        public void CreateFromChild()
-        {
-            this.Create(CreateObj);
-        }
-
-
-
-
-        public override bool PopulateDynamics(List<DynamicGameObject> ListDynamicObjs)
-        {
-
-            //Placering
-            float placeraPortalX = 57.5f;
-            float placeraPortalY = 20;
-            float skickaTillX = 2;
-            float skickaTillY = 3;
-            ListDynamicObjs.Add(new Teleport(placeraPortalX, placeraPortalY, MapName.WorldMap, skickaTillX, skickaTillY));
-
-            DynamicGameObject g3 = EnemyFactory!.Create(EnemyType.Walrus, Assets!);
-            ListDynamicObjs.Add(g3);
-            g3.px = 37;
-            g3.py = 21;
-            g3.Name = "walrus";
-
-            // Add items
-            ListDynamicObjs.Add(ItemFactory!.Create(ItemType.Energi, 20, 23, Assets!, 0, 1));
-            ListDynamicObjs.Add(ItemFactory!.Create(ItemType.Energi, 25, 23, Assets!, 0, 2));
-            ListDynamicObjs.Add(ItemFactory!.Create(ItemType.Energi, 43, 22, Assets!, 0, 3));
-            ListDynamicObjs.Add(ItemFactory!.Create(ItemType.Energi, 47, 22, Assets!, 0, 4));
-
-
-            return true;
-        }
-
-        public override bool OnInteraction(List<DynamicGameObject> ListDynamicObjs, DynamicGameObject target, Enum.NATURE nature)
-        {
-
-            if (target.Name == "Teleport")
-            {
-                if (Core.Aggregate.Instance.Settings!.ActivePlayer.StageCompleted < 1)
-                {
-                    Core.Aggregate.Instance.Settings!.ActivePlayer.StageCompleted = 1;
-                }
-                Core.Aggregate.Instance.Settings!.ActivePlayer.SpawnAtWorldMap = 1;
-                Script.AddCommand(new CommandChangeMap((target as Teleport)!.MapName, (target as Teleport)!.MapPosX, (target as Teleport)!.MapPosY));
-            }
-
-            return false;
-        }
-
-
-    }
-
-
     public class MapTwo : Map
     {
 
@@ -1932,7 +1858,7 @@ namespace FrostyPlatformer.Models
 
     /// <summary>
     /// Slutboss-arenan ("Spegeln"). Bred vinterarena med stup i kanterna.
-    /// MÖNSTER: Konkret Map-subklass (samma mönster som MapOne..MapEight).
+    /// MÖNSTER: Konkret Map-subklass (samma mönster som MapTwo..MapEight).
     /// MOTIVERING: SRP — varje bana äger sin egen data/spawn-uppsättning.
     /// ANVÄNDNING: Registreras i Aggregate; laddas via världskartans slutnod.
     /// </summary>

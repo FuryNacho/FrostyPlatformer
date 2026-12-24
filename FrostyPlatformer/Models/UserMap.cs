@@ -17,11 +17,11 @@ namespace FrostyPlatformer.Models
     /// MÖNSTER: Template Method (specialisering av Map)
     ///
     /// MOTIVERING:
-    /// Spelkartor (MapOne–MapEight, MapTen) har hårdkodade PopulateDynamics-metoder.
-    /// Editorkartor vet inte sina objekt förrän i runtime — de läses ur
-    /// LevelObj.Objects (Tiled JSON Objects-lager). UserMap bridgar
-    /// det dynamiska editorformatet till spelets fasta Map-arkitektur utan
-    /// att ändra GameplayState eller Program.ChangeMap.
+    /// Egna banor och inbyggda banor (LevelMap) läser sina objekt ur samma sorts fil,
+    /// men reglerna skiljer. En egen bana får aldrig hindra spelaren: okända objekt hoppas
+    /// över, energin numreras här, portalen leder alltid till samma ruta, objekten står på
+    /// hela rutor, och banan är aldrig hal och aldrig en bossarena, vad filen än säger.
+    /// Bana 2–8 och bossbanan har än så länge sina objekt i kod, i Map.cs.
     ///
     /// EnemyFactory och ItemFactory skapas internt eftersom de är tillståndslösa.
     ///
@@ -71,16 +71,16 @@ namespace FrostyPlatformer.Models
             {
                 switch (obj.ObjectType)
                 {
-                    case "Goal":
+                    case PlacedObjectNames.Goal:
                         list.Add(new Teleport(obj.TileX, obj.TileY, MapName.WorldMap, 2f, 3f));
                         break;
 
-                    case "Pickup" when obj.SubType == "Energy":
+                    case PlacedObjectNames.Pickup when obj.SubType == PlacedObjectNames.Energy:
                         list.Add(ItemFactory!.Create(ItemType.Energi, obj.TileX, obj.TileY, Assets!, id: nextId++));
                         break;
 
-                    case "Enemy":
-                        EnemyType? type = SubTypeToEnemyType(obj.SubType);
+                    case PlacedObjectNames.Enemy:
+                        EnemyType? type = PlacedObjectNames.ToEnemyType(obj.SubType);
                         if (type.HasValue)
                         {
                             var enemy = EnemyFactory!.Create(type.Value, Assets!);
@@ -108,13 +108,5 @@ namespace FrostyPlatformer.Models
                     ((Teleport)target).MapPosY));
             return false;
         }
-
-        private static EnemyType? SubTypeToEnemyType(string subType) => subType switch
-        {
-            "Penguin" => EnemyType.Penguin,
-            "Walrus"  => EnemyType.Walrus,
-            "Frost"   => EnemyType.Frost,
-            _         => (EnemyType?)null,
-        };
     }
 }

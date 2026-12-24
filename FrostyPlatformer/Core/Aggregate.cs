@@ -123,7 +123,7 @@ namespace FrostyPlatformer.Core
             var wm = new WorldMap(this, enemyFactory, itemFactory);
             MapMaps.Add(MapName.WorldMap, wm);
 
-            var lvl1 = new MapOne(this, enemyFactory, itemFactory);
+            var lvl1 = new LevelMap(MapName.MapOne, this, enemyFactory, itemFactory);
             MapMaps.Add(MapName.MapOne, lvl1);
             var lvl2 = new MapTwo(this, enemyFactory, itemFactory);
             MapMaps.Add(MapName.MapTwo, lvl2);

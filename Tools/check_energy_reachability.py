@@ -4,9 +4,9 @@ check_energy_reachability.py — auditerar att alla energi-pickups i spelbanorna
 är nåbara. Om någon energi inte går att nå är 100 % / perfekt slut omöjligt.
 
 Hur det funkar:
-  * Energi-koordinaterna läses direkt ur Models/Map.cs (regex på
-    ItemFactory.Create(ItemType.Energi, X, Y, ..., ID)), grupperade per Map-klass —
-    så verktyget håller sig aktuellt om placeringar ändras i koden.
+  * Energi-koordinaterna läses ur banfilens Objects-lager. Banor som inte har flyttat
+    sina objekt dit än läses ur Models/Map.cs (regex på
+    ItemFactory.Create(ItemType.Energi, X, Y, ..., ID)), grupperade per Map-klass.
   * Kollisionslagret läses ur varje Tiled-JSON (AttributeIndex = 0/1, ≠0 = solid,
     indexerat [y*width + x] — samma tolkning som TiledMapRepository).
   * En flood-fill körs från banans spawn med spelets rörelseregler: gång/luftkontroll
@@ -64,9 +64,21 @@ def parse_energies():
     return result
 
 
-def load_collision(jsonfile):
+def load_map(jsonfile):
     with open(os.path.join(TILED, jsonfile), encoding="utf-8-sig") as f:
-        m = json.load(f)
+        return json.load(f)
+
+
+def energies_in_file(m):
+    """Returnerar [(id, x, y), ...] ur banfilens Objects-lager. Tom lista om energin inte står där."""
+    size = m["tilewidth"]
+    objects = [o for l in m["layers"] if l.get("name") == "Objects" for o in l["objects"]]
+    return [(p["value"], int(o["x"] // size), int(o["y"] // size))
+            for o in objects if o.get("type") == "Pickup" and o["name"] == "Energy"
+            for p in o["properties"] if p["name"] == "coinId"]
+
+
+def collision(m):
     coll = next(l["data"] for l in m["layers"] if l.get("name") == "Collision")
     return m["width"], m["height"], coll
 
@@ -102,9 +114,10 @@ def main():
     energies = parse_energies()
     total, bad = 0, []
     for name, (jsonfile, spawn) in MAPS.items():
-        w, h, coll = load_collision(jsonfile)
+        m = load_map(jsonfile)
+        w, h, coll = collision(m)
         reach = reachable(coll, w, h, spawn)
-        elist = sorted(energies.get(name, []))
+        elist = sorted(energies_in_file(m) or energies.get(name, []))
         total += len(elist)
         unreach = [(eid, x, y) for (eid, x, y) in elist if (x, y) not in reach]
         status = "OK" if not unreach else f"{len(unreach)} ONABAR"

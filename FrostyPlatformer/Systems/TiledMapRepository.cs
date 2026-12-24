@@ -30,6 +30,7 @@ namespace FrostyPlatformer.Systems
     /// Kartfiler genereras av Tools/ConvertMaps eller sparas direkt av in-game-editorn.
     /// Filerna läses och skrivs genom SafeFile, så att ett avbrott mitt i en sparning inte förstör banan.
     /// Saknas banans fil finns banan inte, även om en reservkopia ligger kvar: den hör till en borttagen bana.
+    /// Det som skiljer de inbyggda banorna åt (hal mark, bannummer, energins nummer) sköter <see cref="TiledProperties"/>.
     /// ParseTiledJson är internal för att kunna testas utan fil-I/O via InternalsVisibleTo.
     /// </remarks>
     public class TiledMapRepository : IMapRepository
@@ -135,6 +136,7 @@ namespace FrostyPlatformer.Systems
                 AttributeIndex = collisionLayer?.Data ?? new int[map.Width * map.Height],
                 TilesetSource  = map.Tilesets.Count > 0 ? map.Tilesets[0].Source : "spring.tsx"
             };
+            ReadMapProperties(level, map.Properties);
 
             if (objectsLayer != null)
             {
@@ -151,17 +153,36 @@ namespace FrostyPlatformer.Systems
                     if (obj.Name == "PlayerSpawn") continue;
                     if (string.IsNullOrEmpty(obj.Type)) continue;
 
-                    level.Objects.Add(new PlacedObject
-                    {
-                        ObjectType = obj.Type,
-                        SubType    = obj.Name,
-                        TileX      = (int)(obj.X / GameConstants.TileSize),
-                        TileY      = (int)(obj.Y / GameConstants.TileSize)
-                    });
+                    level.Objects.Add(ToPlacedObject(obj));
                 }
             }
 
             return level;
+        }
+
+        private static void ReadMapProperties(LevelObj level, JsonElement json)
+        {
+            var properties    = TiledProperties.Read(json);
+            level.IsIcy       = properties.Bool(TiledProperties.IsIcy);
+            level.IsBossArena = properties.Bool(TiledProperties.IsBossArena);
+            level.StageNumber = properties.Int(TiledProperties.StageNumber);
+        }
+
+        private static PlacedObject ToPlacedObject(TiledObjectDto obj)
+        {
+            var properties = TiledProperties.Read(obj.Properties);
+            return new PlacedObject
+            {
+                ObjectType = obj.Type,
+                SubType    = obj.Name,
+                X          = obj.X / GameConstants.TileSize,
+                Y          = obj.Y / GameConstants.TileSize,
+                CoinId     = properties.Int(TiledProperties.CoinId),
+                FromCor    = properties.Int(TiledProperties.FromCor),
+                ToCor      = properties.Int(TiledProperties.ToCor),
+                TargetX    = properties.Float(TiledProperties.TargetX),
+                TargetY    = properties.Float(TiledProperties.TargetY)
+            };
         }
 
         /// <summary>
@@ -207,13 +228,17 @@ namespace FrostyPlatformer.Systems
                 ["width"]      = level.Width,
                 ["height"]     = level.Height,
                 ["tilewidth"]  = GameConstants.TileSize,
-                ["tileheight"] = GameConstants.TileSize,
-                ["tilesets"]   = new JsonArray
-                {
-                    new JsonObject { ["firstgid"] = 1, ["source"] = level.TilesetSource }
-                },
-                ["layers"] = layers
+                ["tileheight"] = GameConstants.TileSize
             };
+            TiledProperties.Write(root,
+                (TiledProperties.StageNumber, level.StageNumber),
+                (TiledProperties.IsIcy,       level.IsIcy),
+                (TiledProperties.IsBossArena, level.IsBossArena));
+            root["tilesets"] = new JsonArray
+            {
+                new JsonObject { ["firstgid"] = 1, ["source"] = level.TilesetSource }
+            };
+            root["layers"] = layers;
 
             return root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
         }
@@ -248,18 +273,7 @@ namespace FrostyPlatformer.Systems
                 });
             }
 
-            foreach (var obj in level.Objects)
-            {
-                objects.Add(new JsonObject
-                {
-                    ["name"]   = obj.SubType,
-                    ["type"]   = obj.ObjectType,
-                    ["x"]      = obj.TileX * GameConstants.TileSize,
-                    ["y"]      = obj.TileY * GameConstants.TileSize,
-                    ["width"]  = GameConstants.TileSize,
-                    ["height"] = GameConstants.TileSize
-                });
-            }
+            foreach (var obj in level.Objects) objects.Add(BuildObject(obj));
 
             return new JsonObject
             {
@@ -268,6 +282,30 @@ namespace FrostyPlatformer.Systems
                 ["objects"] = objects
             };
         }
+
+        private static JsonObject BuildObject(PlacedObject obj)
+        {
+            var json = new JsonObject
+            {
+                ["name"]   = obj.SubType,
+                ["type"]   = obj.ObjectType,
+                ["x"]      = ToPixels(obj.X),
+                ["y"]      = ToPixels(obj.Y),
+                ["width"]  = GameConstants.TileSize,
+                ["height"] = GameConstants.TileSize
+            };
+            TiledProperties.Write(json,
+                (TiledProperties.CoinId,  obj.CoinId),
+                (TiledProperties.FromCor, obj.FromCor),
+                (TiledProperties.ToCor,   obj.ToCor),
+                (TiledProperties.TargetX, obj.TargetX),
+                (TiledProperties.TargetY, obj.TargetY));
+            return json;
+        }
+
+        // Oändlighet går inte att skriva i JSON. En orimligt stor plats i filen blir det, och sparas som 0.
+        private static float ToPixels(float tiles)
+            => float.IsFinite(tiles) ? tiles * GameConstants.TileSize : 0f;
 
         /// <summary>
         /// Subtraherar GID-offset från varje tile-värde.
@@ -284,6 +322,7 @@ namespace FrostyPlatformer.Systems
             public int Height   { get; set; }
             public List<TiledLayerDto>   Layers   { get; set; } = new();
             public List<TiledTilesetDto> Tilesets { get; set; } = new();
+            public JsonElement Properties { get; set; }
         }
 
         private sealed class TiledLayerDto
@@ -300,6 +339,7 @@ namespace FrostyPlatformer.Systems
             public string Type   { get; set; } = "";
             public float  X      { get; set; }
             public float  Y      { get; set; }
+            public JsonElement Properties { get; set; }
         }
 
         private sealed class TiledTilesetDto

@@ -6,8 +6,12 @@
 //   skriver resultatet till outputPath.
 //   Skapar också .tsx tileset-filer som Tiled Map Editor behöver för att visa sprites.
 //
+//   En banfil som redan finns hoppas över. Objekten (energi, fiender, portal) finns bara där,
+//   inte i det gamla formatet, och skulle försvinna.
+//
 // Kör: dotnet run
 // Kör med egna sökvägar: dotnet run -- --source <sökväg> --output <sökväg>
+// Skriv över banfiler som finns, och förlora deras objekt: dotnet run -- --overwrite
 
 #nullable enable
 using System;
@@ -25,6 +29,9 @@ string toolDir    = AppContext.BaseDirectory;
 string repoRoot   = FindRepoRoot(toolDir) ?? Path.Combine(toolDir, "..", "..", "..", "..", "..");
 string sourcePath = Path.GetFullPath(Path.Combine(repoRoot, "FrostyPlatformer", "Resources", "Assets", "MapData"));
 string outputPath = Path.GetFullPath(Path.Combine(sourcePath, "Tiled"));
+
+const string OverwriteFlag = "--overwrite";
+bool overwrite = args.Contains(OverwriteFlag);
 
 // Tillåt åsidosättning via argument: --source <sökväg> --output <sökväg>
 for (int i = 0; i < args.Length - 1; i++)
@@ -64,6 +71,7 @@ var tilesetMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase
 // ── Konvertera varje karta ─────────────────────────────────────────────────
 
 int converted = 0;
+int kept      = 0;
 int failed    = 0;
 
 var jsonReadOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
@@ -74,6 +82,13 @@ foreach (var kvp in tilesetMap)
     string tilesheet   = kvp.Value;
     string sourceFile  = Path.Combine(sourcePath, mapId + ".json");
     string outputFile  = Path.Combine(outputPath, mapId + ".json");
+
+    if (File.Exists(outputFile) && !overwrite)
+    {
+        Console.WriteLine($"  FINNS REDAN  {mapId,-12} — rörs inte");
+        kept++;
+        continue;
+    }
 
     if (!File.Exists(sourceFile))
     {
@@ -122,8 +137,11 @@ foreach (string tilesheet in uniqueTilesets)
 // ── Sammanfattning ─────────────────────────────────────────────────────────
 
 Console.WriteLine();
-Console.WriteLine($"Klart: {converted} konverterade, {failed} misslyckades.");
+Console.WriteLine($"Klart: {converted} konverterade, {kept} fanns redan, {failed} misslyckades.");
 Console.WriteLine($"Utdatafiler: {outputPath}");
+
+if (kept > 0)
+    Console.WriteLine($"Banfiler som fanns är orörda. {OverwriteFlag} skriver över dem, men då försvinner deras objekt.");
 
 if (failed > 0)
     Console.WriteLine("OBS: Kontrollera att alla kartfiler finns i källmappen.");

@@ -118,16 +118,17 @@ namespace UnitTest
 
         private static IEnumerable<object[]> AllMaps() => MapNames.Select(name => new object[] { name });
 
-        // Enda stället som vet hur en inbyggd bana skapas.
-        private static Map CreateMap(string name)
+        private static Map CreateMap(string name) => CreateMap(name, new MapFileAssets());
+
+        // Enda stället som vet hur en inbyggd bana skapas. Används också av IcyMapTests.
+        internal static Map CreateMap(string name, IAssets assets)
         {
-            var assets = new MapFileAssets();
             var enemies = new EnemyFactory();
             var items = new ItemFactory();
             return name switch
             {
                 MapName.WorldMap => new WorldMap(assets, enemies, items),
-                MapName.MapOne   => new MapOne(assets, enemies, items),
+                MapName.MapOne   => new LevelMap(name, assets, enemies, items),
                 MapName.MapTwo   => new MapTwo(assets, enemies, items),
                 MapName.MapThree => new MapThree(assets, enemies, items),
                 MapName.MapFour  => new MapFour(assets, enemies, items),
@@ -291,7 +292,7 @@ namespace UnitTest
         // ── Testversioner ────────────────────────────────────────────────────────
 
         // Riktiga banfiler och riktig energi. Bildens nyckel får stå som sökväg.
-        private sealed class MapFileAssets : IAssets
+        internal sealed class MapFileAssets : IAssets
         {
             private readonly TiledMapRepository _maps = new(Path.Combine(AppContext.BaseDirectory,
                 MapPath.Resources, MapPath.Assets, MapPath.MapData, MapPath.Tiled));

@@ -31,9 +31,11 @@ version-controlled. Runtime-generated files (settings, high scores) stay local.
 
 ## Map format
 Maps are stored as Tiled JSON (`.json`) in `Resources/Assets/MapData/Tiled/`.
-Each map has two layers: `Tiles` (visual) and `Collision` (solid/non-solid).
+Each map has the layers `Tiles` (visual) and `Collision` (solid/non-solid).
+Objects (energy, enemies, portal) live in the `Objects` layer.
 
-To regenerate maps from the original format:
+To convert maps from the original format (existing maps are kept; `--overwrite`
+replaces them, which removes their objects):
 ```
 cd Tools/ConvertMaps
 dotnet run
