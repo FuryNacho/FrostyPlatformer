@@ -3,6 +3,10 @@
   "height": 16,
   "tilewidth": 16,
   "tileheight": 16,
+  "properties": [
+    { "name": "isIcy", "type": "bool", "value": true },
+    { "name": "isBossArena", "type": "bool", "value": true }
+  ],
   "tilesets": [
     {
       "firstgid": 1,
@@ -1188,7 +1192,8 @@
           "y": 160,
           "width": 16,
           "height": 16
-        }
+        },
+        { "name": "MirrorScarlet", "type": "Enemy", "x": 352, "y": 160, "width": 16, "height": 16 }
       ]
     }
   ]

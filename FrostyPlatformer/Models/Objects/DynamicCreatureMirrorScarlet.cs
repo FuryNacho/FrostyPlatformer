@@ -21,7 +21,7 @@ namespace FrostyPlatformer.Models.Objects
     /// (bryter loopar). Argt läge (låg boss-hälsa) → snabbare/tätare/slumpigare.
     ///
     /// ANVÄNDNING:
-    /// Spawnas av MapTen.PopulateDynamics. BossFight sätter Active/Angry och anropar OnStomped()
+    /// Läggs ut av LevelMap ur banfilen för mapten. BossFight sätter Active/Angry och anropar OnStomped()
     /// vid lyckad stamp. HeroDamage anropar OnDealtDamage() när hon träffar hjälten.
     /// </remarks>
     public class DynamicCreatureMirrorScarlet : Creature
@@ -96,7 +96,7 @@ namespace FrostyPlatformer.Models.Objects
         /// <summary>Argt läge (låg boss-hälsa): snabbare, tätare/slumpigare språng. Sätts av BossFight.</summary>
         public bool Angry { get; set; }
 
-        /// <summary>Arenan (sätts av MapTen) — låter henne känna av plattformskanter att hoppa upp på.</summary>
+        /// <summary>Arenan (sätts av LevelMap) — låter henne känna av plattformskanter att hoppa upp på.</summary>
         public IMapData? Arena { get; set; }
 
         /// <summary>Akt 4: hon står stilla och passiv (slåss inte) men är stampbar — stampar du

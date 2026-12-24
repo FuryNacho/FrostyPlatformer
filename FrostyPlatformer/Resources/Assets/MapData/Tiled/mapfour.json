@@ -4,6 +4,9 @@
   "tilewidth": 16,
   "tileheight": 16,
   "infinite": false,
+  "properties": [
+    { "name": "stageNumber", "type": "int", "value": 4 }
+  ],
   "tilesets": [
     {
       "firstgid": 1,
@@ -83,6 +86,47 @@
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,1,1,1,1,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
         0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+      ]
+    },
+    {
+      "name": "Objects",
+      "type": "objectgroup",
+      "objects": [
+        { "name": "Penguin", "type": "Enemy", "x": 272, "y": 64, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 480, "y": 160, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 592, "y": 112, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 768, "y": 144, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 1120, "y": 112, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 1376, "y": 144, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 1568, "y": 160, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 1936, "y": 128, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 2096, "y": 64, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 2688, "y": 96, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 560, "y": 240, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 576, "y": 320, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 736, "y": 304, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 1056, "y": 224, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 928, "y": 224, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 752, "y": 208, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 2960, "y": 208, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 2816, "y": 240, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 2688, "y": 272, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 2224, "y": 320, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 1984, "y": 288, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 1696, "y": 288, "width": 16, "height": 16 },
+        { "name": "Penguin", "type": "Enemy", "x": 1536, "y": 256, "width": 16, "height": 16 },
+        { "name": "Energy", "type": "Pickup", "x": 256, "y": 336, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 21 }] },
+        { "name": "Energy", "type": "Pickup", "x": 272, "y": 336, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 22 }] },
+        { "name": "Energy", "type": "Pickup", "x": 288, "y": 336, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 23 }] },
+        { "name": "Energy", "type": "Pickup", "x": 304, "y": 336, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 24 }] },
+        { "name": "Energy", "type": "Pickup", "x": 1184, "y": 240, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 25 }] },
+        { "name": "Energy", "type": "Pickup", "x": 1648, "y": 176, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 26 }] },
+        { "name": "Energy", "type": "Pickup", "x": 1936, "y": 208, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 27 }] },
+        { "name": "Energy", "type": "Pickup", "x": 1952, "y": 208, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 28 }] },
+        { "name": "Energy", "type": "Pickup", "x": 2032, "y": 48, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 29 }] },
+        { "name": "Energy", "type": "Pickup", "x": 3040, "y": 48, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 30 }] },
+        { "name": "Energy", "type": "Pickup", "x": 2512, "y": 288, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 31 }] },
+        { "name": "Goal", "type": "Goal", "x": 2936, "y": 64, "width": 16, "height": 16, "properties": [{ "name": "targetX", "type": "float", "value": 2 }, { "name": "targetY", "type": "float", "value": 5 }] }
       ]
     }
   ]

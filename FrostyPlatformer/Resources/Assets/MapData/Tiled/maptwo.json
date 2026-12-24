@@ -4,6 +4,9 @@
   "tilewidth": 16,
   "tileheight": 16,
   "infinite": false,
+  "properties": [
+    { "name": "stageNumber", "type": "int", "value": 2 }
+  ],
   "tilesets": [
     {
       "firstgid": 1,
@@ -83,6 +86,28 @@
         0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,
         0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,0,0,0,1,1,1,1,1,1,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,
         1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1
+      ]
+    },
+    {
+      "name": "Objects",
+      "type": "objectgroup",
+      "objects": [
+        { "name": "Goal", "type": "Goal", "x": 2008, "y": 368, "width": 16, "height": 16, "properties": [{ "name": "targetX", "type": "float", "value": 2 }, { "name": "targetY", "type": "float", "value": 3 }] },
+        { "name": "Walrus", "type": "Enemy", "x": 128, "y": 352, "width": 16, "height": 16 },
+        { "name": "Walrus", "type": "Enemy", "x": 320, "y": 208, "width": 16, "height": 16 },
+        { "name": "Walrus", "type": "Enemy", "x": 1392, "y": 336, "width": 16, "height": 16 },
+        { "name": "Walrus", "type": "Enemy", "x": 1488, "y": 352, "width": 16, "height": 16 },
+        { "name": "Walrus", "type": "Enemy", "x": 1600, "y": 352, "width": 16, "height": 16 },
+        { "name": "Walrus", "type": "Enemy", "x": 1776, "y": 288, "width": 16, "height": 16 },
+        { "name": "Walrus", "type": "Enemy", "x": 752, "y": 352, "width": 16, "height": 16 },
+        { "name": "Energy", "type": "Pickup", "x": 464, "y": 368, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 5 }] },
+        { "name": "Energy", "type": "Pickup", "x": 480, "y": 368, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 6 }] },
+        { "name": "Energy", "type": "Pickup", "x": 496, "y": 368, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 7 }] },
+        { "name": "Energy", "type": "Pickup", "x": 512, "y": 368, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 8 }] },
+        { "name": "Energy", "type": "Pickup", "x": 1040, "y": 288, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 9 }] },
+        { "name": "Energy", "type": "Pickup", "x": 1552, "y": 368, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 10 }] },
+        { "name": "Energy", "type": "Pickup", "x": 1568, "y": 368, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 11 }] },
+        { "name": "Energy", "type": "Pickup", "x": 640, "y": 288, "width": 16, "height": 16, "properties": [{ "name": "coinId", "type": "int", "value": 12 }] }
       ]
     }
   ]

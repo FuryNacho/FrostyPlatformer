@@ -115,6 +115,14 @@ namespace FrostyPlatformer.Core
             }
         }
 
+        // De inbyggda banorna. Världskartan har en egen klass.
+        private static readonly string[] LevelNames =
+        {
+            MapName.MapOne,   MapName.MapTwo,   MapName.MapThree,
+            MapName.MapFour,  MapName.MapFive,  MapName.MapSix,
+            MapName.MapSeven, MapName.MapEight, MapName.MapTen,
+        };
+
         private void LoadMaps()
         {
             var enemyFactory = new FrostyPlatformer.Systems.EnemyFactory();
@@ -123,25 +131,8 @@ namespace FrostyPlatformer.Core
             var wm = new WorldMap(this, enemyFactory, itemFactory);
             MapMaps.Add(MapName.WorldMap, wm);
 
-            var lvl1 = new LevelMap(MapName.MapOne, this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapOne, lvl1);
-            var lvl2 = new MapTwo(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapTwo, lvl2);
-            var lvl3 = new MapThree(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapThree, lvl3);
-            var lvl4 = new MapFour(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapFour, lvl4);
-            var lvl5 = new MapFive(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapFive, lvl5);
-            var lvl6 = new MapSix(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapSix, lvl6);
-            var lvl7 = new MapSeven(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapSeven, lvl7);
-            var lvl8 = new MapEight(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapEight, lvl8);
-
-            var lvl10 = new MapTen(this, enemyFactory, itemFactory);
-            MapMaps.Add(MapName.MapTen, lvl10);
+            foreach (var name in LevelNames)
+                MapMaps.Add(name, new LevelMap(name, this, enemyFactory, itemFactory));
         }
 
         private void LoadItems()

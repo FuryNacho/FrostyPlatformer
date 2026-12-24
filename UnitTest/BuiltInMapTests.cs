@@ -114,6 +114,20 @@ namespace UnitTest
             CollectionAssert.AreEqual(Enumerable.Range(1, GameConstants.TotalEnergiCount).ToList(), all);
         }
 
+        // Windows struntar i stora och små bokstäver i filnamn, men det gör inte Linux.
+        [TestMethod]
+        public void MapFiles_EveryMapName_HasFileWithExactlyThatName()
+        {
+            var files = Directory.GetFiles(MapFileAssets.Folder).Select(Path.GetFileName)
+                .ToHashSet(StringComparer.Ordinal);
+            // MapNine är bara namnet på en nod på världskartan, ingen egen bana.
+            var missing = typeof(MapName).GetFields().Select(field => (string)field.GetValue(null)!)
+                .Where(name => name != MapName.MapNine && !files.Contains(name + ".json"))
+                .ToList();
+
+            Assert.AreEqual("", string.Join(", ", missing), "Banor utan fil med exakt samma namn.");
+        }
+
         // ── Banorna ──────────────────────────────────────────────────────────────
 
         private static IEnumerable<object[]> AllMaps() => MapNames.Select(name => new object[] { name });
@@ -125,20 +139,9 @@ namespace UnitTest
         {
             var enemies = new EnemyFactory();
             var items = new ItemFactory();
-            return name switch
-            {
-                MapName.WorldMap => new WorldMap(assets, enemies, items),
-                MapName.MapOne   => new LevelMap(name, assets, enemies, items),
-                MapName.MapTwo   => new MapTwo(assets, enemies, items),
-                MapName.MapThree => new MapThree(assets, enemies, items),
-                MapName.MapFour  => new MapFour(assets, enemies, items),
-                MapName.MapFive  => new MapFive(assets, enemies, items),
-                MapName.MapSix   => new MapSix(assets, enemies, items),
-                MapName.MapSeven => new MapSeven(assets, enemies, items),
-                MapName.MapEight => new MapEight(assets, enemies, items),
-                MapName.MapTen   => new MapTen(assets, enemies, items),
-                _ => throw new ArgumentOutOfRangeException(nameof(name), name, "Okänd bana"),
-            };
+            return name == MapName.WorldMap
+                ? new WorldMap(assets, enemies, items)
+                : new LevelMap(name, assets, enemies, items);
         }
 
         private static List<DynamicGameObject> ObjectsOn(Map map)
@@ -294,8 +297,10 @@ namespace UnitTest
         // Riktiga banfiler och riktig energi. Bildens nyckel får stå som sökväg.
         internal sealed class MapFileAssets : IAssets
         {
-            private readonly TiledMapRepository _maps = new(Path.Combine(AppContext.BaseDirectory,
-                MapPath.Resources, MapPath.Assets, MapPath.MapData, MapPath.Tiled));
+            public static readonly string Folder = Path.Combine(AppContext.BaseDirectory,
+                MapPath.Resources, MapPath.Assets, MapPath.MapData, MapPath.Tiled);
+
+            private readonly TiledMapRepository _maps = new(Folder);
 
             public string? GetSpritePath(string name) => name;
             public Item? GetItem(string name) => name == ItemRef.Energi ? new ItemEnergi() : null;

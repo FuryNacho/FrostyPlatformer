@@ -21,7 +21,6 @@ namespace FrostyPlatformer.Models
     /// men reglerna skiljer. En egen bana får aldrig hindra spelaren: okända objekt hoppas
     /// över, energin numreras här, portalen leder alltid till samma ruta, objekten står på
     /// hela rutor, och banan är aldrig hal och aldrig en bossarena, vad filen än säger.
-    /// Bana 2–8 och bossbanan har än så länge sina objekt i kod, i Map.cs.
     ///
     /// EnemyFactory och ItemFactory skapas internt eftersom de är tillståndslösa.
     ///
