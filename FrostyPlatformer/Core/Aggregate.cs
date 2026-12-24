@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models;
 using FrostyPlatformer.Models.Items;
@@ -40,14 +39,10 @@ namespace FrostyPlatformer.Core
         private Dictionary<string, Map> MapMaps { get; set; } = new Dictionary<string, Map>();
         private Dictionary<string, Item> MapItems { get; set; } = new Dictionary<string, Item>();
         private FrostyPlatformer.Systems.IMapRepository MapRepository { get; set; } = null!;
-        private string PathSprites  => $@"\{MapPath.Resources}\{MapPath.Assets}\{MapPath.Sprites}";
-        private string PathSettings => $@"\{MapPath.Resources}\{MapPath.Settings}";
-        private string PathSound    => $@"\{MapPath.Resources}\{MapPath.Assets}\{MapPath.Sound}";
+        private string PathSprites => $@"\{MapPath.Resources}\{MapPath.Assets}\{MapPath.Sprites}";
         /// <summary>Sätts i Load() — null! före dess (garanterat initierat via Load).</summary>
         public ScriptProcessor Script { get; set; } = null!;
         private Random Random { get; set; } = GameRandom.Create(nameof(Aggregate));
-
-        private List<HighScoreObj> HighScoreList { get; set; } = null!;
 
         /// <param name="activePlayer">Hämtar den aktiva spelarens framsteg. Banorna behöver dem.</param>
         internal void Load(Program game, ReadWrite readWrite, Func<SaveSlot> activePlayer)
@@ -61,8 +56,6 @@ namespace FrostyPlatformer.Core
             LoadMaps(activePlayer);
             LoadItems();
             Script = new ScriptProcessor();
-
-            LoadHighScore();
         }
 
         private void LoadSprites()
@@ -134,61 +127,6 @@ namespace FrostyPlatformer.Core
             var e = new ItemEnergi();
             MapItems.Add(ItemRef.Energi, e);
         }
-
-        #region High Score
-        private void LoadHighScore()
-        {
-            HighScoreList = ReadWrite.ReadJson<List<HighScoreObj>>(PathSettings, DataFile.HighScore, FileExt.Json)
-                            ?? new List<HighScoreObj>();
-
-            if (HighScoreList.Count < 6)
-            {
-                int addToFive = 5 - HighScoreList.Count;
-                for (int i = 0; i < addToFive; i++)
-                {
-                    HighScoreList.Add(new HighScoreObj { DateTime = DateTime.Now, Handle = "Empty", TimeSpan = new TimeSpan(7, 23, 59, 59) });
-                }
-            }
-            HighScoreList = HighScoreList.OrderBy(x => x.TimeSpan).ThenBy(y => y.DateTime).ToList();
-
-          
-
-        }
-        public bool PlacesOnHighScore(TimeSpan TS)
-        {
-            return HighScoreList.Any(x => x.TimeSpan > TS);
-        }
-        public void PutOnHighScore(HighScoreObj HSO)
-        {
-            HighScoreList.Add(HSO);
-            HighScoreList = HighScoreList.OrderBy(x => x.TimeSpan).ThenBy(y => y.DateTime).Take(5).ToList();
-        }
-        public void ResetHighScore()
-        {
-            HighScoreList = new List<HighScoreObj>();
-            for (int i = 0; i < 5; i++)
-            {
-                HighScoreList.Add(new HighScoreObj { DateTime =new DateTime(2020,7,28), Handle = "Empty", TimeSpan = new TimeSpan(7, 23, 59, 59) });
-            }
-            SaveHighScoreList();
-        }
-        public bool IsNewFirstPlaceHS(TimeSpan TS)
-        {
-            if (HighScoreList.FirstOrDefault()!.TimeSpan > TS)
-            {
-                return true;
-            }
-            return false;
-        }
-        public List<HighScoreObj> GetHighScoreList()
-        {
-            return HighScoreList;
-        }
-        public bool SaveHighScoreList()
-        {
-            return ReadWrite.WriteJson<List<HighScoreObj>>(PathSettings, DataFile.HighScore, FileExt.Json, HighScoreList);
-        }
-        #endregion
 
         public LevelObj? GetMapData(string name) => MapRepository.Load(name);
 

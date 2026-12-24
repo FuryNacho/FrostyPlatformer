@@ -8,8 +8,8 @@ using FrostyPlatformer.Systems;
 namespace UnitTest.Fakes
 {
     /// <summary>
-    /// En egen tillfällig spelmapp med settings.json, så att den riktiga SettingsService kan testas mot disk
-    /// utan att röra spelarens filer. Mappen tas bort efteråt.
+    /// En egen tillfällig spelmapp för settings.json och highscore.json, så att de riktiga klasserna kan testas
+    /// mot disk utan att röra spelarens filer. Mappen tas bort efteråt.
     /// </summary>
     internal sealed class TemporarySettingsFolder : IDisposable
     {
@@ -17,6 +17,7 @@ namespace UnitTest.Fakes
 
         public string File       { get; }
         public string BackupFile => File + ".bak";
+        public string HighScoreFile => Path.Combine(Path.GetDirectoryName(File)!, "highscore.json");
         public string LogFile    => Path.Combine(_root, "Log", "log.txt");
 
         public TemporarySettingsFolder()

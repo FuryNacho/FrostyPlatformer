@@ -43,7 +43,7 @@ namespace FrostyPlatformer.States
         /// <summary>Null-säkert ljudsystem. Anrop är no-ops om hårdvara saknas.</summary>
         public IAudioSystem Audio { get; }
 
-        /// <summary>Highscore-operationer utan direkt Aggregate-beroende.</summary>
+        /// <summary>Topplistan.</summary>
         public IScoreSystem Score { get; }
 
         /// <summary>Tickar spelets kommandokö (ScriptProcessor) en gång per frame.</summary>

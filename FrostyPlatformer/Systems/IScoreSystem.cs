@@ -6,22 +6,16 @@ using FrostyPlatformer.Models;
 namespace FrostyPlatformer.Systems
 {
     /// <summary>
-    /// Abstraherar highscore-operationer och tillåter states att läsa och skriva
-    /// highscore utan att känna till Aggregate.Instance eller fil-I/O.
+    /// Topplistan med de bästa tiderna.
     /// </summary>
     /// <remarks>
     /// MÖNSTER: Dependency Inversion (Interface Segregation)
     ///
     /// MOTIVERING:
-    /// States anropade tidigare Aggregate.Instance.PlacesOnHighScore / PutOnHighScore /
-    /// GetHighScoreList m.fl. direkt — singleton-beroenden som kopplar states hårt till
-    /// Aggregate och omöjliggör testning. IScoreSystem bryter beroendet: states beror
-    /// på abstraktionen, ScoreSystem delegerar till Aggregate-implementationen.
+    /// States behöver fråga och ändra topplistan, men inte veta att den ligger i en fil.
     ///
     /// ANVÄNDNING:
-    /// Skapas i Program.OnCreate() som new ScoreSystem() och injiceras via
-    /// GameServices.Score. States anropar _services.Score.PlacesOnHighScore(ts)
-    /// utan Aggregate-referens.
+    /// Program.LoadContent skapar en ScoreSystem. States når den genom GameServices.Score.
     /// </remarks>
     public interface IScoreSystem
     {
@@ -31,13 +25,15 @@ namespace FrostyPlatformer.Systems
         /// <summary>Returnerar true om <paramref name="time"/> slår nuvarande förstaplats.</summary>
         bool IsNewFirstPlace(TimeSpan time);
 
-        /// <summary>Lägger till ett nytt highscore-inlägg och sorterar listan. Håller max 5 poster.</summary>
+        /// <summary>
+        /// Lägger till en rad, sorterar listan och behåller de fem bästa. Sparas inte automatiskt — anropa Save() efteråt.
+        /// </summary>
         void PutOnHighScore(HighScoreObj entry);
 
         /// <summary>Sparar highscore-listan till disk.</summary>
         void Save();
 
-        /// <summary>Returnerar den sorterade highscore-listan.</summary>
+        /// <summary>Returnerar den sorterade topplistan. Det är spelets egen lista, ingen kopia: ändra inte i den.</summary>
         List<HighScoreObj> GetList();
 
         /// <summary>Nollställer highscore-listan och sparar.</summary>

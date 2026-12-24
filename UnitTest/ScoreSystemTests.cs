@@ -1,150 +1,312 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using System.IO;
+using System.Linq;
+using System.Text;
 using FrostyPlatformer.Models;
+using FrostyPlatformer.Systems;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UnitTest.Fakes;
 
 namespace UnitTest
 {
     /// <summary>
-    /// Enhetstester för IScoreSystem — testar FakeScoreSystem i isolation.
-    /// Ingen fil-I/O eller Aggregate krävs.
+    /// Den riktiga ScoreSystem mot en egen tillfällig mapp: vad den läser, hur listan fylls på och sorteras,
+    /// när den sparar och exakt vilken text den sparar.
     /// </summary>
     [TestClass]
     public class ScoreSystemTests
     {
-        private static TimeSpan T(int hours, int minutes, int seconds) =>
-            new TimeSpan(hours, minutes, seconds);
+        private const int Places = 5;
+        private const string Empty = "Empty";
+        private static readonly TimeSpan EmptyTime = new(7, 23, 59, 59);
 
-        // ── PlacesOnHighScore ─────────────────────────────────────────────────
+        // Exakt så här ser filen ut på disken. Ändras texten kan spelarens gamla topplista sluta fungera.
+        private const string SavedText = """
+            [
+              {
+                "Handle": "ABC",
+                "TimeSpan": "00:09:08.1230000",
+                "DateTime": "2020-01-02T03:04:05",
+                "Percent": 100
+              },
+              {
+                "Handle": "DEF",
+                "TimeSpan": "01:00:00",
+                "DateTime": "2020-01-01T00:00:00",
+                "Percent": 42
+              },
+              {
+                "Handle": "Empty",
+                "TimeSpan": "7.23:59:59",
+                "DateTime": "2020-07-28T00:00:00",
+                "Percent": 0
+              },
+              {
+                "Handle": "Empty",
+                "TimeSpan": "7.23:59:59",
+                "DateTime": "2020-07-28T00:00:00",
+                "Percent": 0
+              },
+              {
+                "Handle": "Empty",
+                "TimeSpan": "7.23:59:59",
+                "DateTime": "2020-07-28T00:00:00",
+                "Percent": 0
+              }
+            ]
+            """;
+
+        private const string ClearedRow = """
+              {
+                "Handle": "Empty",
+                "TimeSpan": "7.23:59:59",
+                "DateTime": "2020-07-28T00:00:00",
+                "Percent": 0
+              }
+            """;
+
+        private const string CutText = """[{"Hand""";
+
+        private TemporarySettingsFolder _folder = null!;
+
+        [TestInitialize]
+        public void CreateFolder() => _folder = new TemporarySettingsFolder();
+
+        [TestCleanup]
+        public void DeleteFolder() => _folder.Dispose();
+
+        // Läser filen på nytt, som när spelet startas om.
+        private ScoreSystem StartGame() => new(_folder.CreateReadWrite());
+
+        // ── Läsa ─────────────────────────────────────────────────────────────
 
         [TestMethod]
-        public void PlacesOnHighScore_BetterTime_ReturnsTrue()
+        public void Load_ReadsEveryValue()
         {
-            var score = new FakeScoreSystem();
-            score.Seed(T(0, 5, 0), T(0, 10, 0));
+            WriteFile(SavedText);
 
-            Assert.IsTrue(score.PlacesOnHighScore(T(0, 3, 0)));
+            var first = StartGame().GetList()[0];
+
+            Assert.AreEqual("ABC", first.Handle);
+            Assert.AreEqual(new TimeSpan(0, 0, 9, 8, 123), first.TimeSpan);
+            Assert.AreEqual(new DateTime(2020, 1, 2, 3, 4, 5), first.DateTime);
+            Assert.AreEqual(100, first.Percent);
         }
 
         [TestMethod]
-        public void PlacesOnHighScore_WorseTime_ReturnsFalse()
+        public void Load_UnsortedFile_SortsByTimeThenDate()
         {
-            var score = new FakeScoreSystem();
-            score.Seed(T(0, 5, 0));
+            WriteRows(Row("C", 9, day: 1), Row("B", 5, day: 3), Row("A", 5, day: 2), Row("E", 20, day: 1), Row("D", 10, day: 9));
 
-            Assert.IsFalse(score.PlacesOnHighScore(T(0, 10, 0)));
+            Assert.AreEqual("A B C D E", Handles(StartGame()));
         }
 
         [TestMethod]
-        public void PlacesOnHighScore_EmptyList_ReturnsFalse()
+        [DataRow(1)]
+        [DataRow(4)]
+        public void Load_FewerThanFiveRows_IsFilledWithEmptyRowsDatedNow(int rows)
         {
-            var score = new FakeScoreSystem();
-            Assert.IsFalse(score.PlacesOnHighScore(T(0, 1, 0)));
-        }
+            WriteRows(ManyRows(rows));
 
-        // ── IsNewFirstPlace ───────────────────────────────────────────────────
+            var before = DateTime.Now;
+            var list = StartGame().GetList();
 
-        [TestMethod]
-        public void IsNewFirstPlace_BetterThanFirst_ReturnsTrue()
-        {
-            var score = new FakeScoreSystem();
-            score.Seed(T(0, 5, 0), T(0, 10, 0));
-
-            Assert.IsTrue(score.IsNewFirstPlace(T(0, 1, 0)));
+            Assert.AreEqual(Places, list.Count);
+            Assert.IsTrue(list.Take(rows).All(row => row.Handle != Empty));
+            AssertEmptyRowsDatedNow(list.Skip(rows), before);
         }
 
         [TestMethod]
-        public void IsNewFirstPlace_WorseThanFirst_ReturnsFalse()
+        [DataRow(5)]
+        [DataRow(6)]
+        [DataRow(8)]
+        public void Load_FiveRowsOrMore_KeepsThemAll(int rows)
         {
-            var score = new FakeScoreSystem();
-            score.Seed(T(0, 5, 0), T(0, 10, 0));
+            WriteRows(ManyRows(rows));
 
-            Assert.IsFalse(score.IsNewFirstPlace(T(0, 7, 0)));
+            Assert.AreEqual(string.Join(" ", ManyRows(rows).Select(row => row.Handle)), Handles(StartGame()));
         }
 
         [TestMethod]
-        public void IsNewFirstPlace_EmptyList_ReturnsFalse()
+        public void MissingFile_GivesFiveEmptyRowsThatAreNotSaved()
         {
-            var score = new FakeScoreSystem();
-            Assert.IsFalse(score.IsNewFirstPlace(T(0, 1, 0)));
-        }
+            var before = DateTime.Now;
 
-        // ── PutOnHighScore ────────────────────────────────────────────────────
+            var list = StartGame().GetList();
 
-        [TestMethod]
-        public void PutOnHighScore_AddsEntry_AppearsInList()
-        {
-            var score = new FakeScoreSystem();
-            score.PutOnHighScore(new HighScoreObj { Handle = "AAA", TimeSpan = T(0, 3, 0), DateTime = DateTime.Now });
-
-            var list = score.GetList();
-            Assert.AreEqual(1, list.Count);
-            Assert.AreEqual("AAA", list[0].Handle);
+            Assert.AreEqual(Places, list.Count);
+            AssertEmptyRowsDatedNow(list, before);
+            Assert.AreEqual(0, new FileInfo(_folder.HighScoreFile).Length, "filen skapas tom");
         }
 
         [TestMethod]
-        public void PutOnHighScore_KeepsMaxFiveEntries()
+        [DataRow(CutText, DisplayName = "trasig")]
+        [DataRow("",      DisplayName = "tom")]
+        [DataRow("null",  DisplayName = "null")]
+        [DataRow("[]",    DisplayName = "tom lista")]
+        public void UnusableFile_WithoutBackup_GivesFiveEmptyRows(string text)
         {
-            var score = new FakeScoreSystem();
-            for (int i = 1; i <= 7; i++)
-                score.PutOnHighScore(new HighScoreObj { Handle = "X", TimeSpan = T(0, i, 0), DateTime = DateTime.Now });
+            WriteFile(text);
+            var before = DateTime.Now;
 
-            Assert.AreEqual(5, score.GetList().Count);
+            var list = StartGame().GetList();
+
+            Assert.AreEqual(Places, list.Count);
+            AssertEmptyRowsDatedNow(list, before);
         }
 
         [TestMethod]
-        public void PutOnHighScore_ListRemainsSortedByTime()
+        [DataRow(CutText, DisplayName = "trasig")]
+        [DataRow("",      DisplayName = "tom")]
+        [DataRow("null",  DisplayName = "null")]
+        public void UnusableFile_WithBackup_UsesBackup(string text)
         {
-            var score = new FakeScoreSystem();
-            score.PutOnHighScore(new HighScoreObj { Handle = "B", TimeSpan = T(0, 10, 0), DateTime = DateTime.Now });
-            score.PutOnHighScore(new HighScoreObj { Handle = "A", TimeSpan = T(0, 3, 0),  DateTime = DateTime.Now });
+            WriteFile(text);
+            Write(_folder.HighScoreFile + ".bak", SavedText);
 
-            var list = score.GetList();
-            Assert.IsTrue(list[0].TimeSpan <= list[1].TimeSpan);
+            Assert.AreEqual("ABC DEF Empty Empty Empty", Handles(StartGame()));
         }
 
-        // ── Save / Reset ──────────────────────────────────────────────────────
+        // ── Får tiden plats? ─────────────────────────────────────────────────
 
         [TestMethod]
-        public void Save_IncrementsSaveCount()
+        [DataRow(4, true)]
+        [DataRow(5, false, DisplayName = "samma tid som sista raden räcker inte")]
+        [DataRow(6, false)]
+        public void PlacesOnHighScore_MustBeatTheLastRow(int minutes, bool expected)
         {
-            var score = new FakeScoreSystem();
-            score.Save();
-            score.Save();
-            Assert.AreEqual(2, score.SaveCount);
-        }
+            WriteRows(ManyRows(Places));
 
-        [TestMethod]
-        public void Reset_ClearsList()
-        {
-            var score = new FakeScoreSystem();
-            score.Seed(T(0, 5, 0), T(0, 10, 0));
-            score.Reset();
-            Assert.AreEqual(0, score.GetList().Count);
+            Assert.AreEqual(expected, StartGame().PlacesOnHighScore(Minutes(minutes)));
         }
 
         [TestMethod]
-        public void Reset_IncrementsResetCount()
+        [DataRow(0, true)]
+        [DataRow(1, false, DisplayName = "samma tid som första raden räcker inte")]
+        [DataRow(2, false)]
+        public void IsNewFirstPlace_MustBeatTheFirstRow(int minutes, bool expected)
         {
-            var score = new FakeScoreSystem();
-            score.Reset();
-            Assert.AreEqual(1, score.ResetCount);
+            WriteRows(ManyRows(Places));
+
+            Assert.AreEqual(expected, StartGame().IsNewFirstPlace(Minutes(minutes)));
         }
 
-        // ── GetList returnerar kopia ──────────────────────────────────────────
+        // Med för många rader i filen räcker det att slå den sista av dem, fast tiden sedan inte kommer med.
+        [TestMethod]
+        public void EightRowsInFile_TimeBetweenFifthAndEighth_PlacesButDropsOut()
+        {
+            WriteRows(ManyRows(8));
+            var scores = StartGame();
+
+            Assert.IsTrue(scores.PlacesOnHighScore(Minutes(7)));
+            scores.PutOnHighScore(Row("NEW", 7));
+
+            Assert.AreEqual("R1 R2 R3 R4 R5", Handles(scores));
+        }
+
+        // ── Lägga in och spara ───────────────────────────────────────────────
 
         [TestMethod]
-        public void GetList_ReturnsCopy_MutationDoesNotAffectInternal()
+        public void PutOnHighScore_SortsByTimeThenDateAndKeepsFive()
         {
-            var score = new FakeScoreSystem();
-            score.Seed(T(0, 5, 0));
+            WriteRows(ManyRows(Places));
+            var scores = StartGame();
 
-            var list = score.GetList();
-            list.Clear();
+            scores.PutOnHighScore(Row("LATE", 3, day: 20));
+            scores.PutOnHighScore(Row("EARLY", 3, day: 1));
 
-            Assert.AreEqual(1, score.GetList().Count);
+            Assert.AreEqual("R1 R2 EARLY R3 LATE", Handles(scores));
+        }
+
+        [TestMethod]
+        public void PutOnHighScore_ReachesTheDiskOnlyWhenSaved()
+        {
+            WriteFile(SavedText);
+            var scores = StartGame();
+
+            scores.PutOnHighScore(Row("NEW", 1));
+            AssertFileIs(SavedText);
+            scores.Save();
+
+            Assert.AreEqual("NEW ABC DEF Empty Empty", Handles(StartGame()));
+        }
+
+        [TestMethod]
+        public void Save_WritesExactlyTheSameText()
+        {
+            WriteFile(SavedText);
+
+            StartGame().Save();
+
+            AssertFileIs(SavedText);
+        }
+
+        [TestMethod]
+        public void Save_CutFile_KeepsTheCutText()
+        {
+            WriteFile(CutText);
+
+            StartGame().Save();
+
+            Assert.AreEqual(CutText, File.ReadAllText(_folder.HighScoreFile + ".trasig"));
+        }
+
+        [TestMethod]
+        public void Reset_SavesFiveEmptyRowsWithTheFixedDateAtOnce()
+        {
+            WriteFile(SavedText);
+            var scores = StartGame();
+
+            scores.Reset();
+
+            Assert.AreEqual("Empty Empty Empty Empty Empty", Handles(scores));
+            AssertFileIs("[\n" + string.Join(",\n", Enumerable.Repeat(ClearedRow, Places)) + "\n]");
+        }
+
+        [TestMethod]
+        public void GetList_IsTheListTheGameUses()
+        {
+            var scores = StartGame();
+
+            Assert.AreSame(scores.GetList(), scores.GetList());
+        }
+
+        // ── Hjälpare ─────────────────────────────────────────────────────────
+
+        private static TimeSpan Minutes(int minutes) => TimeSpan.FromMinutes(minutes);
+
+        private static HighScoreObj Row(string handle, int minutes, int day = 10)
+            => new() { Handle = handle, TimeSpan = Minutes(minutes), DateTime = new DateTime(2020, 1, day) };
+
+        // R1 på en minut, R2 på två och så vidare.
+        private static HighScoreObj[] ManyRows(int count)
+            => Enumerable.Range(1, count).Select(number => Row("R" + number, number)).ToArray();
+
+        private static string Handles(ScoreSystem scores) => string.Join(" ", scores.GetList().Select(row => row.Handle));
+
+        private void WriteRows(params HighScoreObj[] rows) => WriteFile(System.Text.Json.JsonSerializer.Serialize(rows));
+        private void WriteFile(string text)                => Write(_folder.HighScoreFile, text);
+
+        private static void Write(string path, string text) => File.WriteAllBytes(path, TemporarySettingsFolder.ToBytes(text));
+
+        private void AssertFileIs(string expected)
+        {
+            byte[] actual = File.ReadAllBytes(_folder.HighScoreFile);
+            Assert.AreEqual(expected.ReplaceLineEndings(), Encoding.UTF8.GetString(actual));
+            CollectionAssert.AreEqual(TemporarySettingsFolder.ToBytes(expected), actual);
+        }
+
+        private static void AssertEmptyRowsDatedNow(IEnumerable<HighScoreObj> rows, DateTime before)
+        {
+            foreach (var row in rows)
+            {
+                Assert.AreEqual(Empty, row.Handle);
+                Assert.AreEqual(EmptyTime, row.TimeSpan);
+                Assert.AreEqual(0, row.Percent);
+                Assert.IsTrue(row.DateTime >= before && row.DateTime <= DateTime.Now, $"Datumet är {row.DateTime:O}");
+            }
         }
     }
 }

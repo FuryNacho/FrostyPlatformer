@@ -21,8 +21,6 @@ namespace FrostyPlatformer.Systems
     /// </remarks>
     public class SettingsService : ISettingsService
     {
-        private const string Folder = $@"\{MapPath.Resources}\{MapPath.Settings}";
-
         private readonly ReadWrite   _readWrite;
         private readonly SettingsObj _settings;
 
@@ -79,8 +77,8 @@ namespace FrostyPlatformer.Systems
         }
 
         /// <inheritdoc/>
-        public void Save() => _readWrite.WriteJson(Folder, DataFile.Settings, FileExt.Json, _settings);
+        public void Save() => _readWrite.WriteJson(DataFile.Folder, DataFile.Settings, FileExt.Json, _settings);
 
-        private SettingsObj? Read() => _readWrite.ReadJson<SettingsObj>(Folder, DataFile.Settings, FileExt.Json);
+        private SettingsObj? Read() => _readWrite.ReadJson<SettingsObj>(DataFile.Folder, DataFile.Settings, FileExt.Json);
     }
 }

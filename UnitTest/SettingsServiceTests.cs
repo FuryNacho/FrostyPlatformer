@@ -304,8 +304,7 @@ namespace UnitTest
 
         private int LogLines(string text) => File.ReadLines(_folder.LogFile).Count(line => line.Contains(text));
 
-        private static void ReadMissingHighScore(ReadWrite readWrite)
-            => readWrite.ReadJson<List<HighScoreObj>>(@"\Resources\Settings", @"\highscore", ".json");
+        private static void ReadMissingHighScore(ReadWrite readWrite) => _ = new ScoreSystem(readWrite);
 
         private void AssertFileIs(string expected)
         {

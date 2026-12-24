@@ -147,7 +147,6 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         public const string UserMaps  = "UserMaps";
         public const string Sprites   = "Sprites";
         public const string Settings  = "Settings";
-        public const string Sound     = "Sound";
     }
 
     /// <summary>Fil-extensions som återkommer på flera ställen.</summary>
@@ -157,9 +156,10 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         public const string Json = ".json";
     }
 
-    /// <summary>Fil-namn (utan extension) för persistent data i Settings-mappen.</summary>
+    /// <summary>Mapp och fil-namn (utan extension) för persistent data i Settings-mappen.</summary>
     public static class DataFile
     {
+        public const string Folder    = $@"\{MapPath.Resources}\{MapPath.Settings}";
         public const string Settings  = @"\settings";
         public const string HighScore = @"\highscore";
     }

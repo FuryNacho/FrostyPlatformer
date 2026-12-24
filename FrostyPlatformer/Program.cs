@@ -261,7 +261,7 @@ namespace FrostyPlatformer
             _services = new States.GameServices(
                 _input, _camera, _tileRenderer, _renderContext, _stateManager,
                 _audioSystem,
-                new ScoreSystem(),
+                new ScoreSystem(_readWrite),
                 new ScriptSystem(),
                 _settings,
                 Core.Aggregate.Instance,
