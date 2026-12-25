@@ -1,4 +1,4 @@
-# Level editorn: filen på plats 1 är trasig och har ingen reservkopia. Utan öppen bana blir skärmen tom, annars är den öppna banan kvar.
+# Level editorn: filen på plats 1 är trasig och har ingen reservkopia. Listan är kvar och säger att banan inte gick att läsa, både med och utan öppen bana.
 seed 1
 usermaps trasig-plats
 start menu
@@ -15,36 +15,43 @@ wait 20
 expect state EditorState
 tap enter
 wait 10
-shot 1-tom-skarm
+shot 1-gick-inte-utan-bana
 expect state EditorState
-# listan går att öppna igen
-tap l
-wait 4
-shot 2-listan
+# plats 2 går att öppna direkt därifrån
 tap down
 tap enter
 wait 10
-shot 3-plats2
+shot 2-plats2
+# med plats 2 öppen, i fiendeläget
+tap e
 tap l
 tap enter
 wait 10
-shot 4-gick-inte
+shot 3-gick-inte-med-plats2
+# tillbaka: plats 2 är orörd och fiendeläget är kvar
+tap escape
+wait 4
+shot 4-plats2-orord
 tap leftcontrol+s
 wait 4
 shot 5-sparad-plats2
 expect usermap slot2 Goal 1
-# från den tomma skärmen går Escape direkt till menyn
-tap escape
-wait 20
-tap down
-tap down
-tap down
-tap down
-tap down
-tap enter
-wait 20
-tap enter
-wait 10
 tap escape
 wait 20
 expect state MenuState
+# utan öppen bana går Escape från listan till menyn
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+wait 10
+expect state EditorState
+tap escape
+wait 20
+expect state MenuState
+expect usermap slot1 Goal -

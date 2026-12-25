@@ -274,9 +274,13 @@ namespace FrostyPlatformer.States
             else if (MayDiscardChanges())
             {
                 var level = _services.UserMaps.Load(row.MapId);
-                if (level != null) OpenMap(new EditorMap(row.MapId, level));
-                else               _message.Show($"Could not load '{row.MapId}'");
+                if (level == null)
+                {
+                    _message.Show($"Could not load '{row.MapId}'");   // listan är kvar, så det går att välja en annan
+                    return;
+                }
 
+                OpenMap(new EditorMap(row.MapId, level));
                 _list.Close();
                 _tools.Select(EditorMode.Tiles);
             }

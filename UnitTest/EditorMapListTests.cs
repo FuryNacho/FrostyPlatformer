@@ -314,40 +314,80 @@ namespace UnitTest
             Assert.AreEqual("A/LMB = erase [UNDO]", Status()[2]);
         }
 
-        /// <summary>Går den första banan inte att läsa stängs listan ändå, och skärmen blir helt tom.</summary>
         [TestMethod]
-        public void Load_BrokenMap_WithoutOpenMap_LeavesAnEmptyScreen()
+        public void Load_BrokenMap_WithoutOpenMap_StaysInTheList()
+        {
+            Maps.AddMap("slot1", null!);
+            Maps.AddMap("slot2", Map(24, 20));
+            OpenEditor();
+            Confirm();
+            AssertCouldNotLoad("slot1");
+            AssertShown("> Slot 1  [slot1]");
+            AssertStaysInEditor();
+
+            Down();
+            Confirm();
+            Assert.AreEqual("[TILES] slot2 24x20 b:0", Status()[0]);
+        }
+
+        [TestMethod]
+        public void Load_BrokenMap_WithoutOpenMap_CancelGoesToTheMenu()
         {
             Maps.AddMap("slot1", null!);
             OpenEditor();
             Confirm();
-            Assert.AreEqual(0, Texts().Length);
-
-            // Inget verktyg fungerar, men listan går att öppna och visar då felet.
-            Save();
-            Preview();
-            ClickTile(5, 5);
-            Assert.AreEqual(0, Maps.SaveCallCount);
-            Load();
-            AssertShown("Could not load 'slot1'");
+            AssertCouldNotLoad("slot1");
             Cancel();
+
             Assert.IsInstanceOfType(NextState(), typeof(MenuState));
         }
 
         [TestMethod]
-        public void Load_BrokenMap_WithOpenMap_KeepsIt_StillUnsaved()
+        [DataRow(false, "[COL] slot1 32x24 b:0")]
+        [DataRow(true,  "[COL] slot1* 32x24 b:0")]
+        public void Load_BrokenMap_WithOpenMap_KeepsItAndTheMode(bool unsaved, string status)
+        {
+            Maps.AddMap("slot2", null!);
+            var map = OpenEditorWith(32, 24);
+            Press(down => Input.IsEditorToggleCollision = down);
+            ClickTile(5, 5);
+            if (!unsaved) Save();
+            Load();
+            Down();
+            Confirm();
+            if (unsaved) Confirm();
+            AssertCouldNotLoad("slot2");
+
+            Cancel();
+            Assert.AreEqual(status, Status()[0]);
+            Assert.AreEqual(1, map.AttributeIndex.Sum());
+        }
+
+        /// <summary>"Could not load" syns, men det är inte frågan om osparade ändringar. Den måste ställas igen.</summary>
+        [TestMethod]
+        public void Load_BrokenMap_Unsaved_NextTryAsksAgain()
         {
             Maps.AddMap("slot2", null!);
             OpenEditorWith(32, 24);
-            Press(down => Input.IsEditorToggleCollision = down);
             ClickTile(5, 5);
             Load();
             Down();
             Confirm();
             Confirm();
+            AssertCouldNotLoad("slot2");
+            int loads = Maps.LoadCallCount;
 
-            Assert.AreEqual("[TILES] slot1* 32x24 b:0", Status()[0]);
-            AssertShown("Could not load 'slot2'");
+            Confirm();
+            AssertAsksToDiscard(newMap: false);
+            Assert.AreEqual(loads, Maps.LoadCallCount);
+            Confirm();
+            AssertCouldNotLoad("slot2");
+        }
+
+        private void AssertCouldNotLoad(string mapId)
+        {
+            AssertShown("Select map to edit");
+            AssertShown($"Could not load '{mapId}'");
         }
 
         // ── Ny bana ──────────────────────────────────────────────────────────────
