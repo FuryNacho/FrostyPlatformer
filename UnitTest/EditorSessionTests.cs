@@ -50,6 +50,21 @@ namespace UnitTest
         }
 
         [TestMethod]
+        [DataRow(false)]
+        [DataRow(true)]
+        public void Exit_AfterRemovingTheSpawn_Warns(bool withUndo)
+        {
+            OpenEditorWith(32, 24);
+            Press(down => Input.IsEditorToggleSpawn = down);
+            if (withUndo) { ToggleUndo(); ClickTile(5, 5); }
+            else          RightClickTile(5, 5);
+            Cancel();
+
+            AssertShown(ExitWarning);
+            AssertStaysInEditor();
+        }
+
+        [TestMethod]
         public void Exit_ChangedAgainAfterSave_WarnsAgain()
         {
             OpenEditorWith(32, 24);

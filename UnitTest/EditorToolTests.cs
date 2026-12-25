@@ -219,19 +219,59 @@ namespace UnitTest
             AssertUnsaved(placed);
         }
 
-        /// <summary>Att rensa starten räknas i dag inte som en ändring: stjärnan för osparat kommer inte.</summary>
+        /// <summary>Starten tas bort var man än klickar, även utanför banan.</summary>
+        [TestMethod]
+        [DataRow(false, 21)]
+        [DataRow(true,  21)]
+        [DataRow(false, 8)]
+        [DataRow(true,  8)]
+        public void Spawn_ClearAnywhere_RemovesAndMarksUnsaved(bool withUndo, int x)
+        {
+            var map = OpenEditorWith(20, 14);
+            AssertUnsaved(false);
+            ClearSpawn(withUndo, x);
+
+            Assert.AreEqual((-1, -1), (map.SpawnX, map.SpawnY));
+            AssertUnsaved(true);
+        }
+
+        /// <summary>Världskartan är den enda banan som går att spara utan start.</summary>
         [TestMethod]
         [DataRow(false)]
         [DataRow(true)]
-        public void Spawn_Clear_IsNotMarkedAsUnsaved(bool withUndo)
+        public void Spawn_ClearedAgainAfterSave_IsNotMarkedAsUnsaved(bool withUndo)
         {
-            var map = OpenEditorWith(20, 14);
-            Press(down => Input.IsEditorToggleSpawn = down);
-            if (withUndo) { ToggleUndo(); ClickTile(8, 8); }
-            else          RightClickTile(8, 8);
-
-            Assert.AreEqual((-1, -1), (map.SpawnX, map.SpawnY));
+            DevConfig.WorldMapEditor = true;
+            Maps.AddMap("worldmap", Map(20, 14));
+            OpenEditor();
+            Confirm();
+            ClearSpawn(withUndo, 8);
+            AssertUnsaved(true);
+            Save();
             AssertUnsaved(false);
+
+            if (withUndo) ClickTile(8, 8); else RightClickTile(8, 8);
+            AssertUnsaved(false);
+        }
+
+        [TestMethod]
+        [DataRow(false)]
+        [DataRow(true)]
+        public void Spawn_ClearWithoutASpawn_IsNotMarkedAsUnsaved(bool withUndo)
+        {
+            var map = Map(20, 14);
+            map.SpawnX = map.SpawnY = -1;
+            OpenEditorWith(map);
+            ClearSpawn(withUndo, 8);
+
+            AssertUnsaved(false);
+        }
+
+        private void ClearSpawn(bool withUndo, int x)
+        {
+            Press(down => Input.IsEditorToggleSpawn = down);
+            if (withUndo) { ToggleUndo(); ClickTile(x, 8); }
+            else          RightClickTile(x, 8);
         }
 
         // ── Mål ──────────────────────────────────────────────────────────────────

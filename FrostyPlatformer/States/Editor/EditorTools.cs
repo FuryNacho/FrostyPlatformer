@@ -138,13 +138,14 @@ namespace FrostyPlatformer.States
             return true;
         }
 
-        // Starten rensas var man än klickar, och det räknas inte som en ändring.
+        // Starten tas bort var man än klickar. Fanns det ingen räknas banan inte som ändrad.
         private static bool EditSpawn(EditorMap map, int x, int y, bool clear)
         {
             if (clear)
             {
+                bool hadSpawn = map.Level.HasSpawn;
                 map.Level.SpawnX = map.Level.SpawnY = -1;
-                return false;
+                return hadSpawn;
             }
             if (!map.Contains(x, y)) return false;
 

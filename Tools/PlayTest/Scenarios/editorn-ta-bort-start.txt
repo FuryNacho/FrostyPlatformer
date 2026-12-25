@@ -1,0 +1,32 @@
+# Level editorn: ta bort starten på en sparad bana. Banan räknas som ändrad: stjärna i statusraden, och Escape varnar i stället för att lämna.
+seed 1
+usermaps tva-banor
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+wait 10
+tap g
+mouse 200 152
+wait 4
+shot 1-sparad
+tap rmouse
+wait 4
+shot 2-utan-start
+tap escape
+wait 10
+expect state EditorState
+shot 3-varning
+# ett tryck till medan varningen syns lämnar editorn
+tap escape
+wait 20
+expect state MenuState
