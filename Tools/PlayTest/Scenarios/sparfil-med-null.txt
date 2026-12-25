@@ -1,0 +1,67 @@
+# Delar av sparfilen är null, som gamla versioner kunde spara, och plats 3 har en orimligt lång speltid. Framstegen på plats 1 och 3 är kvar. Topplistan har en null-rad och en rad utan namn.
+seed 1
+settings sparfil-med-null
+start menu
+wait 30
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap enter
+wait 20
+expect state SettingsState
+shot 1-platser
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 2
+expect energi 0
+expect health 9
+shot 2-plats1
+# spara över den tomma plats 2
+tap p
+wait 10
+tap down
+tap enter
+wait 10
+expect state SettingsState
+tap down
+tap enter
+wait 10
+shot 3-sparad-plats2
+tap escape
+wait 20
+expect state WorldMapState
+tap p
+wait 10
+tap down
+tap down
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap enter
+wait 20
+expect state SettingsState
+tap down
+tap down
+tap enter
+wait 40
+expect state WorldMapState
+expect stage 3
+expect energi 2
+shot 4-plats3
+tap p
+wait 10
+tap down
+tap down
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap down
+tap enter
+wait 20
+expect state HighScoreState
+expect topscore AAA
+shot 5-topplistan

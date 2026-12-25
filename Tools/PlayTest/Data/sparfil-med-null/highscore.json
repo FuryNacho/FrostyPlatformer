@@ -1,0 +1,6 @@
+[
+  { "Handle": "BBB", "TimeSpan": "00:20:00", "DateTime": "2020-01-01T00:00:00", "Percent": 80 },
+  null,
+  { "Handle": null, "TimeSpan": "00:30:00", "DateTime": "2020-01-01T00:00:00", "Percent": 70 },
+  { "Handle": "AAA", "TimeSpan": "00:10:00", "DateTime": "2020-01-01T00:00:00", "Percent": 90 }
+]

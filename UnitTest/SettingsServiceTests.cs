@@ -223,17 +223,80 @@ namespace UnitTest
             CollectionAssert.AreEqual(TemporarySettingsFolder.ToBytes(SavedText), File.ReadAllBytes(_folder.BackupFile));
         }
 
-        // Spelet hittar inte på något i stället för null. Det har det aldrig gjort.
+        // Den äldsta versionen av spelet kunde spara null. Bara den delen får standardvärden, resten av filen gäller
+        // och reservkopian används inte. Med loggen på läses filen två gånger.
         [TestMethod]
-        public void NullInsideTheFile_StaysNull()
+        [DataRow(false)]
+        [DataRow(true, DisplayName = "loggen på")]
+        public void NullInsideTheFile_OnlyThatPartGetsDefaults(bool log)
         {
-            WriteFile("""{ "ActivePlayer": null, "SaveSlotsObjs": null }""");
+            WriteFile("""
+                { "ActivePlayer": null, "AudioOn": false, "Log": false, "SaveSlotsObjs": {
+                    "SlotOne":   { "Time": "00:12:34", "IsUsed": true, "HeroEnergi": 5, "StageCompleted": 2, "EnergiCollected": null },
+                    "SlotTwo":   null,
+                    "SlotThree": { "IsUsed": true, "StageCompleted": 8, "EnergiCollected": [1, 93] } } }
+                """.Replace("\"Log\": false", log ? "\"Log\": true" : "\"Log\": false"));
+            WriteBackup(SavedText);
 
             var settings = _folder.StartGame();
 
-            Assert.IsNull(settings.ActivePlayer);
-            Assert.IsNull(settings.SaveSlots);
+            Assert.IsFalse(settings.AudioOn);
+            Assert.AreEqual("0 banor, 7 liv, 0 energi", Describe(settings.ActivePlayer));
+            Assert.AreEqual("2 banor, 5 liv, 0 energi", Describe(settings.SaveSlots.SlotOne));
+            Assert.AreEqual(new TimeSpan(0, 12, 34), settings.SaveSlots.SlotOne.Time);
+            Assert.AreEqual("0 banor, 7 liv, 0 energi", Describe(settings.SaveSlots.SlotTwo));
+            Assert.IsFalse(settings.SaveSlots.SlotTwo.IsUsed);
+            Assert.AreEqual("8 banor, 7 liv, 2 energi", Describe(settings.SaveSlots.SlotThree));
+
+            settings.Save();
+            Assert.AreEqual("2 banor, 5 liv, 0 energi", Describe(_folder.StartGame().SaveSlots.SlotOne));
         }
+
+        [TestMethod]
+        [DataRow("""{ "ActivePlayer": { "StageCompleted": 4, "EnergiCollected": null }, "SaveSlotsObjs": null }""",          DisplayName = "alla platser")]
+        [DataRow("""{ "ActivePlayer": { "StageCompleted": 4 }, "SaveSlotsObjs": { "SlotOne": null, "SlotThree": null } }""", DisplayName = "ettan och trean")]
+        public void NullSaveSlots_BecomeEmpty_AndTheActivePlayerIsKept(string text)
+        {
+            WriteFile(text);
+
+            var settings = _folder.StartGame();
+
+            Assert.AreEqual("4 banor, 7 liv, 0 energi", Describe(settings.ActivePlayer));
+            foreach (var slot in new[] { settings.SaveSlots.SlotOne, settings.SaveSlots.SlotTwo, settings.SaveSlots.SlotThree })
+                Assert.AreEqual("0 banor, 7 liv, 0 energi", Describe(slot));
+        }
+
+        // Speltiden räknas vidare från den sparade. Är den för stor slår den i taket för vad en TimeSpan rymmer.
+        [TestMethod]
+        [DataRow("10675199.02:48:05.4775807", 3650)]
+        [DataRow("3650.00:00:01",             3650)]
+        [DataRow("3650.00:00:00",             3650)]
+        [DataRow("400.00:00:00",              400)]
+        [DataRow("-00:00:01",                 0)]
+        [DataRow("-10675199.02:48:05.4775808", 0)]
+        public void Time_IsLimited_ButTheRestOfTheSlotIsKept(string time, int days)
+        {
+            string slot = $"{{ \"Time\": \"{time}\", \"StageCompleted\": 8 }}";
+            WriteFile($"{{ \"ActivePlayer\": {slot}, \"SaveSlotsObjs\": {{ \"SlotOne\": {slot}, \"SlotTwo\": {slot}, \"SlotThree\": {slot} }} }}");
+
+            var settings = _folder.StartGame();
+
+            var slots = settings.SaveSlots;
+            foreach (var read in new[] { settings.ActivePlayer, slots.SlotOne, slots.SlotTwo, slots.SlotThree })
+                Assert.AreEqual((TimeSpan.FromDays(days), 8), (read.Time, read.StageCompleted));
+        }
+
+        [TestMethod]
+        public void WrongType_StillUsesBackup()
+        {
+            WriteFile("""{ "SaveSlotsObjs": { "SlotOne": { "StageCompleted": "två" } } }""");
+            WriteBackup(SavedText);
+
+            Assert.AreEqual(8, _folder.StartGame().SaveSlots.SlotOne.StageCompleted);
+        }
+
+        private static string Describe(SaveSlot slot)
+            => $"{slot.StageCompleted} banor, {slot.HeroEnergi} liv, {slot.EnergiCollected.Count} energi";
 
         // ── Loggen ───────────────────────────────────────────────────────────
 

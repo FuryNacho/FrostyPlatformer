@@ -1,0 +1,6 @@
+[
+  null,
+  { "SlotId": null, "Handle": "XYZ", "BestTime": "00:00:01", "SetAt": "2020-01-01T00:00:00" },
+  { "SlotId": "slot2", "Handle": null, "BestTime": "00:59:00", "SetAt": "2020-01-01T00:00:00" },
+  { "SlotId": "slot1", "Handle": "ABC", "BestTime": "00:00:12.34", "SetAt": "2020-01-01T00:00:00" }
+]

@@ -2,6 +2,7 @@
 using FrostyPlatformer.Core;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models;
+using System;
 
 namespace FrostyPlatformer.Systems
 {
@@ -21,6 +22,9 @@ namespace FrostyPlatformer.Systems
     /// </remarks>
     public class SettingsService : ISettingsService
     {
+        // Längre har ingen spelat. Speltiden räknas vidare från den sparade och får inte bli större än en TimeSpan rymmer.
+        private static readonly TimeSpan LongestPlayTime = TimeSpan.FromDays(3650);
+
         private readonly ReadWrite   _readWrite;
         private readonly SettingsObj _settings;
 
@@ -79,6 +83,31 @@ namespace FrostyPlatformer.Systems
         /// <inheritdoc/>
         public void Save() => _readWrite.WriteJson(DataFile.Folder, DataFile.Settings, FileExt.Json, _settings);
 
-        private SettingsObj? Read() => _readWrite.ReadJson<SettingsObj>(DataFile.Folder, DataFile.Settings, FileExt.Json);
+        private SettingsObj? Read()
+        {
+            var settings = _readWrite.ReadJson<SettingsObj>(DataFile.Folder, DataFile.Settings, FileExt.Json);
+            if (settings != null) Repair(settings);
+            return settings;
+        }
+
+        // Den äldsta versionen av spelet kunde spara null. Bara det som är null byts ut, så att spelarens framsteg blir kvar.
+        private static void Repair(SettingsObj settings)
+        {
+            settings.ActivePlayer  = Repaired(settings.ActivePlayer);
+            settings.SaveSlotsObjs ??= new SaveSlotMainObj();
+
+            var slots = settings.SaveSlotsObjs;
+            slots.SlotOne   = Repaired(slots.SlotOne);
+            slots.SlotTwo   = Repaired(slots.SlotTwo);
+            slots.SlotThree = Repaired(slots.SlotThree);
+        }
+
+        private static SaveSlot Repaired(SaveSlot? slot)
+        {
+            slot ??= new SaveSlot();
+            slot.EnergiCollected ??= new();
+            slot.Time = TimeSpan.FromTicks(Math.Clamp(slot.Time.Ticks, 0, LongestPlayTime.Ticks));
+            return slot;
+        }
     }
 }

@@ -433,6 +433,42 @@ namespace UnitTest
         }
 
         [TestMethod]
+        public void Scores_NullInTheFile_OtherRecordsStillWork()
+        {
+            Directory.CreateDirectory(UserMapsDir);
+            File.WriteAllText(Path.Combine(UserMapsDir, "scores.json"), """
+                [ null, { "SlotId": null, "Handle": "XYZ", "BestTime": "00:00:05" }, { "SlotId": "slot1", "Handle": null, "BestTime": "00:00:10" },
+                  null, { "SlotId": "slot2", "Handle": "DEF", "BestTime": "00:00:20" } ]
+                """);
+            var scores = new UserMapScoreRepository(new ReadWrite(_root));
+
+            Assert.AreEqual(("", TimeSpan.FromSeconds(10)), (scores.GetRecord("slot1")?.Handle, scores.GetRecord("slot1")?.BestTime));
+            Assert.AreEqual("DEF", scores.GetRecord("slot2")?.Handle);
+            Assert.IsNull(scores.GetRecord("slot3"));
+
+            scores.SaveRecord("slot3", "GHI", TimeSpan.FromSeconds(30));
+            scores.SaveRecord("slot2", "NEW", TimeSpan.FromSeconds(15));
+            scores.DeleteRecord("slot1");
+
+            Assert.IsNull(scores.GetRecord("slot1"));
+            Assert.AreEqual("NEW", scores.GetRecord("slot2")?.Handle);
+            Assert.AreEqual("GHI", scores.GetRecord("slot3")?.Handle);
+        }
+
+        [TestMethod]
+        public void Scores_DeleteFirst_WithNullInTheFile_DeletesOnlyThatRecord()
+        {
+            Directory.CreateDirectory(UserMapsDir);
+            File.WriteAllText(Path.Combine(UserMapsDir, "scores.json"), """[ null, { "SlotId": "slot1" }, { "SlotId": "slot2" } ]""");
+            var scores = new UserMapScoreRepository(new ReadWrite(_root));
+
+            scores.DeleteRecord("slot1");
+
+            Assert.IsNull(scores.GetRecord("slot1"));
+            Assert.IsNotNull(scores.GetRecord("slot2"));
+        }
+
+        [TestMethod]
         public void HighScore_ListWorksTheSameWay()
         {
             var rw   = new ReadWrite(_root);

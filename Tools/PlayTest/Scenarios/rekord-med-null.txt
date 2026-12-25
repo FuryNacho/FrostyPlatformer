@@ -1,0 +1,38 @@
+# scores.json har en null-rad, ett rekord utan bana och ett utan initialer. My Maps visar listan, och ett nytt rekord sparas utan att de andra försvinner.
+seed 1
+usermaps rekord-med-null
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state UserMapsState
+expect record slot1 ABC
+shot 1-listan
+tap enter
+wait 30
+expect map slot2
+place 12 15
+hold right 40
+wait 30
+expect state UserMapResultState
+shot 2-nytt-rekord
+tap enter
+wait 10
+expect state EnterHighScoreState
+tap right
+tap right
+tap right
+tap enter
+wait 30
+expect state UserMapsState
+expect record slot1 ABC
+expect record slot2 AAA
+shot 3-listan-efter

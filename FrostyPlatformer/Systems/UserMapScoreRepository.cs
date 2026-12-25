@@ -76,7 +76,15 @@ namespace FrostyPlatformer.Systems
                 _rw.WriteJson(FilePath, FileName, FileExtension, list);
         }
 
+        // En rad som är null hoppas över. Saknas bara initialerna är raden kvar, så att tiden inte försvinner.
         private List<UserMapScore>? Load()
-            => _rw.ReadJson<List<UserMapScore>>(FilePath, FileName, FileExtension);
+        {
+            var list = _rw.ReadJson<List<UserMapScore>>(FilePath, FileName, FileExtension);
+            if (list == null) return null;
+
+            list.RemoveAll(record => record is null);
+            foreach (var record in list) record.Handle ??= "";
+            return list;
+        }
     }
 }

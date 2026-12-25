@@ -169,6 +169,48 @@ namespace UnitTest
             Assert.AreEqual("ABC DEF Empty Empty Empty", Handles(StartGame()));
         }
 
+        // ── Null i filen ─────────────────────────────────────────────────────
+
+        private const string TextWithNulls = """
+            [ { "Handle": "BBB", "TimeSpan": "00:02:00" }, null, { "Handle": null, "TimeSpan": "00:01:00", "Percent": 42 }, { "Handle": "CCC", "TimeSpan": "00:03:00" } ]
+            """;
+
+        [TestMethod]
+        public void NullRow_IsSkipped_AndNullHandleIsKeptWithoutAName()
+        {
+            WriteFile(TextWithNulls);
+            var scores = StartGame();
+
+            Assert.AreEqual(" BBB CCC Empty Empty", Handles(scores));
+            Assert.AreEqual((Minutes(1), 42), (scores.GetList()[0].TimeSpan, scores.GetList()[0].Percent));
+            Assert.IsFalse(scores.IsNewFirstPlace(Minutes(1)));
+            Assert.IsTrue(scores.PlacesOnHighScore(Minutes(4)));
+
+            scores.PutOnHighScore(Row("NEW", 2, day: 20));
+            scores.Save();
+            Assert.AreEqual(" BBB NEW CCC Empty", Handles(StartGame()));
+        }
+
+        [TestMethod]
+        [DataRow("[null]")]
+        [DataRow("[null,null,null,null,null,null]")]
+        public void OnlyNullRows_GivesFiveEmptyRows(string text)
+        {
+            WriteFile(text);
+
+            Assert.AreEqual("Empty Empty Empty Empty Empty", Handles(StartGame()));
+        }
+
+        [TestMethod]
+        public void Reset_AfterNullRows_GivesFiveEmptyRows()
+        {
+            WriteFile(TextWithNulls);
+
+            StartGame().Reset();
+
+            Assert.AreEqual("Empty Empty Empty Empty Empty", Handles(StartGame()));
+        }
+
         // ── Får tiden plats? ─────────────────────────────────────────────────
 
         [TestMethod]

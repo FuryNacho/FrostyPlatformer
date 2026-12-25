@@ -40,6 +40,7 @@ namespace FrostyPlatformer.Systems
             _readWrite = readWrite;
             var saved = _readWrite.ReadJson<List<HighScoreObj>>(DataFile.Folder, DataFile.HighScore, FileExt.Json)
                         ?? new List<HighScoreObj>();
+            Repair(saved);
             while (saved.Count < Places) saved.Add(EmptyRow(DateTime.Now));
             _list = Sorted(saved).ToList();
         }
@@ -64,6 +65,13 @@ namespace FrostyPlatformer.Systems
         {
             _list = Enumerable.Range(0, Places).Select(_ => EmptyRow(ClearedDate)).ToList();
             Save();
+        }
+
+        // En rad som är null hoppas över. Saknas bara namnet är raden kvar, så att tiden inte försvinner.
+        private static void Repair(List<HighScoreObj> rows)
+        {
+            rows.RemoveAll(row => row is null);
+            foreach (var row in rows) row.Handle ??= "";
         }
 
         private static IEnumerable<HighScoreObj> Sorted(IEnumerable<HighScoreObj> rows)
