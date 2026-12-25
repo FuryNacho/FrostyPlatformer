@@ -1,0 +1,21 @@
+# En egen bana säger sig vara 65536x65536, och bredd gånger höjd slår då runt till 0. Den ska inte gå att starta.
+seed 1
+usermaps fel-innehall
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state UserMapsState
+tap down
+tap enter
+wait 30
+expect state UserMapsState
+expect usermap slot2 Goal -

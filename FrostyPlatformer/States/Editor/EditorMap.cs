@@ -1,4 +1,5 @@
 #nullable enable
+using FrostyPlatformer.Global;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models;
 
@@ -49,6 +50,9 @@ namespace FrostyPlatformer.States
 
         public int  Count(string type)                  => Level.Objects.FindAll(o => o.ObjectType == type).Count;
         public bool HasObject(string type, int x, int y) => Level.Objects.Exists(o => o.ObjectType == type && o.TileX == x && o.TileY == y);
+
+        /// <summary>Banan har så många föremål att den inte går att läsa igen om det blir ett till.</summary>
+        public bool IsFull => Level.Objects.Count >= GameConstants.MaxMapObjects;
 
         public void AddObject(string type, string subType, int x, int y)
             => Level.Objects.Add(new PlacedObject { ObjectType = type, SubType = subType, TileX = x, TileY = y });

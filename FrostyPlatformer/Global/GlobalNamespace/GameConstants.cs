@@ -133,6 +133,13 @@ namespace FrostyPlatformer.Global
         // antalet banor i spelet. Enda källan — både editorns picker och Clear My Maps läser denna.
         public const int  MaxUserMapSlots      = 8;
 
+        // Största banan som får läsas, i rutor per sida. Editorn gör högst 256x256, men en bana ritad i Tiled får vara större.
+        public const int  MaxMapSide           = 1024;
+
+        // Så många föremål får en bana ha, starten oräknad. Taket är högt så att alla sparade banor går att öppna.
+        // Varje fiende jämförs med alla andra: 5000 fiender tar ungefär 300 ms per bild, segt men inte låst.
+        public const int  MaxMapObjects        = 5000;
+
 
 
         // ─────────────────────────────────────────────

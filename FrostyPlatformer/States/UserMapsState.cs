@@ -167,8 +167,11 @@ namespace FrostyPlatformer.States
         private void StartMap(GameContext context, string slotId)
         {
             var levelObj = _services.UserMaps.Load(slotId);
-            if (levelObj == null) return;
-
+            if (levelObj == null)
+            {
+                ShowMessage($"Could not load '{slotId}'");
+                return;
+            }
             if (!levelObj.HasSpawn)
             {
                 ShowMessage("Map has no spawn point - edit in Level Editor");

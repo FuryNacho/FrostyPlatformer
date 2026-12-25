@@ -1,0 +1,41 @@
+# En egen bana är giltig JSON men saknar en rad rutor. My Maps och editorn säger båda att den inte gick att läsa, och filen är orörd.
+seed 1
+usermaps fel-innehall
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state UserMapsState
+tap enter
+wait 10
+expect state UserMapsState
+shot 1-my-maps
+wait 180
+shot 2-meddelandet-borta
+tap escape
+wait 20
+expect state MenuState
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+wait 10
+shot 3-editorn
+expect state EditorState
+tap escape
+wait 20
+expect state MenuState
+expect usermap slot1 Goal -

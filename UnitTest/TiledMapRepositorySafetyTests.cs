@@ -141,14 +141,30 @@ namespace UnitTest
         }
 
         [TestMethod]
-        public void Load_WrongNumberOfTiles_IsStillReadAsBefore()
+        public void Load_WrongNumberOfTiles_UsesBackup_OtherwiseNull()
         {
-            // Går att läsa i dag, så den räknas inte som trasig även om en reservkopia finns.
-            File.WriteAllText(_file, "{\"width\":9,\"height\":9,\"layers\":[{\"name\":\"Tiles\",\"data\":[8]}]}");
+            File.WriteAllText(_file, WrongNumberOfTiles);
+            Assert.AreEqual(-1, Load());
+
+            File.WriteAllText(_backup, Json(4));
+            Assert.AreEqual(4, Load());
+        }
+
+        [TestMethod]
+        public void Save_OverWrongNumberOfTiles_KeepsThatFileAndTheBackup()
+        {
+            File.WriteAllText(_file, WrongNumberOfTiles);
             File.WriteAllText(_backup, Json(4));
 
-            Assert.AreEqual(7, Load());
+            Save(6);
+
+            Assert.AreEqual(6, Load());
+            Assert.AreEqual(Json(4), File.ReadAllText(_backup));
+            Assert.AreEqual(WrongNumberOfTiles, File.ReadAllText(_file + ".trasig"));
         }
+
+        // Giltig JSON, men banan är 9x9 och har bara en ruta.
+        private const string WrongNumberOfTiles = "{\"width\":9,\"height\":9,\"layers\":[{\"name\":\"Tiles\",\"data\":[8]}]}";
 
         [TestMethod]
         public void Load_NeverChangesTheFolder()

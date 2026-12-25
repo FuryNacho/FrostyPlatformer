@@ -28,7 +28,11 @@ namespace FrostyPlatformer.States
             MapName.MapSeven, MapName.MapEight, MapName.MapNine, MapName.MapTen
         };
 
+        private readonly EditorMessage _message;
         private int _subType;   // plats i SubTypes, börjar om på 0 i varje nytt läge
+
+        /// <param name="message">Där det syns om något inte får plats på banan.</param>
+        public EditorTools(EditorMessage message) => _message = message;
 
         public EditorMode Mode         { get; private set; } = EditorMode.Tiles;
         public int        SelectedTile { get; set; }
@@ -155,13 +159,12 @@ namespace FrostyPlatformer.States
         }
 
         // Banan har högst ett mål. Det tas bort var man än klickar, och flyttar när det läggs ut igen.
-        private static bool EditGoal(EditorMap map, int x, int y, bool clear)
+        private bool EditGoal(EditorMap map, int x, int y, bool clear)
         {
             if (!clear && !map.Contains(x, y)) return false;
 
             map.RemoveObjects(PlacedObjectNames.Goal);
-            if (!clear) map.AddObject(PlacedObjectNames.Goal, PlacedObjectNames.Goal, x, y);
-            return true;
+            return clear || TryAdd(map, PlacedObjectNames.Goal, PlacedObjectNames.Goal, x, y);
         }
 
         // Energi och fiender: högst en av varje på en ruta. Den som redan ligger där behålls.
@@ -169,9 +172,9 @@ namespace FrostyPlatformer.States
         {
             if (!map.Contains(x, y)) return false;
 
-            if (clear)                             map.RemoveObject(type, x, y);
-            else if (map.HasObject(type, x, y))    return false;
-            else                                   map.AddObject(type, SubType, x, y);
+            if (!clear) return !map.HasObject(type, x, y) && TryAdd(map, type, SubType, x, y);
+
+            map.RemoveObject(type, x, y);
             return true;
         }
 
@@ -181,7 +184,17 @@ namespace FrostyPlatformer.States
             if (!map.Contains(x, y)) return false;
 
             map.RemoveObject(EditorMap.StopPoint, x, y);
-            if (place) map.AddObject(EditorMap.StopPoint, SubType, x, y);
+            return !place || TryAdd(map, EditorMap.StopPoint, SubType, x, y);
+        }
+
+        private bool TryAdd(EditorMap map, string type, string subType, int x, int y)
+        {
+            if (map.IsFull)
+            {
+                _message.Show("Map is full - remove something first");
+                return false;
+            }
+            map.AddObject(type, subType, x, y);
             return true;
         }
     }

@@ -12,7 +12,7 @@ namespace UnitTest
 {
     /// <summary>
     /// My Maps ska hämta rekorden när listan öppnas, inte varje gång den ritas.
-    /// Varje GetRecord läser scores.json från disken.
+    /// Varje GetRecord läser scores.json från disken. Här testas också att en bana som inte går att läsa ger ett meddelande.
     /// </summary>
     [TestClass]
     public class UserMapsRecordLoadingTests
@@ -21,6 +21,8 @@ namespace UnitTest
 
         private readonly FakeRenderContext          _rc      = new();
         private readonly FakeUserMapScoreRepository _scores  = new();
+        private readonly FakeMapRepository          _maps    = new();
+        private readonly FakeInputProvider          _input   = new();
         private readonly GameContext                _context = new();
         private GameServices  _services = null!;
         private UserMapsState _state    = null!;
@@ -28,15 +30,14 @@ namespace UnitTest
         [TestInitialize]
         public void Setup()
         {
-            var maps = new FakeMapRepository();
             for (int i = 1; i <= MapCount; i++)
-                maps.AddMap($"slot{i}", new LevelObj());
+                _maps.AddMap($"slot{i}", new LevelObj());
 
             _services = new GameServices(
-                input: new FakeInputProvider(), camera: new CameraSystem(), tileRenderer: null!, renderContext: _rc,
+                input: _input, camera: new CameraSystem(), tileRenderer: null!, renderContext: _rc,
                 stateManager: new GameStateManager(), audio: new FakeAudioSystem(), score: null!,
                 script: new FakeScriptSystem(), settings: new FakeSettingsService(), assets: null!,
-                userMaps: maps, dialog: new FakeDialogSystem(),
+                userMaps: _maps, dialog: new FakeDialogSystem(),
                 worldMap: new FakeWorldMapSystem(), saveLoad: null!, parallax: new ParallaxSystem(),
                 userMapScores: _scores, changeMap: (_, _, _) => { }, reset: null!, exitGame: null!,
                 setScreenMode: null!, stageProgress: new StageProgress(new FakeSettingsService()), effectsRandom: new Random(1));
@@ -82,6 +83,20 @@ namespace UnitTest
 
             CollectionAssert.Contains(texts, "slot1   1:00.00   NEW");
             CollectionAssert.Contains(texts, "slot2   No high score set");
+        }
+
+        [TestMethod]
+        public void StartMap_CannotBeRead_SaysSoAndStaysInTheList()
+        {
+            _maps.AddMap("slot1", null!);
+            _state.Enter(_context);
+            CollectionAssert.DoesNotContain(DrawnTexts(), "Could not load 'slot1'");
+
+            _input.ButtonsHasGoneIdle = _input.IsConfirmPressed = true;
+            _state.Update(_context, 0.016f);
+
+            CollectionAssert.Contains(DrawnTexts(), "Could not load 'slot1'");
+            CollectionAssert.Contains(DrawnTexts(), "My Maps");
         }
 
         private string[] DrawnTexts()

@@ -76,7 +76,8 @@ namespace FrostyPlatformer.Systems
         }
 
         /// <summary>
-        /// Laddar och konverterar en Tiled JSON-kartfil till LevelObj. Är filen trasig läses reservkopian.
+        /// Laddar och konverterar en Tiled JSON-kartfil till LevelObj. Är filen trasig, eller har den fel innehåll,
+        /// läses reservkopian.
         /// Returnerar null om filen saknas eller om ingen av dem går att läsa. Ändrar aldrig något på disken.
         /// </summary>
         public LevelObj? Load(string mapId)
@@ -87,7 +88,7 @@ namespace FrostyPlatformer.Systems
 
         private string PathTo(string mapId) => Path.Combine(_basePath, mapId + ".json");
 
-        // En bana är hel om den går att läsa. Vilket fel det än är i en trasig fil är svaret null.
+        // En bana är hel om den går att läsa och har rimligt innehåll. Vilket fel det än är i en trasig fil är svaret null.
         private static LevelObj? ParseOrNull(string json)
         {
             try { return ParseTiledJson(json); }
@@ -111,7 +112,8 @@ namespace FrostyPlatformer.Systems
         /// <summary>
         /// Parsar en Tiled JSON-sträng och konverterar till LevelObj.
         /// Förväntar sig lagret "Tiles" (obligatoriskt) och "Collision" (valfritt).
-        /// Returnerar null om "Tiles"-lagret saknas eller om JSON är ogiltig.
+        /// Returnerar null om "Tiles"-lagret saknas eller om innehållet inte går att spela, se HasValidContent.
+        /// Är texten inte en bana i JSON kastas ett fel.
         /// </summary>
         internal static LevelObj? ParseTiledJson(string json)
         {
@@ -124,6 +126,7 @@ namespace FrostyPlatformer.Systems
 
             // "Tiles"-lagret är obligatoriskt — utan det kan inget renderas
             if (tilesLayer == null) return null;
+            if (!HasValidContent(map, tilesLayer, collisionLayer, objectsLayer)) return null;
 
             // firstgid är offset som Tiled lägger till alla GID:n; subtrahera för
             // att komma tillbaka till sprite-sheet-index som spelet förväntar sig
@@ -151,15 +154,34 @@ namespace FrostyPlatformer.Systems
 
                 foreach (var obj in objectsLayer.Objects)
                 {
-                    if (obj.Name == "PlayerSpawn") continue;
-                    if (string.IsNullOrEmpty(obj.Type)) continue;
-
-                    level.Objects.Add(ToPlacedObject(obj));
+                    if (IsPlaced(obj)) level.Objects.Add(ToPlacedObject(obj));
                 }
             }
 
             return level;
         }
+
+        // Det här skulle annars krascha eller låsa spelet när banan ritas eller spelas.
+        private static bool HasValidContent(TiledMapDto map, TiledLayerDto tiles, TiledLayerDto? collision, TiledLayerDto? objects)
+        {
+            // Storleken först: större än så här kan bredd gånger höjd slå runt eller ta slut på minnet.
+            if (map.Width  is < 1 or > GameConstants.MaxMapSide) return false;
+            if (map.Height is < 1 or > GameConstants.MaxMapSide) return false;
+
+            // Kollisionen får saknas helt, då är inget fast.
+            int tileCount = map.Width * map.Height;
+            if (tiles.Data?.Length != tileCount) return false;
+            if (collision?.Data != null && collision.Data.Length != tileCount) return false;
+
+            // En tom text är okej, till exempel har en korsning på världskartan inget namn. Men null i filen är det inte.
+            if (objects == null) return true;
+            return objects.Objects != null
+                && objects.Objects.TrueForAll(o => o is { Name: not null, Type: not null })
+                && objects.Objects.Count(IsPlaced) <= GameConstants.MaxMapObjects;
+        }
+
+        // Starten är ingen vanlig sak på banan, och utan typ går det inte att veta vad föremålet är.
+        private static bool IsPlaced(TiledObjectDto obj) => obj.Name != "PlayerSpawn" && !string.IsNullOrEmpty(obj.Type);
 
         private static void ReadMapProperties(LevelObj level, JsonElement json)
         {

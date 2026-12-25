@@ -1,8 +1,10 @@
 #nullable enable
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using FrostyPlatformer.Global;
 using FrostyPlatformer.Global.GlobalNamespace;
 using FrostyPlatformer.Models;
+using FrostyPlatformer.Systems;
 
 namespace UnitTest
 {
@@ -417,6 +419,62 @@ namespace UnitTest
             Assert.AreEqual(4, map.Objects.Count);
             Assert.AreEqual((1, 1, 1), (map.SpawnX, map.TileIndex.Sum(), map.AttributeIndex.Sum()));
             AssertUnsaved(false);
+        }
+
+        // ── Full bana ────────────────────────────────────────────────────────────
+
+        [TestMethod]
+        [DataRow("Pickup")]
+        [DataRow("Enemy")]
+        [DataRow("StopPoint")]
+        [DataRow("Goal")]
+        public void FullMap_DoesNotGrow_ButTakesOneMoreAfterARemoval(string type)
+        {
+            var map = OpenAlmostFullMap(GameConstants.MaxMapObjects);
+            string name = SelectTool(type);
+
+            ClickTile(5, 5);
+            Assert.AreEqual(GameConstants.MaxMapObjects, map.Objects.Count);
+            AssertUnsaved(false);
+            AssertShown(MapIsFull);
+
+            map.Objects.RemoveAt(0);
+            ClickTile(5, 5);
+            Assert.AreEqual(GameConstants.MaxMapObjects, map.Objects.Count);
+            StringAssert.EndsWith(Objects(map), $"; {name} 5,5");
+            AssertUnsaved(true);
+            Assert.IsNotNull(TiledMapRepository.ParseTiledJson(TiledMapRepository.BuildTiledJson(map)), "En full bana ska gå att läsa igen.");
+        }
+
+        /// <summary>Målet flyttas och stoppunkten byts ut, så banan blir inte större.</summary>
+        [TestMethod]
+        [DataRow("Goal", 6)]
+        [DataRow("StopPoint", 5)]
+        public void FullMap_ReplacingAnObject_Works(string type, int x)
+        {
+            var map = OpenAlmostFullMap(GameConstants.MaxMapObjects - 1);
+            string name = SelectTool(type);
+            ClickTile(5, 5);
+            Save();
+            ClickTile(x, 5);
+
+            Assert.AreEqual(GameConstants.MaxMapObjects, map.Objects.Count);
+            StringAssert.EndsWith(Objects(map), $"Other x 9,9; {name} {x},5");
+            AssertUnsaved(true);
+            AssertNotShown(MapIsFull);
+        }
+
+        private const string MapIsFull = "Map is full - remove something first";
+
+        // Föremålen är av en sort som editorn inte känner till och ligger alla på samma ruta.
+        private LevelObj OpenAlmostFullMap(int count)
+        {
+            DevConfig.WorldMapEditor = true;
+            var map = Map(20, 14);
+            for (int i = 0; i < count; i++)
+                map.Objects.Add(new PlacedObject { ObjectType = "Other", SubType = "x", TileX = 9, TileY = 9 });
+            OpenEditorWith(map, slotRow: 1);
+            return map;
         }
 
         [TestMethod]

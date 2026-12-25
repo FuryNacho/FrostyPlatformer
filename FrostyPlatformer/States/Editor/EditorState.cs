@@ -45,7 +45,7 @@ namespace FrostyPlatformer.States
         private readonly IRenderContext  _rc;
 
         private readonly EditorCursor    _cursor;
-        private readonly EditorTools     _tools   = new();
+        private readonly EditorTools     _tools;
         private readonly EditorMusic     _music;
         private readonly EditorSidebar   _sidebar;
         private readonly EditorMapView   _view;
@@ -65,6 +65,7 @@ namespace FrostyPlatformer.States
             _input    = services.Input;
             _rc       = services.RenderContext;
             _cursor   = new EditorCursor(services.Input);
+            _tools    = new EditorTools(_message);
             _music    = new EditorMusic(services.Audio, services.Settings);
             _sidebar  = new EditorSidebar(services.RenderContext, _cursor, _tools, _music);
             _view     = new EditorMapView(services.RenderContext, services.TileRenderer);
