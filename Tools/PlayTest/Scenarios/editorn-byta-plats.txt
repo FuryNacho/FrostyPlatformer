@@ -75,8 +75,10 @@ tap l
 tap enter
 wait 130
 shot 6-varningen-slocknad
+# den slocknade varningen räknas inte: första trycket frågar igen, det andra laddar om
 tap enter
-wait 10
+tap enter
+wait 2
 shot 7-plats1-pa-nytt
 # till plats 2, och en ny bana på plats 3 med ändringar kvar
 tap l

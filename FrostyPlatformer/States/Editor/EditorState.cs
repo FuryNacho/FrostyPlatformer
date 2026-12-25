@@ -37,6 +37,7 @@ namespace FrostyPlatformer.States
     internal sealed class EditorState : IGameState
     {
         private const float ScrollSpeed = 8.0f;   // rutor i sekunden
+        private const string DiscardWarning = "Unsaved changes! Press again to discard.";
 
         private readonly GameServices    _services;
         private readonly IInputProvider  _input;
@@ -305,14 +306,15 @@ namespace FrostyPlatformer.States
         }
 
         /// <summary>
-        /// Varnar en gång om den öppna banan är osparad. Nästa försök går igenom, även när varningen har slocknat,
-        /// tills listan eller dialogen öppnas på nytt.
+        /// Varnar om den öppna banan är osparad. Nästa försök går igenom bara medan just den varningen syns.
+        /// Har den slocknat, eller har listan eller dialogen öppnats på nytt, ställs frågan igen.
         /// </summary>
         private bool MayDiscardChanges()
         {
-            if (_map is not { IsDirty: true } || _discardWarned) return true;
+            bool confirmed = _discardWarned && _message.Visible == DiscardWarning;
+            if (_map is not { IsDirty: true } || confirmed) return true;
 
-            _message.Show("Unsaved changes! Press again to discard.");
+            _message.Show(DiscardWarning);
             _discardWarned = true;
             return false;
         }

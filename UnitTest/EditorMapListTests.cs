@@ -16,6 +16,7 @@ namespace UnitTest
     public class EditorMapListTests : EditorTestBase
     {
         private const int CreateRow = 3, BackRow = 4;   // raderna i dialogen för en ny bana
+        private const string DiscardWarning = "Unsaved changes! Press again to discard.";
 
         // ── Listan ───────────────────────────────────────────────────────────────
 
@@ -190,7 +191,6 @@ namespace UnitTest
         [TestMethod]
         public void Load_Unsaved_WarnsOnce_ThenDiscards()
         {
-            const string Warning = "Unsaved changes! Press again to discard.";
             Maps.AddMap("slot2", Map(24, 20));
             OpenEditorWith(32, 24);
             ClickTile(5, 5);
@@ -198,7 +198,7 @@ namespace UnitTest
             Load();
             Down();
             Confirm();
-            AssertShown(Warning);
+            AssertShown(DiscardWarning);
             Assert.AreEqual(1, Maps.LoadCallCount);
 
             // Stängs listan frågas det igen.
@@ -208,12 +208,88 @@ namespace UnitTest
             Confirm();
             Assert.AreEqual(1, Maps.LoadCallCount);
 
-            // Till skillnad från när man lämnar editorn räcker ett tryck även när varningen har slocknat.
-            Step(130);
-            AssertNotShown(Warning);
             Confirm();
             Assert.AreEqual("[TILES] slot2 24x20 b:0", Status()[0]);
         }
+
+        // ── Byta bana med osparade ändringar, från listan och med Create ─────────
+
+        [TestMethod]
+        [DataRow(false)]
+        [DataRow(true)]
+        public void Discard_SecondPress_WhileTheWarningShows_GoesThrough(bool newMap)
+        {
+            OpenUnsavedMap(newMap);
+            GoToSlot2(newMap);
+            Confirm();
+            AssertAsksToDiscard(newMap);
+
+            Step(100);
+            AssertShown(DiscardWarning);
+            Confirm();
+            AssertSwitchedToSlot2(newMap);
+        }
+
+        [TestMethod]
+        [DataRow(false)]
+        [DataRow(true)]
+        public void Discard_AfterTheWarningIsGone_AsksAgain(bool newMap)
+        {
+            OpenUnsavedMap(newMap);
+            GoToSlot2(newMap);
+            Confirm();
+            Step(130);
+            AssertNotShown(DiscardWarning);
+
+            Confirm();
+            AssertAsksToDiscard(newMap);
+            Confirm();
+            AssertSwitchedToSlot2(newMap);
+        }
+
+        /// <summary>Bara varningen om att byta bana räknas, inte något annat meddelande som råkar synas.</summary>
+        [TestMethod]
+        [DataRow(false, false)]
+        [DataRow(true,  false)]
+        [DataRow(false, true)]
+        [DataRow(true,  true)]
+        public void Discard_AnotherMessageShows_StillAsks(bool newMap, bool exitWarning)
+        {
+            OpenUnsavedMap(newMap);
+            Maps.SaveError = new IOException();
+            if (exitWarning) Cancel(); else Save();
+            GoToSlot2(newMap);
+            AssertShown(exitWarning ? "Unsaved changes! Press again to exit." : "Could not save 'slot1'");
+
+            Confirm();
+            AssertAsksToDiscard(newMap);
+        }
+
+        private void OpenUnsavedMap(bool newMap)
+        {
+            if (!newMap) Maps.AddMap("slot2", Map(24, 20));
+            OpenEditorWith(32, 24);
+            ClickTile(5, 5);
+        }
+
+        /// <summary>Ställer sig på den sparade banan på plats 2, eller på Create om platsen är tom.</summary>
+        private void GoToSlot2(bool newMap)
+        {
+            Load();
+            Down();
+            if (!newMap) return;
+            Confirm();
+            Down(CreateRow);
+        }
+
+        private void AssertAsksToDiscard(bool newMap)
+        {
+            AssertShown(newMap ? "NEW MAP  (slot2)" : "Select map to edit");
+            AssertShown(DiscardWarning);
+        }
+
+        private void AssertSwitchedToSlot2(bool newMap)
+            => Assert.AreEqual(newMap ? "[TILES] slot2* 32x24 b:0" : "[TILES] slot2 24x20 b:0", Status()[0]);
 
         [TestMethod]
         public void Load_StartsAtTheTopLeft_AndKeepsTileAndUndo()
@@ -387,7 +463,7 @@ namespace UnitTest
             Confirm();
             Down(CreateRow);
             Confirm();
-            AssertShown("Unsaved changes! Press again to discard.");
+            AssertShown(DiscardWarning);
             Cancel();
             Down();
             Confirm();

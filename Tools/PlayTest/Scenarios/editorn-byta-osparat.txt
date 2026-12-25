@@ -1,0 +1,78 @@
+# Level editorn: byta bana med osparade ändringar. Varningen som slocknar räknas inte, då frågas det igen. Både från listan och med Create.
+seed 1
+usermaps tva-banor
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+wait 10
+# en fiende till på plats 1, utan att spara
+tap e
+mouse 200 152
+tap lmouse
+wait 4
+# till plats 2: varningen slocknar, nästa tryck frågar igen
+tap l
+tap down
+tap enter
+wait 4
+shot 1-varning
+wait 130
+shot 2-slocknad
+tap enter
+wait 4
+shot 3-fragar-igen
+# banan på plats 1 är kvar med sin nya fiende och går att spara
+tap escape
+wait 4
+shot 4-kvar
+tap leftcontrol+s
+wait 4
+expect state EditorState
+expect usermap slot1 Enemy 2
+# en fiende till, och nu två tryck medan varningen syns
+mouse 232 152
+tap lmouse
+tap l
+tap down
+tap enter
+wait 60
+tap enter
+wait 10
+shot 5-plats2
+# ändra plats 2 och skapa en ny bana på plats 3: samma sak med Create
+tap e
+mouse 200 152
+tap lmouse
+tap l
+tap down
+tap down
+tap enter
+tap up
+tap up
+tap enter
+wait 4
+shot 6-varning-create
+wait 130
+shot 7-slocknad-create
+expect usermap slot3 Enemy -
+tap enter
+wait 4
+shot 8-fragar-igen-create
+tap enter
+wait 10
+shot 9-ny-bana
+tap leftcontrol+s
+wait 4
+expect usermap slot1 Enemy 2
+expect usermap slot2 Enemy 2
+expect usermap slot3 Enemy 0
