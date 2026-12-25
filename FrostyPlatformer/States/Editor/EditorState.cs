@@ -38,6 +38,7 @@ namespace FrostyPlatformer.States
     {
         private const float ScrollSpeed = 8.0f;   // rutor i sekunden
         private const string DiscardWarning = "Unsaved changes! Press again to discard.";
+        private const string ExitWarning    = "Unsaved changes! Press again to exit.";
 
         private readonly GameServices    _services;
         private readonly IInputProvider  _input;
@@ -56,7 +57,6 @@ namespace FrostyPlatformer.States
         private float      _scrollX, _scrollY; // rutan uppe till vänster som kameran är på väg till
         private CameraView _camera;           // det som ritas, räknas om en gång per bild
 
-        private bool _exitWarned;      // varningen inför att lämna har visats
         private bool _discardWarned;   // varningen inför att byta bana har visats
 
         public EditorState(GameServices services)
@@ -237,7 +237,6 @@ namespace FrostyPlatformer.States
                 return;
             }
             map.MarkSaved();
-            _exitWarned = false;
             _message.Show($"Saved: UserMaps/{map.Id}.json");
         }
 
@@ -327,15 +326,12 @@ namespace FrostyPlatformer.States
 
         private void RequestExit(GameContext context)
         {
-            // Ett andra försök räknas bara så länge ett meddelande syns. Har det slocknat ställs frågan igen.
-            bool confirmed = _exitWarned && _message.Visible != null;
-            if (_map is { IsDirty: true } && !confirmed)
+            // Ett andra försök lämnar bara medan just den här varningen syns. Annars ställs frågan igen.
+            if (_map is { IsDirty: true } && _message.Visible != ExitWarning)
             {
-                _message.Show("Unsaved changes! Press again to exit.");
-                _exitWarned = true;
+                _message.Show(ExitWarning);
                 return;
             }
-            _exitWarned = false;
             _music.Stop();
             GoToMenu(context);
         }

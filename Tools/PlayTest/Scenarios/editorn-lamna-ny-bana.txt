@@ -1,0 +1,61 @@
+# Level editorn: bara varningen om att lämna räknas. Skapas en ny bana efter den frågas det igen, fast ett annat meddelande syns. Med Escape och med Back.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+# en ny bana på plats 1, den är osparad från början
+tap enter
+tap up
+tap up
+tap enter
+wait 4
+tap escape
+wait 4
+expect state EditorState
+shot 1-varning
+# en ny bana på plats 2, innan varningen har slocknat
+tap l
+tap down
+tap enter
+tap up
+tap up
+tap enter
+tap enter
+wait 4
+shot 2-ny-bana
+tap escape
+wait 10
+expect state EditorState
+shot 3-fragar-igen
+# samma sak en gång till, med Back i panelen
+tap l
+tap down
+tap down
+tap enter
+tap up
+tap up
+tap enter
+tap enter
+wait 4
+shot 4-ny-bana-igen
+mouse 457 136
+tap lmouse
+wait 10
+expect state EditorState
+shot 5-fragar-igen-back
+# två Escape i rad lämnar
+wait 130
+tap escape
+expect state EditorState
+tap escape
+wait 20
+expect state MenuState

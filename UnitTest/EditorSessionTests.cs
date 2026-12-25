@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.IO;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using FrostyPlatformer.Global.GlobalNamespace;
@@ -24,28 +25,42 @@ namespace UnitTest
         {
             OpenEditorWith(32, 24);
             Context.MenuNavigation = FrostyPlatformer.Enum.MenuState.SettingsMenu;
-            if (withCancel) Cancel(); else ClickButton("Back");
+            TryToLeave(withCancel);
 
             Assert.IsInstanceOfType(NextState(), typeof(MenuState));
             Assert.AreEqual(FrostyPlatformer.Enum.MenuState.StartMenu, Context.MenuNavigation);
         }
 
         [TestMethod]
-        public void Exit_Unsaved_NeedsTwoPresses_WhileTheWarningShows()
+        [DataRow(true)]
+        [DataRow(false)]
+        public void Exit_Unsaved_NeedsTwoPresses_WhileTheWarningShows(bool withCancel)
         {
             OpenEditorWith(32, 24);
             ClickTile(5, 5);
-            Cancel();
-            AssertShown(ExitWarning);
-            AssertStaysInEditor();
+            TryToLeave(withCancel);
+            AssertAsksToExit();
 
             Step(130);
             AssertNotShown(ExitWarning);
-            Cancel();
-            AssertShown(ExitWarning);
-            AssertStaysInEditor();
+            TryToLeave(withCancel);
+            AssertAsksToExit();
 
-            ClickButton("Back");
+            TryToLeave(withCancel);
+            Assert.IsInstanceOfType(NextState(), typeof(MenuState));
+        }
+
+        [TestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void Exit_AfterTheWarningAndASave_DoesNotAsk(bool withCancel)
+        {
+            OpenEditorWith(32, 24);
+            ClickTile(5, 5);
+            TryToLeave(withCancel);
+            Save();
+            TryToLeave(withCancel);
+
             Assert.IsInstanceOfType(NextState(), typeof(MenuState));
         }
 
@@ -78,20 +93,60 @@ namespace UnitTest
             AssertStaysInEditor();
         }
 
-        /// <summary>Vilket meddelande som helst håller frågan öppen, inte bara varningen själv.</summary>
+        // Bara varningen om att lämna räknas, inte ett annat meddelande som har kommit efter den.
+
         [TestMethod]
-        public void Exit_AnyMessageKeepsTheQuestionOpen()
+        [DataRow(true)]
+        [DataRow(false)]
+        public void Exit_SaveFailedAfterTheWarning_AsksAgain(bool withCancel)
         {
             OpenEditorWith(32, 24);
             ClickTile(5, 5);
-            Cancel();
-            Step(60);
+            TryToLeave(withCancel);
+            Maps.SaveError = new IOException();
+            Save();
+            AssertShown("Could not save 'slot1'");
+
+            TryToLeave(withCancel);
+            AssertAsksToExit();
+            TryToLeave(withCancel);
+            Assert.IsInstanceOfType(NextState(), typeof(MenuState));
+        }
+
+        [TestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void Exit_NewMapAfterTheWarning_AsksAgain(bool withCancel)
+        {
+            const int CreateRow = 3;
+            OpenEditorWith(32, 24);
+            ClickTile(5, 5);
+            TryToLeave(withCancel);
+            Load();
+            Down();
+            Confirm();
+            Down(CreateRow);
+            Confirm();
+            Confirm();
+            AssertShown("New map 'slot2' created - save to keep it.");
+
+            TryToLeave(withCancel);
+            AssertAsksToExit();
+        }
+
+        [TestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public void Exit_PreviewRefusedAfterTheWarning_AsksAgain(bool withCancel)
+        {
+            OpenEditorWith(32, 24);
+            ClickTile(5, 5);
+            TryToLeave(withCancel);
             Preview();
             AssertShown("Preview: no goal - place goal (T)");
-            Step(100);
-            Cancel();
 
-            Assert.IsInstanceOfType(NextState(), typeof(MenuState));
+            TryToLeave(withCancel);
+            AssertAsksToExit();
         }
 
         [TestMethod]
@@ -388,6 +443,17 @@ namespace UnitTest
         }
 
         // ── Hjälpmetoder ─────────────────────────────────────────────────────────
+
+        private void TryToLeave(bool withCancel)
+        {
+            if (withCancel) Cancel(); else ClickButton("Back");
+        }
+
+        private void AssertAsksToExit()
+        {
+            AssertShown(ExitWarning);
+            AssertStaysInEditor();
+        }
 
         private LevelObj OpenPlayableMap() => OpenEditorWith(PlayableMap());
 
