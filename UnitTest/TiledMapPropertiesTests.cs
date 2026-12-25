@@ -194,7 +194,8 @@ namespace UnitTest
         [TestMethod]
         public void BuildTiledJson_PositionTooLargeForANumber_IsSavedAsZero()
         {
-            var level = Parse("", @"""x"": 1e50, ""y"": 16");
+            var level = CreateLevel();
+            level.Objects.Add(new PlacedObject { ObjectType = "Pickup", SubType = "Energy", X = float.PositiveInfinity, Y = 1f });
 
             var read = TiledMapRepository.ParseTiledJson(TiledMapRepository.BuildTiledJson(level))!;
 

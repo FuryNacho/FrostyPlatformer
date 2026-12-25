@@ -176,9 +176,13 @@ namespace FrostyPlatformer.Systems
             // En tom text är okej, till exempel har en korsning på världskartan inget namn. Men null i filen är det inte.
             if (objects == null) return true;
             return objects.Objects != null
-                && objects.Objects.TrueForAll(o => o is { Name: not null, Type: not null })
+                && objects.Objects.TrueForAll(o => o is { Name: not null, Type: not null } && IsNearMap(o.X) && IsNearMap(o.Y))
                 && objects.Objects.Count(IsPlaced) <= GameConstants.MaxMapObjects;
         }
+
+        // Lite utanför banan är okej. Långt bort slår uträkningen av platsen på skärmen runt.
+        // Fråga om platsen är innanför, inte om den är utanför: då stoppas även oändligheten och NaN.
+        private static bool IsNearMap(float pixels) => Math.Abs(pixels / GameConstants.TileSize) <= GameConstants.MaxMapSide;
 
         // Starten är ingen vanlig sak på banan, och utan typ går det inte att veta vad föremålet är.
         private static bool IsPlaced(TiledObjectDto obj) => obj.Name != "PlayerSpawn" && !string.IsNullOrEmpty(obj.Type);

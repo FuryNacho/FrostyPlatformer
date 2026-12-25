@@ -129,7 +129,7 @@ namespace UnitTest
         [DataRow("{\"type\":\"Enemy\"}",                                    1)]
         [DataRow("{\"name\":\"Frost\",\"type\":\"\"}",                      0)]
         [DataRow("{}",                                                      0)]
-        [DataRow("{\"name\":\"Okänd\",\"type\":\"Okänd\",\"x\":-1e30}",     1)]
+        [DataRow("{\"name\":\"Okänd\",\"type\":\"Okänd\",\"x\":-16}",       1)]
         public void Object_EmptyOrMissingText_IsReadAsBefore(string obj, int expected)
             => Assert.AreEqual(expected, Read(Json(3, 2, 6, objects: obj))!.Objects.Count);
 
@@ -141,6 +141,50 @@ namespace UnitTest
             var objects = Enumerable.Repeat("{\"name\":\"Frost\",\"type\":\"Enemy\"}", count).Prepend("{\"name\":\"PlayerSpawn\"}");
 
             Assert.AreEqual(isRead ? count : -1, Read(Json(3, 2, 6, objects: string.Join(',', objects)))?.Objects.Count ?? -1);
+        }
+
+        // ── Plats ────────────────────────────────────────────────────────────────
+
+        private const int Edge = MaxSide * GameConstants.TileSize;   // i pixlar, som i filen
+
+        private const string Start = "\"PlayerSpawn\"", Portal = "\"Goal\",\"type\":\"Goal\"",
+                             Frost = "\"Frost\",\"type\":\"Enemy\"", Energy = "\"Energy\",\"type\":\"Pickup\"";
+
+        private static LevelObj? ReadWithObjectAt(string nameAndType, string x, string y)
+            => Read(Json(3, 2, 6, objects: $"{{\"name\":{nameAndType},\"x\":{x},\"y\":{y}}}"));
+
+        /// <summary>En portal långt bort kraschade spelet när den ritades, och en start långt bort gick att spela från.</summary>
+        [TestMethod]
+        [DataRow(Start)]
+        [DataRow(Portal)]
+        [DataRow(Frost)]
+        [DataRow(Energy)]
+        public void Object_FarAway_IsBroken(string nameAndType)
+        {
+            // 1e39 får inte plats i en float och blir oändligheten.
+            string[] tooFar = { "1e30", "-1e30", "1e39", "-1e39", $"{Edge + 1}", $"{-Edge - 1}" };
+
+            var read = tooFar.SelectMany(far => new[] { (X: far, Y: "0"), (X: "0", Y: far) })
+                             .Where(at => ReadWithObjectAt(nameAndType, at.X, at.Y) != null);
+
+            Assert.AreEqual("", string.Join(" ", read));
+        }
+
+        [TestMethod]
+        [DataRow(Edge, Edge)]
+        [DataRow(-Edge, -Edge)]
+        [DataRow(-16, -16,  DisplayName = "strax utanför till vänster och uppåt")]
+        [DataRow(3 * 16, 2 * 16, DisplayName = "strax utanför till höger och nedåt")]
+        public void Object_OutsideTheMapButNotFarAway_IsRead(int x, int y)
+        {
+            foreach (string nameAndType in new[] { Portal, Frost, Energy })
+            {
+                var obj = ReadWithObjectAt(nameAndType, $"{x}", $"{y}")!.Objects.Single();
+                Assert.AreEqual((x / 16f, y / 16f), (obj.X, obj.Y));
+            }
+
+            var map = ReadWithObjectAt(Start, $"{x}", $"{y}")!;
+            Assert.AreEqual((x / 16, y / 16), (map.SpawnX, map.SpawnY));
         }
 
         // ── Det som ska fungera som förut ────────────────────────────────────────
