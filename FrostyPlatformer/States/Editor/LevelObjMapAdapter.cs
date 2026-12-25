@@ -18,7 +18,7 @@ namespace FrostyPlatformer.States
     /// håller ansvaret lokalt i Editor-namnrymden och undviker att ändra Shared (OCP).
     ///
     /// ANVÄNDNING:
-    /// Skapas av EditorState.Enter() tillsammans med LevelObj. Levandegör
+    /// Skapas av EditorMap tillsammans med LevelObj. Levandegör
     /// TileMapRenderer.GetDrawCalls() mot det redigerbara LevelObj-tillståndet.
     /// Ändringar i LevelObj.TileIndex/AttributeIndex syns omedelbart nästa frame.
     /// </remarks>

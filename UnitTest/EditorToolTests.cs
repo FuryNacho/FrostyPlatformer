@@ -72,6 +72,20 @@ namespace UnitTest
             StringAssert.EndsWith(Status()[0], " b:3");
         }
 
+        /// <summary>Marginalen till vänster och ovanför räknas till närmaste tile vid klick, fast den inte får gul ram.</summary>
+        [TestMethod]
+        [DataRow(PaletteLeft - 1, PaletteTop + 3 * Tile, 15)]
+        [DataRow(PaletteLeft - 2, PaletteTop + 3 * Tile, 15)]
+        [DataRow(PaletteLeft + 2 * Tile, 0, 2)]
+        public void Palette_ClickInTheMargin_SelectsTheNearestTile(int x, int y, int expected)
+        {
+            OpenEditorWith(32, 24);
+            Click(PaletteLeft + 4 * Tile, PaletteTop);
+            Click(x, y);
+
+            StringAssert.EndsWith(Status()[0], $" b:{expected}");
+        }
+
         [TestMethod]
         public void Palette_InAnotherMode_KeepsTheTile()
         {

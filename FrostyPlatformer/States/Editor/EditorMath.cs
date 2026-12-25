@@ -19,8 +19,8 @@ namespace FrostyPlatformer.States
     /// logiken.
     ///
     /// ANVÄNDNING:
-    /// Anropas från EditorState.Update() för att beräkna vilken tile musen
-    /// pekar på och var markörens skärmposition ska ritas. Testas i EditorMathTests.
+    /// Anropas från EditorState och EditorMapView för att beräkna vilken tile musen
+    /// pekar på och var föremål ska ritas, och från EditorCursor. Testas i EditorMathTests.
     /// </remarks>
     internal static class EditorMath
     {
