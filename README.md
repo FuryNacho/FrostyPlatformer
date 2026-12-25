@@ -40,3 +40,27 @@ replaces them, which removes their objects):
 cd Tools/ConvertMaps
 dotnet run
 ```
+
+## Building the packages
+```
+python Tools/build_packages.py artifacts/<new folder>
+```
+Builds self-contained zip files for Windows x64, Linux x64 and Raspberry Pi (Linux arm64),
+plus `SHA256SUMS.txt`. Requires Python, git and a .NET SDK that can build .NET 10. The folder must be
+new or empty. The script stops on any warning, and if a package holds anything other
+than the version-controlled files, such as save files or logs.
+
+## Checking a download
+Put `SHA256SUMS.txt` in the same folder as the zip file.
+
+Windows (PowerShell) — compare the result with the line in `SHA256SUMS.txt`; upper or
+lower case does not matter:
+```
+Get-FileHash PenguinAfterAll-win-x64.zip
+```
+Linux — should print `OK` after the file name:
+```
+sha256sum -c SHA256SUMS.txt --ignore-missing
+```
+A matching sum only shows that the file arrived intact and is the one on the list.
+It does not prove who made it.
