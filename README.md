@@ -6,7 +6,7 @@ Private project — published to GitHub as version control and backup.
 ## Origin
 Started as OlcSideScrollingConsoleGame (.NET Framework 4.7.2, PixelEngine).
 Extensively refactored (SOLID principles, 500+ unit tests, clean architecture).
-Now on .NET 8 with MonoGame (DesktopGL) as the engine, assets loaded at runtime.
+Now on .NET 10 with MonoGame (DesktopGL) as the engine, assets loaded at runtime.
 
 ## Controls
 

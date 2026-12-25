@@ -32,8 +32,8 @@ Kopiorna uppdateras vid varje körning och kan raderas när som helst.
 
 ```powershell
 dotnet build Tools/PlayTest/PlayTest.csproj -c Release
-Tools/PlayTest/bin/Release/net8.0/PlayTest.exe run Tools/PlayTest/Scenarios/meny-till-bana1.txt artifacts/playtest/fore/meny-till-bana1
-Tools/PlayTest/bin/Release/net8.0/PlayTest.exe compare artifacts/playtest/fore/meny-till-bana1 artifacts/playtest/efter/meny-till-bana1
+Tools/PlayTest/bin/Release/net10.0/PlayTest.exe run Tools/PlayTest/Scenarios/meny-till-bana1.txt artifacts/playtest/fore/meny-till-bana1
+Tools/PlayTest/bin/Release/net10.0/PlayTest.exe compare artifacts/playtest/fore/meny-till-bana1 artifacts/playtest/efter/meny-till-bana1
 ```
 
 Slutkod: `0` = bra, `1` = skillnad eller missad kontroll, `2` = krasch.
