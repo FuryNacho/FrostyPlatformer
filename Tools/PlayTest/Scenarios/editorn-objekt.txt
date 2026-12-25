@@ -1,0 +1,123 @@
+# Level editorn: start, mål, energi och alla tre fiendesorterna läggs, flyttas och tas bort. Dubbelklick på samma ruta ger bara ett objekt.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap down
+tap down
+tap down
+tap enter
+wait 10
+# start: flytta, rensa, sätt igen. I undo-läget rensar vänster knapp
+tap g
+mouse 56 104
+tap lmouse
+wait 4
+mouse 72 120
+tap lmouse
+wait 4
+shot 1-start
+mouse 300 200
+tap rmouse
+wait 4
+shot 2-start-rensad
+mouse 88 136
+tap lmouse
+tap u
+mouse 24 104
+tap lmouse
+wait 4
+tap u
+mouse 40 152
+tap lmouse
+# mål: flytta, ta bort från en annan ruta, sätt igen
+tap t
+mouse 104 104
+tap lmouse
+wait 4
+mouse 120 120
+tap lmouse
+wait 4
+shot 3-mal
+mouse 300 200
+tap rmouse
+wait 4
+mouse 136 136
+tap lmouse
+tap u
+mouse 24 104
+tap lmouse
+wait 4
+shot 4-mal-borta
+tap u
+mouse 152 152
+tap lmouse
+# energi: två rutor, dubbelklick, ta bort en, klicka på en tom
+tap i
+mouse 200 104
+tap lmouse
+tap lmouse
+mouse 216 104
+tap lmouse
+mouse 232 104
+tap lmouse
+mouse 216 104
+tap rmouse
+mouse 300 200
+tap rmouse
+tap u
+mouse 232 104
+tap lmouse
+tap u
+wait 4
+shot 5-energi
+# fiender: E byter sort, var sin ruta, dubbelklick, en energi på samma ruta som en fiende
+tap e
+mouse 200 136
+tap lmouse
+tap lmouse
+tap e
+mouse 216 136
+tap lmouse
+mouse 200 136
+tap lmouse
+tap e
+mouse 232 136
+tap lmouse
+mouse 248 136
+tap lmouse
+mouse 264 136
+tap lmouse
+mouse 248 136
+tap rmouse
+tap u
+mouse 264 136
+tap lmouse
+tap u
+mouse 200 104
+tap lmouse
+wait 4
+shot 6-fiender
+# de andra verktygen rör inte varandras objekt
+tap i
+mouse 200 104
+tap rmouse
+mouse 216 136
+tap rmouse
+wait 4
+shot 7-klar
+tap leftcontrol+s
+wait 10
+expect usermap slot1 Goal 1
+expect usermap slot1 Pickup 0
+expect usermap slot1 Enemy 4

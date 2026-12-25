@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using FrostyPlatformer;
 using FrostyPlatformer.Models;
 
@@ -16,6 +17,11 @@ namespace PlayTest
         public const string ResultFile = "result.txt";
         public const string TraceFile  = "trace.csv";
         public const string SoundFile  = "sound.csv";
+        /// <summary>Först i namnet på utmappens kopior av körningens egna banor och rekord.</summary>
+        private const string UserMapPrefix = "egen-bana-";
+        private const string ScoresFile    = "scores.json";
+
+        private static readonly string UserMapsDir = Path.Combine(AppContext.BaseDirectory, "Resources", "Assets", "MapData", "UserMaps");
 
         private static int Main(string[] args)
         {
@@ -56,19 +62,21 @@ namespace PlayTest
             using var oneAtATime = WaitForTurn("FrostyPlatformer.PlayTest." + Convert.ToHexString(folder, 0, 8));
 
             Directory.CreateDirectory(outDir);
-            foreach (string old in Directory.GetFiles(outDir, "*.png")
+            foreach (string old in Directory.GetFiles(outDir, "*.png").Concat(Directory.GetFiles(outDir, UserMapPrefix + "*"))
                          .Append(Path.Combine(outDir, ResultFile)).Append(Path.Combine(outDir, TraceFile))
                          .Append(Path.Combine(outDir, SoundFile)))
                 File.Delete(old);
 
             UseCleanSettings(scenario.Settings);
             UseCleanUserMaps(scenario.UserMaps);
+            FrostyPlatformer.Global.GlobalNamespace.DevConfig.WorldMapEditor = scenario.WorldMapEditor;
             GameRandom.UseSeed(scenario.Seed);   // före spelet: Program skapar slump direkt
 
             using (var game = new ScriptedGame(scenario, outDir))
             {
                 game.Run();
                 if (!game.Completed) throw new InvalidOperationException("Körningen avbröts innan manuset var klart");
+                SaveUserMaps(outDir);
                 return Report(scenario, outDir, game.Failures);
             }
         }
@@ -106,10 +114,23 @@ namespace PlayTest
         // och fylls bara med det manuset ber om (versionerat under Tools/PlayTest/Data).
         private static void UseCleanUserMaps(string? source)
         {
-            string dir = Path.Combine(AppContext.BaseDirectory, "Resources", "Assets", "MapData", "UserMaps");
-            if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true);
-            Directory.CreateDirectory(dir);
-            if (source != null) CopyFiles(source, dir);
+            if (Directory.Exists(UserMapsDir)) Directory.Delete(UserMapsDir, recursive: true);
+            Directory.CreateDirectory(UserMapsDir);
+            if (source != null) CopyFiles(source, UserMapsDir);
+        }
+
+        // Banorna som finns på disken när manuset är klart läggs bredvid skärmdumparna och jämförs byte för byte.
+        // Rekordfilen har klockslaget då rekordet sattes. Det låses, annars skulle varje körning skilja.
+        private static void SaveUserMaps(string outDir)
+        {
+            foreach (string file in Directory.GetFiles(UserMapsDir))
+            {
+                string name = Path.GetFileName(file), copy = Path.Combine(outDir, UserMapPrefix + name);
+                if (name.StartsWith(ScoresFile, StringComparison.OrdinalIgnoreCase))
+                    File.WriteAllText(copy, Regex.Replace(File.ReadAllText(file), "(\"SetAt\"\\s*:\\s*\")[^\"]*", "$1låst"));
+                else
+                    File.Copy(file, copy, overwrite: true);
+            }
         }
 
         private static void CopyFiles(string from, string to)
@@ -150,14 +171,8 @@ namespace PlayTest
 
             found.AddRange(SoundDifferences(Path.Combine(before, SoundFile), Path.Combine(after, SoundFile)));
 
-            var shots = new[] { before, after }.SelectMany(d => Directory.GetFiles(d, "*.png"))
-                                               .Select(f => Path.GetFileName(f)!).Distinct().OrderBy(n => n);
-            foreach (string shot in shots)
-            {
-                string fa = Path.Combine(before, shot), fb = Path.Combine(after, shot);
-                if (File.Exists(fa) && File.Exists(fb) && File.ReadAllBytes(fa).AsSpan().SequenceEqual(File.ReadAllBytes(fb))) continue;
-                found.Add($"SKILLNAD i skärmdump: {shot}");
-            }
+            found.AddRange(FileDifferences(before, after, "*.png", "skärmdump"));
+            found.AddRange(FileDifferences(before, after, UserMapPrefix + "*", "sparad fil"));
 
             string[] missedBefore = Missed(before), missedAfter = Missed(after);
             if (!missedBefore.SequenceEqual(missedAfter))
@@ -167,6 +182,19 @@ namespace PlayTest
                 found.AddRange(missedAfter.Except(missedBefore).Select(m => "  bara efter: " + m));
             }
             return found;
+        }
+
+        private static IEnumerable<string> FileDifferences(string before, string after, string pattern, string kind)
+        {
+            var names = new[] { before, after }.SelectMany(d => Directory.GetFiles(d, pattern))
+                                               .Select(f => Path.GetFileName(f)!).Distinct().OrderBy(n => n, StringComparer.Ordinal);
+            foreach (string name in names)
+            {
+                string fa = Path.Combine(before, name), fb = Path.Combine(after, name);
+                if      (!File.Exists(fa)) yield return $"SKILLNAD i {kind}: {name} finns bara efter";
+                else if (!File.Exists(fb)) yield return $"SKILLNAD i {kind}: {name} finns bara före";
+                else if (!File.ReadAllBytes(fa).AsSpan().SequenceEqual(File.ReadAllBytes(fb))) yield return $"SKILLNAD i {kind}: {name}";
+            }
         }
 
         private static IEnumerable<string> SoundDifferences(string before, string after)

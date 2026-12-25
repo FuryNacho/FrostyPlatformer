@@ -44,6 +44,8 @@ namespace UnitTest.Fakes
             else if (slot == 3) _settings.SaveSlotsObjs.SlotThree = new SaveSlot();
         }
 
-        public void Save() { }
+        public int SaveCount { get; private set; }
+
+        public void Save() => SaveCount++;
     }
 }

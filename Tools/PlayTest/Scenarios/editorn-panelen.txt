@@ -1,0 +1,118 @@
+# Level editorn: alla knappar i panelen med musen. Lägen, fiendesort, Save, Load, Play, Sound och Back.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap down
+tap down
+tap down
+tap enter
+wait 10
+# lägena, och ett klick mellan två knappar
+mouse 457 89
+tap lmouse
+wait 4
+mouse 417 100
+tap lmouse
+wait 4
+mouse 457 100
+tap lmouse
+wait 4
+mouse 417 111
+tap lmouse
+wait 4
+mouse 417 89
+tap lmouse
+wait 4
+mouse 437 89
+tap lmouse
+wait 4
+mouse 457 111
+tap lmouse
+wait 4
+shot 1-fiender
+# fiendesorten byts med knappen under lägena, och ligger kvar om läget väljs igen
+mouse 437 125
+tap lmouse
+wait 4
+mouse 437 125
+tap lmouse
+wait 4
+shot 2-frost
+mouse 457 111
+tap lmouse
+mouse 300 120
+tap lmouse
+mouse 437 125
+tap lmouse
+wait 4
+mouse 437 125
+tap lmouse
+mouse 280 120
+tap lmouse
+# läget byts och sorten börjar om
+mouse 417 89
+tap lmouse
+mouse 457 111
+tap lmouse
+wait 4
+shot 3-pingvin-igen
+mouse 457 100
+tap lmouse
+mouse 200 120
+tap lmouse
+# höger knapp gör inget i panelen
+mouse 417 89
+tap rmouse
+wait 4
+# spara, ljud på och av, provspela
+mouse 417 125
+tap lmouse
+wait 10
+shot 4-sparad
+expect usermap slot1 Enemy 2
+mouse 437 157
+tap lmouse
+wait 10
+shot 5-ljud-pa
+expect saved EditorAudioOn True
+mouse 437 157
+tap lmouse
+wait 10
+expect saved EditorAudioOn False
+mouse 417 136
+tap lmouse
+wait 20
+expect state GameplayState
+tap p
+wait 20
+expect state EditorState
+mouse 200 200
+wait 5
+mouse 457 125
+tap lmouse
+wait 10
+shot 6-ladda
+tap escape
+# Back frågar först om något är osparat
+mouse 60 120
+tap rmouse
+mouse 457 136
+tap lmouse
+wait 5
+shot 7-varning
+expect state EditorState
+mouse 457 136
+tap lmouse
+wait 20
+expect state MenuState

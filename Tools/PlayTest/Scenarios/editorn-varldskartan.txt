@@ -1,0 +1,108 @@
+# Level editorn med världskarteläget på: egen rad i listan, världskartans tilesheet, stoppunkter för korsning och banor. Sparas utan start.
+seed 1
+worldmapeditor on
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+shot 1-listan
+tap enter
+tap down
+tap down
+tap left
+wait 4
+shot 2-tilesheet
+tap down
+tap enter
+wait 10
+# start behövs inte
+tap g
+mouse 200 120
+tap rmouse
+# W slår på stoppunkter. Pilarna byter bana, och går runt
+tap w
+wait 4
+mouse 56 104
+tap lmouse
+tap right
+mouse 72 104
+tap lmouse
+tap right
+mouse 88 104
+tap lmouse
+tap left
+tap left
+tap left
+mouse 104 104
+tap lmouse
+wait 4
+shot 3-stoppunkter
+# knapparna i panelen
+mouse 437 136
+tap lmouse
+wait 4
+mouse 120 104
+tap lmouse
+mouse 437 136
+tap lmouse
+mouse 136 104
+tap lmouse
+# en ruta byter bana, en tas bort, en suddas i undo-läget
+mouse 56 104
+tap lmouse
+mouse 72 104
+tap rmouse
+tap u
+mouse 88 104
+tap lmouse
+tap u
+tap right
+mouse 152 104
+tap lmouse
+tap right
+mouse 168 104
+tap lmouse
+tap right
+mouse 184 104
+tap lmouse
+tap right
+mouse 200 104
+tap lmouse
+tap right
+mouse 216 104
+tap lmouse
+tap right
+mouse 232 104
+tap lmouse
+tap right
+mouse 248 104
+tap lmouse
+wait 4
+shot 4-klar
+tap leftcontrol+s
+wait 10
+shot 5-sparad
+expect usermap worldmap StopPoint 11
+# av och på med W och knappen
+tap w
+wait 4
+mouse 417 122
+tap lmouse
+wait 4
+tap w
+wait 4
+shot 6-rita
+tap l
+wait 4
+shot 7-listan
+tap enter
+wait 10
+shot 8-laddad

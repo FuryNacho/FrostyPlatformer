@@ -17,7 +17,7 @@ namespace PlayTest
 
     /// <summary>
     /// Ett manus för en provkörning, läst från en textfil. Kommandona beskrivs i README.md.
-    /// seed, fps, usermaps, settings och start är inställningar för hela körningen; resten körs uppifrån och ned.
+    /// seed, fps, usermaps, settings, worldmapeditor och start är inställningar för hela körningen; resten körs uppifrån och ned.
     /// </summary>
     internal sealed class Scenario
     {
@@ -29,6 +29,8 @@ namespace PlayTest
         public string?    UserMaps { get; }
         /// <summary>Mapp med sparfiler som läggs in före körningen. Null = nya, tomma inställningar.</summary>
         public string?    Settings { get; }
+        /// <summary>Sant om editorn ska kunna redigera världskartan (DevConfig.WorldMapEditor).</summary>
+        public bool       WorldMapEditor { get; }
         public List<Step> Steps { get; } = new();
 
         public Scenario(string path)
@@ -49,6 +51,7 @@ namespace PlayTest
                     case "start": Start = step;        break;
                     case "usermaps": UserMaps = DataDir(path, step.Args[0]); break;
                     case "settings": Settings = DataDir(path, step.Args[0]); break;
+                    case "worldmapeditor": WorldMapEditor = step.Args[0] == "on"; break;
                     default:      Steps.Add(step);     break;
                 }
             }

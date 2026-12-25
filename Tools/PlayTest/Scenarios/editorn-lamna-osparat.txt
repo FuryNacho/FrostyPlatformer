@@ -1,0 +1,89 @@
+# Level editorn: lämna med osparade ändringar. Varningen som slocknar räknas inte, då frågas det igen. Från listan och Back går det direkt.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+# listans Back går till menyn när ingen bana är öppen
+tap up
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state MenuState
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap escape
+wait 20
+expect state MenuState
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap down
+tap down
+tap down
+tap enter
+wait 10
+tap escape
+wait 4
+shot 1-varning
+wait 125
+shot 2-slocknad
+tap escape
+wait 10
+expect state EditorState
+shot 3-fragar-igen
+# listans Back stänger bara listan när en bana är öppen
+tap l
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+wait 4
+tap enter
+wait 4
+expect state EditorState
+shot 4-tillbaka-i-banan
+wait 120
+# spara, ändra: då varnas det igen
+tap leftcontrol+s
+wait 4
+mouse 100 100
+hold lmouse 1
+tap escape
+wait 4
+expect state EditorState
+shot 5-varning-igen
+tap escape
+wait 20
+expect state MenuState

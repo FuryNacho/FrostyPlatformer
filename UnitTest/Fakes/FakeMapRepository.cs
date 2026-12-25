@@ -21,6 +21,9 @@ namespace UnitTest.Fakes
         public int SaveCallCount { get; private set; }
         public string? LastSavedMapId { get; private set; }
 
+        /// <summary>Sätts för att nästa sparningar ska misslyckas med det här felet.</summary>
+        public System.Exception? SaveError { get; set; }
+
         // ── Konstruktorer ────────────────────────────────────────────────────
 
         /// <summary>Skapar ett tomt repository — alla Load-anrop returnerar null.</summary>
@@ -56,6 +59,7 @@ namespace UnitTest.Fakes
         /// <summary>Lagrar kartan i minnet — simulerar sparning utan fil-I/O.</summary>
         public void Save(string mapId, LevelObj level)
         {
+            if (SaveError != null) throw SaveError;
             SaveCallCount++;
             LastSavedMapId = mapId;
             _maps[mapId] = level;

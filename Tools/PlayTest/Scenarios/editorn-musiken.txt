@@ -1,0 +1,66 @@
+# Level editorn: musiken startar när en bana öppnas, pausas vid provspelning, fortsätter efteråt och tystnar vid utgång. Av och på börjar om.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap down
+tap down
+tap down
+tap enter
+wait 10
+mouse 437 157
+tap lmouse
+wait 60
+expect played EditorMusicMain 1
+expect saved EditorAudioOn True
+tap t
+mouse 300 120
+tap lmouse
+tap leftcontrol+s
+wait 4
+tap f5
+wait 30
+expect state GameplayState
+tap p
+wait 20
+expect state EditorState
+expect played EditorMusicMain 1
+# av och på
+mouse 437 157
+tap lmouse
+wait 20
+mouse 437 157
+tap lmouse
+wait 20
+expect played EditorMusicMain 2
+# listan tystar inte musiken
+tap l
+wait 20
+tap escape
+wait 10
+tap escape
+wait 20
+expect state MenuState
+wait 20
+# in igen: tyst i listan, från början när banan öppnas
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 30
+expect played EditorMusicMain 2
+tap enter
+wait 30
+expect played EditorMusicMain 3

@@ -1,0 +1,201 @@
+# Level editorn: dialogen för en ny bana. Minsta och största bredd och höjd, alla tilesheet, Back och Escape. Sedan en bana mindre än skärmen.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap down
+tap down
+tap enter
+wait 4
+# bredd: minst, störst
+tap left
+tap left
+tap left
+tap left
+shot 1-minst
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+# höjd
+tap down
+tap left
+tap left
+tap left
+tap left
+wait 4
+shot 2-lagst
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+tap right
+shot 3-storst
+# tilesheet: bakåt från den första och runt
+tap down
+tap left
+wait 4
+shot 4-custom
+tap right
+wait 4
+tap right
+wait 4
+tap right
+wait 4
+tap right
+wait 4
+tap right
+wait 4
+# knappraderna struntar i höger och vänster, och pilarna går runt
+tap down
+tap right
+tap down
+tap left
+tap down
+wait 4
+shot 5-runt
+tap up
+wait 4
+# Back går till listan. Valen finns kvar nästa gång
+tap enter
+wait 4
+tap enter
+wait 4
+shot 6-valen-kvar
+tap escape
+wait 4
+tap enter
+# 16 x 14 rutor med höstens tiles
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap down
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap left
+tap down
+tap left
+tap left
+tap down
+shot 7-hosten
+tap enter
+wait 10
+# utanför den lilla banan går det inte att lägga något
+mouse 422 26
+tap lmouse
+mouse 8 200
+hold lmouse 1
+mouse 24 200
+hold lmouse 1
+mouse 40 200
+hold lmouse 1
+mouse 56 200
+hold lmouse 1
+mouse 72 200
+hold lmouse 1
+mouse 88 200
+hold lmouse 1
+mouse 104 200
+hold lmouse 1
+mouse 120 200
+hold lmouse 1
+mouse 136 200
+hold lmouse 1
+mouse 152 200
+hold lmouse 1
+mouse 168 200
+hold lmouse 1
+mouse 184 200
+hold lmouse 1
+mouse 200 200
+hold lmouse 1
+mouse 216 200
+hold lmouse 1
+mouse 232 200
+hold lmouse 1
+mouse 248 200
+hold lmouse 1
+mouse 264 200
+hold lmouse 1
+mouse 280 200
+hold lmouse 1
+mouse 296 200
+hold lmouse 1
+mouse 312 200
+hold lmouse 1
+mouse 8 232
+hold lmouse 1
+mouse 100 223
+hold lmouse 1
+mouse 100 224
+hold lmouse 1
+tap g
+mouse 264 100
+tap lmouse
+mouse 100 232
+tap lmouse
+tap t
+mouse 264 100
+tap lmouse
+mouse 248 216
+tap lmouse
+tap i
+mouse 264 100
+tap lmouse
+tap e
+mouse 264 100
+tap lmouse
+mouse 100 232
+tap lmouse
+tap c
+wait 4
+shot 8-liten-bana
+# det finns inget att bläddra till
+hold right+down 30
+hold left+up 10
+tap leftcontrol+s
+wait 10
+shot 9-sparad
+expect usermap slot1 Enemy 0

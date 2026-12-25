@@ -1,0 +1,137 @@
+# Level editorn: byta till en annan plats med osparade ändringar. Varning, avbryt och bekräfta. Banan som laddas är den sparade.
+seed 1
+usermaps tva-banor
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+# listans ändar
+tap up
+wait 4
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+tap down
+wait 4
+shot 1-sista-raden
+tap up
+tap up
+tap up
+tap up
+tap up
+tap up
+tap up
+tap up
+tap up
+tap enter
+wait 10
+shot 2-plats1
+mouse 454 26
+tap lmouse
+mouse 40 152
+hold lmouse 1
+mouse 56 152
+hold lmouse 1
+mouse 72 152
+hold lmouse 1
+mouse 88 152
+hold lmouse 1
+mouse 104 152
+hold lmouse 1
+mouse 120 152
+hold lmouse 1
+mouse 136 152
+hold lmouse 1
+mouse 152 152
+hold lmouse 1
+mouse 168 152
+hold lmouse 1
+mouse 184 152
+hold lmouse 1
+wait 4
+shot 3-ritat
+tap l
+tap enter
+wait 4
+shot 4-varning
+# avbryt: banan är kvar. Nästa gång varnas det igen
+tap escape
+wait 4
+shot 5-kvar
+tap l
+tap enter
+wait 130
+shot 6-varningen-slocknad
+tap enter
+wait 10
+shot 7-plats1-pa-nytt
+# till plats 2, och en ny bana på plats 3 med ändringar kvar
+tap l
+tap down
+tap enter
+wait 10
+shot 8-plats2
+mouse 40 152
+hold lmouse 1
+mouse 56 152
+hold lmouse 1
+mouse 72 152
+hold lmouse 1
+mouse 88 152
+hold lmouse 1
+mouse 104 152
+hold lmouse 1
+mouse 120 152
+hold lmouse 1
+mouse 136 152
+hold lmouse 1
+mouse 152 152
+hold lmouse 1
+mouse 168 152
+hold lmouse 1
+mouse 184 152
+hold lmouse 1
+tap l
+tap down
+tap down
+tap enter
+tap up
+tap up
+tap enter
+wait 4
+shot 9-varning-ny-bana
+tap escape
+tap down
+tap down
+tap enter
+tap up
+tap up
+tap enter
+wait 4
+tap enter
+wait 10
+shot 10-ny-bana
+# spara på plats 3 och ladda den igen
+tap leftcontrol+s
+wait 4
+tap l
+tap down
+tap down
+wait 4
+shot 11-tre-platser
+tap enter
+wait 10
+shot 12-plats3

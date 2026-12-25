@@ -31,6 +31,23 @@ namespace UnitTest.Fakes
         public List<(string Text, int X, int Y)> DrawnTexts { get; }
             = new List<(string, int, int)>();
 
+        /// <summary>Registrerade FillRect-anrop.</summary>
+        public List<(int X, int Y, int W, int H, RenderColor Color)> FilledRects { get; }
+            = new List<(int, int, int, int, RenderColor)>();
+
+        /// <summary>Registrerade DrawLine-anrop.</summary>
+        public List<(int X1, int Y1, int X2, int Y2, RenderColor Color)> DrawnLines { get; }
+            = new List<(int, int, int, int, RenderColor)>();
+
+        /// <summary>Glömmer allt som ritats, så att nästa bild kan kontrolleras för sig.</summary>
+        public void Forget()
+        {
+            DrawnSprites.Clear();
+            DrawnTexts.Clear();
+            FilledRects.Clear();
+            DrawnLines.Clear();
+        }
+
         /// <summary>Antal gånger Clear() anropades.</summary>
         public int ClearCount { get; private set; }
 
@@ -66,13 +83,15 @@ namespace UnitTest.Fakes
             => DrawnSprites.Add((spriteSheet, screenX, screenY, srcX, srcY, width, height));
 
         /// <inheritdoc />
-        public void FillRect(int x, int y, int width, int height, RenderColor color) { }
+        public void FillRect(int x, int y, int width, int height, RenderColor color)
+            => FilledRects.Add((x, y, width, height, color));
 
         /// <inheritdoc />
         public void DrawPixel(int x, int y, RenderColor color) { }
 
         /// <inheritdoc />
-        public void DrawLine(int x1, int y1, int x2, int y2, RenderColor color) { }
+        public void DrawLine(int x1, int y1, int x2, int y2, RenderColor color)
+            => DrawnLines.Add((x1, y1, x2, y2, color));
 
         /// <inheritdoc />
         public void DrawText(string text, int x, int y)

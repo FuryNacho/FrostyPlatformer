@@ -1,0 +1,167 @@
+# Level editorn: provspela med osparade ändringar. Läge, kamera, vald tile, undo och stjärnan för osparat är kvar efteråt. Det som plockades finns kvar i banan.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap right
+tap down
+tap right
+tap down
+tap down
+tap enter
+wait 10
+mouse 454 42
+tap lmouse
+mouse 8 200
+hold lmouse 1
+mouse 24 200
+hold lmouse 1
+mouse 40 200
+hold lmouse 1
+mouse 56 200
+hold lmouse 1
+mouse 72 200
+hold lmouse 1
+mouse 88 200
+hold lmouse 1
+mouse 104 200
+hold lmouse 1
+mouse 120 200
+hold lmouse 1
+mouse 136 200
+hold lmouse 1
+mouse 152 200
+hold lmouse 1
+mouse 168 200
+hold lmouse 1
+mouse 184 200
+hold lmouse 1
+mouse 200 200
+hold lmouse 1
+mouse 216 200
+hold lmouse 1
+mouse 232 200
+hold lmouse 1
+mouse 248 200
+hold lmouse 1
+mouse 264 200
+hold lmouse 1
+mouse 280 200
+hold lmouse 1
+mouse 296 200
+hold lmouse 1
+mouse 312 200
+hold lmouse 1
+mouse 328 200
+hold lmouse 1
+mouse 344 200
+hold lmouse 1
+mouse 360 200
+hold lmouse 1
+mouse 376 200
+hold lmouse 1
+tap c
+mouse 8 200
+hold lmouse 1
+mouse 24 200
+hold lmouse 1
+mouse 40 200
+hold lmouse 1
+mouse 56 200
+hold lmouse 1
+mouse 72 200
+hold lmouse 1
+mouse 88 200
+hold lmouse 1
+mouse 104 200
+hold lmouse 1
+mouse 120 200
+hold lmouse 1
+mouse 136 200
+hold lmouse 1
+mouse 152 200
+hold lmouse 1
+mouse 168 200
+hold lmouse 1
+mouse 184 200
+hold lmouse 1
+mouse 200 200
+hold lmouse 1
+mouse 216 200
+hold lmouse 1
+mouse 232 200
+hold lmouse 1
+mouse 248 200
+hold lmouse 1
+mouse 264 200
+hold lmouse 1
+mouse 280 200
+hold lmouse 1
+mouse 296 200
+hold lmouse 1
+mouse 312 200
+hold lmouse 1
+mouse 328 200
+hold lmouse 1
+mouse 344 200
+hold lmouse 1
+mouse 360 200
+hold lmouse 1
+mouse 376 200
+hold lmouse 1
+tap g
+mouse 56 184
+tap lmouse
+tap t
+mouse 200 184
+tap lmouse
+tap i
+mouse 120 184
+tap lmouse
+tap e
+tap e
+mouse 344 104
+tap lmouse
+hold right 40
+hold down 10
+tap u
+mouse 150 150
+wait 130
+shot 1-fore
+tap f5
+wait 30
+expect state GameplayState
+expect count DynamicCreatureEnemyWalrus 1
+hold right 50
+expect energi 1
+shot 2-provspel
+tap escape
+wait 20
+expect state EditorState
+shot 3-efter
+# energin ligger där igen, och skadan är läkt
+health 3
+tap f5
+wait 30
+expect health 9
+expect energi 0
+shot 4-igen
+hold right 100
+wait 30
+expect state UserMapResultState
+tap enter
+wait 20
+expect state EditorState
+shot 5-efter-mal
+# inget sparades av provspelningen
+expect usermap slot1 Goal -

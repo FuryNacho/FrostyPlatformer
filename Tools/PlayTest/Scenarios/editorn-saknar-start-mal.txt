@@ -1,0 +1,53 @@
+# Level editorn: utan start går det varken att spara eller provspela, utan mål går det bara att spara.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap down
+tap down
+tap down
+tap enter
+wait 10
+wait 120
+tap f5
+wait 4
+shot 1-inget-mal
+expect state EditorState
+tap g
+mouse 200 120
+tap rmouse
+tap f5
+wait 4
+shot 2-ingen-start
+expect state EditorState
+tap leftcontrol+s
+wait 10
+shot 3-sparas-inte
+expect usermap slot1 Goal -
+wait 120
+shot 4-slocknad
+mouse 200 120
+tap lmouse
+tap leftcontrol+s
+wait 10
+shot 5-sparad
+expect usermap slot1 Goal 0
+tap f5
+wait 4
+expect state EditorState
+tap t
+mouse 300 120
+tap lmouse
+tap f5
+wait 20
+expect state GameplayState

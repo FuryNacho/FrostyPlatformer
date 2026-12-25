@@ -1,0 +1,137 @@
+# Level editorn: rita och sudda rutor och kollision med vänster och höger knapp, dra, båda knapparna, och undo-läget (U).
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap down
+tap down
+tap down
+tap enter
+wait 10
+# välj en tile i första och sista hörnet av paletten, sist tile 8
+mouse 398 2
+tap lmouse
+wait 4
+mouse 477 81
+tap lmouse
+wait 4
+shot 1-sista-tilen
+mouse 454 26
+tap lmouse
+# bredvid paletten väljs ingen tile
+mouse 479 40
+tap lmouse
+# dra med vänster, sudda en bit med höger
+mouse 40 168
+hold lmouse 1
+mouse 56 168
+hold lmouse 1
+mouse 72 168
+hold lmouse 1
+mouse 88 168
+hold lmouse 1
+mouse 104 168
+hold lmouse 1
+mouse 120 168
+hold lmouse 1
+mouse 136 168
+hold lmouse 1
+mouse 152 168
+hold lmouse 1
+mouse 168 168
+hold lmouse 1
+mouse 184 168
+hold lmouse 1
+mouse 200 168
+hold lmouse 1
+mouse 216 168
+hold lmouse 1
+mouse 88 168
+hold rmouse 1
+mouse 104 168
+hold rmouse 1
+mouse 120 168
+hold rmouse 1
+# båda knapparna samtidigt, och under statusraderna
+mouse 200 200
+hold lmouse+rmouse 1
+mouse 24 8
+hold lmouse 1
+mouse 395 150
+hold lmouse 1
+wait 5
+shot 2-ritat
+# undo-läget: vänster suddar, höger också
+tap u
+mouse 40 168
+hold lmouse 1
+mouse 56 168
+hold lmouse 1
+mouse 200 168
+hold rmouse 1
+wait 5
+shot 3-undo
+tap u
+# kollision: samma sak
+tap c
+mouse 40 184
+hold lmouse 1
+mouse 56 184
+hold lmouse 1
+mouse 72 184
+hold lmouse 1
+mouse 88 184
+hold lmouse 1
+mouse 104 184
+hold lmouse 1
+mouse 120 184
+hold lmouse 1
+mouse 136 184
+hold lmouse 1
+mouse 152 184
+hold lmouse 1
+mouse 168 184
+hold lmouse 1
+mouse 184 184
+hold lmouse 1
+mouse 200 184
+hold lmouse 1
+mouse 216 184
+hold lmouse 1
+mouse 88 184
+hold rmouse 1
+mouse 104 184
+hold rmouse 1
+mouse 120 184
+hold rmouse 1
+mouse 200 216
+hold lmouse+rmouse 1
+wait 5
+shot 4-kollision
+tap u
+mouse 40 184
+hold lmouse 1
+mouse 56 184
+hold lmouse 1
+mouse 200 184
+hold rmouse 1
+wait 5
+shot 5-kollision-undo
+# rutorna syns kvar när kollisionen inte visas
+tap u
+tap c
+mouse 200 100
+wait 10
+shot 6-klar
+tap leftcontrol+s
+wait 10

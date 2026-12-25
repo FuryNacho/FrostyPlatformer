@@ -1,0 +1,78 @@
+# Level editorn: en bana större än skärmen. Bläddra till kanten åt alla håll och rita i hörnen, även mellan två rutor.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap right
+tap down
+tap right
+tap down
+tap down
+tap enter
+wait 10
+mouse 438 10
+tap lmouse
+tap c
+mouse 200 150
+hold right 40
+wait 4
+shot 1-lite-hoger
+mouse 8 120
+hold lmouse 1
+mouse 24 120
+hold lmouse 1
+mouse 380 120
+hold lmouse 1
+hold down 25
+wait 4
+mouse 8 120
+hold lmouse 1
+mouse 200 264
+hold lmouse 1
+tap c
+mouse 8 120
+hold lmouse 1
+mouse 200 264
+hold lmouse 1
+shot 2-mellan-rutor
+tap t
+mouse 200 104
+tap lmouse
+# till hörnet längst ned till höger och vidare mot kanten
+hold right+down 130
+wait 4
+shot 3-nedre-hornet
+tap e
+mouse 376 248
+tap lmouse
+tap g
+mouse 8 56
+tap lmouse
+wait 4
+shot 4-foremal-i-hornet
+hold left 45
+wait 4
+shot 5-lite-vanster
+# listan öppnas mitt i en rörelse: banan bakom står där rörelsen slutade
+hold right 11
+hold right+l 10
+shot 6-listan-over
+tap escape
+hold left 11
+wait 4
+hold up 20
+hold left+up 130
+wait 4
+shot 7-ovre-hornet
+tap leftcontrol+s
+wait 10

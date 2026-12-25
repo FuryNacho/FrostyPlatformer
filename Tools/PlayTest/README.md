@@ -5,7 +5,7 @@ Samma manus ger exakt samma körning varje gång. Då syns det direkt om en änd
 
 ## Kontrollera allt
 
-Körs från projektets rot. Bygger, kör alla manus (fyra samtidigt, cirka 45 sekunder) och jämför med facit:
+Körs från projektets rot. Bygger, kör alla manus (fyra samtidigt, knappt två minuter) och jämför med facit:
 
 ```powershell
 dotnet run --project Tools/PlayTest -c Release -- check          # jämför med facit
@@ -45,6 +45,9 @@ och fart, liv, bossens akt, antal objekt av varje sort, ett kontrollvärde för 
 `sound.csv` har en rad för varje bild där spelet startar, stoppar, pausar eller fortsätter ett ljud. `spelas redan` betyder
 att spelet bad om ett ljud som inte hunnit ta slut, det hörs inte. `check` och `compare` jämför även den filen.
 
+Finns det egna banor eller rekord på disken när manuset är klart kopieras de till utmappen som `egen-bana-slot1.json` och så vidare,
+och jämförs byte för byte. Klockslaget i `scores.json` byts mot `låst`, annars skulle varje körning skilja.
+
 ## Manus
 
 | Rad | Gör |
@@ -53,6 +56,7 @@ att spelet bad om ett ljud som inte hunnit ta slut, det hörs inte. `check` och 
 | `fps 60` | Bilder per sekund i spelets tid. Under 45 räknar spelet varje bild i flera logiksteg, under 20 saktar det in |
 | `usermaps tva-banor` | Lägg in egna banor från `Data/tva-banor` före körningen |
 | `settings trasig-sparfil` | Lägg in sparfiler från `Data/trasig-sparfil` före körningen |
+| `worldmapeditor on` | Editorn kan redigera världskartan i den här körningen (`DevConfig.WorldMapEditor`) |
 | `start menu` | Börja på startskärmen |
 | `start map mapone 2 23` | Börja direkt på en bana, på ruta x y |
 | `start boss Swarm` | Börja i en bossakt: `Mirror`, `Swarm`, `Giant`, `Acceptance` |
@@ -65,6 +69,7 @@ att spelet bad om ett ljud som inte hunnit ta slut, det hörs inte. `check` och 
 | `place 54 20` | Flytta hjälten till ruta x y |
 | `above Klassnamn 1.2 0.3` | Flytta hjälten 1.2 rutor ovanför första objektet av sorten, 0.3 åt höger (kan utelämnas). Minus = under |
 | `mouse 100 120` | Flytta musen (spelets pixlar, 480x270). Klicka med `tap lmouse` eller `tap rmouse` |
+| `stick 0.5 -1` | Handkontrollens vänstra spak, x y från -1 till 1, uppåt är plus. Ligger kvar tills nästa `stick` |
 | `bosshit 999` | Skada bossen |
 | `expect state PauseState` | Kontrollera något. Se tabellen nedan |
 
@@ -81,6 +86,7 @@ att spelet bad om ett ljud som inte hunnit ta slut, det hörs inte. `check` och 
 
 Tangenter: `left right up down`, `space` (hoppa/välj), `enter` (välj), `z` (spring), `p` (paus), `escape`, `f5` (provspela i editorn),
 `leftcontrol+s` (spara i editorn). Flera samtidigt skrivs med `+`; musknapparna heter `lmouse` och `rmouse`.
+Handkontrollens knappar börjar med `pad.`: `pad.a pad.b pad.x pad.start pad.back pad.dpadleft pad.dpadright pad.dpadup pad.dpaddown`.
 
 ## Bra att veta
 

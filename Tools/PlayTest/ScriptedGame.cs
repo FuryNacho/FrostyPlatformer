@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -26,6 +25,7 @@ namespace PlayTest
         private const int PixelHashInterval = 10;   // hasha skärmen var tionde bild — varje bild vore onödigt långsamt
         private const int TapDownFrames     = 2;
         private const int TapUpFrames       = 6;    // menyerna kräver att alla knappar släpps mellan tryck
+        private const string PadPrefix      = "pad.";
 
         // Sparplatsernas datum visas på skärmen. Låses så att körningar olika dagar blir lika.
         private static readonly DateTime SaveDate = new DateTime(2020, 1, 1);
@@ -44,6 +44,9 @@ namespace PlayTest
         private bool   _god;
         private Point  _mouse;           // i spelets pixlar (480x270)
         private bool   _leftButton, _rightButton;
+        private bool      _padConnected; // blir sant första gången manuset rör handkontrollen
+        private Vector2   _stick;        // vänster spak, -1 till 1, uppåt är plus
+        private Buttons[] _padButtons = Array.Empty<Buttons>();
         private MonoGameInputProvider _input = null!;
         private SoundLog _sound = null!;
 
@@ -64,13 +67,16 @@ namespace PlayTest
         }
 
         protected override MonoGameInputProvider CreateInput()
-            => _input = new(() => true, () => new KeyboardState(_keys), () => default, ReadMouse);
+            => _input = new(() => true, () => new KeyboardState(_keys), ReadPad, ReadMouse);
 
         protected override void LoadContent()
         {
             base.LoadContent();
             _sound = SoundLog.Install(GameServices, Path.Combine(_outDir, PlayTestMain.SoundFile));
         }
+
+        private GamePadState ReadPad()
+            => _padConnected ? new GamePadState(_stick, Vector2.Zero, 0f, 0f, _padButtons) : default;
 
         private MouseState ReadMouse()
         {
@@ -151,6 +157,7 @@ namespace PlayTest
                 case "hold":    Press(step.Args[0], step.Int(1), 0);                              break;
                 case "tap":     Press(step.Args[0], TapDownFrames + TapUpFrames, TapUpFrames);    break;
                 case "mouse":   _mouse = new Point(step.Int(0), step.Int(1));                     break;
+                case "stick":   _padConnected = true; _stick = new Vector2(step.Float(0), step.Float(1)); break;
                 case "place":   Place(step.Float(0), step.Float(1));                              break;
                 case "above":   Above(step.Args[0], step.Float(1), step.Args.Length > 2 ? step.Float(2) : 0f); break;
                 case "health":  Context.Player!.Health = step.Int(0);                             break;
@@ -179,20 +186,26 @@ namespace PlayTest
             Place(target.px + right, target.py - height);
         }
 
-        // buttons är tangenter med + emellan. lmouse och rmouse är musens knappar.
+        // buttons är tangenter med + emellan. lmouse och rmouse är musens knappar, pad.a och liknande är handkontrollens.
         private void Press(string buttons, int frames, int releaseAfter)
         {
             var names = buttons.Split('+', StringSplitOptions.RemoveEmptyEntries).ToList();
             _leftButton   = names.Remove("lmouse");
             _rightButton  = names.Remove("rmouse");
+            _padButtons   = names.Where(IsPadButton).Select(n => System.Enum.Parse<Buttons>(n[PadPrefix.Length..], ignoreCase: true)).ToArray();
+            _padConnected |= _padButtons.Length > 0;
+            names.RemoveAll(IsPadButton);
             _keys         = names.Select(k => System.Enum.Parse<Keys>(k, ignoreCase: true)).ToArray();
             _framesLeft   = frames;
             _releaseAfter = releaseAfter;
         }
 
+        private static bool IsPadButton(string name) => name.StartsWith(PadPrefix, StringComparison.OrdinalIgnoreCase);
+
         private void ReleaseAll()
         {
             _keys = Array.Empty<Keys>();
+            _padButtons = Array.Empty<Buttons>();
             _leftButton = _rightButton = false;
         }
 
@@ -282,7 +295,7 @@ namespace PlayTest
         private static string ScreenHash(ReadOnlySpan<ulong> words)
         {
             ulong hash = 14695981039346656037;
-            foreach (ulong word in words) hash = BitOperations.RotateLeft((hash ^ word) * 1099511628211, 29);
+            foreach (ulong word in words) hash = System.Numerics.BitOperations.RotateLeft((hash ^ word) * 1099511628211, 29);
             return hash.ToString("X16")[..12];
         }
 

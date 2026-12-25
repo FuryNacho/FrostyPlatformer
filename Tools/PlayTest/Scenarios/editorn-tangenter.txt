@@ -1,0 +1,91 @@
+# Level editorn: varje tangent slår på sitt läge, och samma tangent igen går tillbaka till att rita. L och N öppnar listan.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap enter
+tap down
+tap down
+tap down
+tap enter
+wait 10
+tap c
+wait 4
+tap c
+wait 4
+tap g
+wait 4
+tap g
+wait 4
+tap t
+wait 4
+tap t
+wait 4
+tap i
+wait 4
+tap i
+wait 4
+tap e
+wait 4
+tap e
+wait 4
+tap e
+wait 4
+tap e
+wait 4
+shot 1-rita
+# direkt från ett läge till ett annat
+tap c
+wait 4
+tap g
+wait 4
+tap t
+wait 4
+tap i
+wait 4
+tap e
+wait 4
+tap c
+wait 4
+shot 2-kollision
+# W gör inget för vanliga spelare
+tap w
+wait 4
+tap u
+wait 4
+shot 3-undo
+tap u
+# vänster och höger pil bläddrar inte bland energi, det finns bara en sort
+tap i
+tap right
+tap left
+wait 4
+tap l
+wait 4
+shot 4-listan
+tap escape
+wait 4
+tap n
+wait 4
+tap down
+tap escape
+# listan öppnas alltid på första raden
+tap l
+wait 4
+shot 5-listan-igen
+tap escape
+# sparat går att lämna direkt
+tap leftcontrol+s
+wait 4
+tap escape
+wait 20
+expect state MenuState

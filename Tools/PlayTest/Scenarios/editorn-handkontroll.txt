@@ -1,0 +1,84 @@
+# Level editorn med handkontroll: spaken flyttar markören, A ritar, X suddar, styrkorset bläddrar och B går tillbaka.
+seed 1
+start menu
+wait 30
+tap enter
+wait 20
+tap down
+tap down
+tap down
+tap down
+tap down
+tap enter
+wait 20
+expect state EditorState
+tap pad.a
+wait 4
+tap pad.dpadright
+tap pad.dpaddown
+tap pad.dpadright
+tap pad.dpaddown
+tap pad.dpaddown
+tap pad.a
+wait 10
+# musen väljer tile och lämnas i mitten, spaken tar över
+mouse 438 10
+tap lmouse
+mouse 200 150
+wait 4
+stick 0.5 0
+wait 30
+stick 0 -1
+wait 20
+# under dödzonen händer inget
+stick 0.2 0.2
+wait 10
+stick 0 0
+shot 1-markoren
+stick 0.5 0
+hold pad.a 40
+stick -0.5 0
+hold pad.x 15
+stick 0 0
+wait 5
+shot 2-ritat
+# till panelen: välj fiender med A
+stick 1 0
+wait 75
+stick 0 1
+wait 34
+stick 0 0
+wait 4
+shot 3-panelen
+tap pad.a
+wait 5
+shot 4-valt
+# till kanten av skärmen
+stick 1 1
+wait 110
+stick 0 0
+wait 4
+shot 5-hornet
+stick -1 -1
+wait 60
+stick 0 0
+tap pad.a
+hold pad.dpadright+pad.dpaddown 40
+hold pad.dpadup 10
+hold pad.dpadleft 10
+wait 4
+shot 6-flyttad
+# musen tar tillbaka markören
+mouse 60 100
+wait 5
+shot 7-musen
+tap leftcontrol+s
+wait 10
+mouse 60 100
+hold lmouse 1
+tap pad.b
+wait 4
+shot 8-varning
+tap pad.b
+wait 20
+expect state MenuState
