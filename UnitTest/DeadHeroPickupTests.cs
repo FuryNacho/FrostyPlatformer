@@ -138,7 +138,7 @@ namespace UnitTest
             var services = new GameServices(
                 input: new FakeInputProvider { IsIdle = true }, camera: new CameraSystem(), tileRenderer: null!,
                 renderContext: new FakeRenderContext(), stateManager: _states, audio: _audio, score: null!,
-                script: new FakeScriptSystem(), settings: new FakeSettingsService(), assets: new BuiltInMapTests.MapFileAssets(), gameMaps: null!,
+                script: new FakeScriptSystem(), settings: new FakeSettingsService(), assets: new BuiltInMapTests.MapFileAssets(),
                 userMaps: null!, dialog: new FakeDialogSystem(), worldMap: new FakeWorldMapSystem(),
                 saveLoad: null!, parallax: new ParallaxSystem(), userMapScores: null!,
                 changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,

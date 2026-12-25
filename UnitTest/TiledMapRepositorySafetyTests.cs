@@ -291,7 +291,7 @@ namespace UnitTest
             var services = new GameServices(
                 input: input, camera: new CameraSystem(), tileRenderer: new TileMapRenderer(), renderContext: rc,
                 stateManager: new GameStateManager(), audio: new FakeAudioSystem(), score: null!,
-                script: new FakeScriptSystem(), settings: new FakeSettingsService(), assets: new FakeAssets(), gameMaps: null!,
+                script: new FakeScriptSystem(), settings: new FakeSettingsService(), assets: new FakeAssets(),
                 userMaps: Repo(), dialog: new FakeDialogSystem(),
                 worldMap: new FakeWorldMapSystem(), saveLoad: null!, parallax: new ParallaxSystem(),
                 userMapScores: new FakeUserMapScoreRepository(), changeMap: (_, _, _) => { }, reset: null!, exitGame: null!,

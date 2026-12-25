@@ -264,7 +264,6 @@ namespace FrostyPlatformer
             string mapDataRoot  = System.IO.Path.Combine(
                 _readWrite.GetRoot,
                 "Resources", "Assets", "MapData");
-            string gameMapsPath = System.IO.Path.Combine(mapDataRoot, "Tiled");
             string userMapsPath = System.IO.Path.Combine(mapDataRoot, "UserMaps");
 
             _services = new States.GameServices(
@@ -274,7 +273,6 @@ namespace FrostyPlatformer
                 _script,
                 _settings,
                 _assets,
-                new Systems.TiledMapRepository(gameMapsPath),
                 new Systems.TiledMapRepository(userMapsPath, scanDirectory: true),
                 _dialog,
                 _worldMapSystem,

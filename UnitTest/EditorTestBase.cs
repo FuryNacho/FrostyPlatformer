@@ -53,7 +53,7 @@ namespace UnitTest
             Services = new GameServices(
                 input: Input, camera: new CameraSystem(), tileRenderer: new TileMapRenderer(), renderContext: Rc,
                 stateManager: new GameStateManager(), audio: Audio, score: null!,
-                script: new FakeScriptSystem(), settings: Settings, assets: new NamedAssets(), gameMaps: null!,
+                script: new FakeScriptSystem(), settings: Settings, assets: new NamedAssets(),
                 userMaps: Maps, dialog: new FakeDialogSystem(),
                 worldMap: new FakeWorldMapSystem(), saveLoad: null!, parallax: new ParallaxSystem(),
                 userMapScores: new FakeUserMapScoreRepository(), changeMap: (_, _, _) => { }, reset: null!, exitGame: null!,

@@ -21,7 +21,7 @@ namespace UnitTest
         private static GameServices Services(FakeAudioSystem audio) => new GameServices(
             input: null!, camera: null!, tileRenderer: null!, renderContext: new FakeRenderContext(),
             stateManager: null!, audio: audio, score: null!, script: null!,
-            settings: null!, assets: null!, gameMaps: null!, userMaps: null!,
+            settings: null!, assets: null!, userMaps: null!,
             dialog: null!, worldMap: null!,
             saveLoad: null!, parallax: null!, userMapScores: null!,
             changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,

@@ -55,9 +55,6 @@ namespace FrostyPlatformer.States
         /// <summary>Sprites, items och bandata.</summary>
         public Core.IAssets Assets { get; }
 
-        /// <summary>Repository för inbyggda spelkartor (Tiled/). Editorn läser härifrån, sparar aldrig hit.</summary>
-        public Systems.IMapRepository GameMaps { get; }
-
         /// <summary>Repository för editorskapade kartor (UserMaps/). Editorn sparar alltid hit.</summary>
         public Systems.IMapRepository UserMaps { get; }
 
@@ -117,7 +114,6 @@ namespace FrostyPlatformer.States
             IScriptSystem script,
             ISettingsService settings,
             Core.IAssets assets,
-            Systems.IMapRepository gameMaps,
             Systems.IMapRepository userMaps,
             IDialogSystem dialog,
             IWorldMapSystem worldMap,
@@ -141,7 +137,6 @@ namespace FrostyPlatformer.States
             Script                   = script;
             Settings                 = settings;
             Assets                   = assets;
-            GameMaps                 = gameMaps;
             UserMaps                 = userMaps;
             Dialog                   = dialog;
             WorldMap                 = worldMap;

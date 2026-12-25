@@ -38,7 +38,7 @@ namespace UnitTest
         public EffectsRandomTests() => _services = new GameServices(
             input: _input, camera: new CameraSystem(), tileRenderer: new TileMapRenderer(), renderContext: new FakeRenderContext(),
             stateManager: new GameStateManager(), audio: new FakeAudioSystem(), score: null!, script: new FakeScriptSystem(),
-            settings: new FakeSettingsService(), assets: new FakeAssets(), gameMaps: null!, userMaps: _userMaps,
+            settings: new FakeSettingsService(), assets: new FakeAssets(), userMaps: _userMaps,
             dialog: new FakeDialogSystem(), worldMap: new FakeWorldMapSystem(),
             saveLoad: null!, parallax: new ParallaxSystem(), userMapScores: new FakeUserMapScoreRepository(),
             changeMap: null!, reset: null!, exitGame: null!, setScreenMode: null!,
