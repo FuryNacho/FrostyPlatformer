@@ -100,7 +100,7 @@ namespace FrostyPlatformer.Global.GlobalNamespace
         public const string GiantCollapse   = "giant_collapse.wav";  // jätten rasar (akt 3→4)
         public const string GiantArrive     = "giant_arrive.wav";    // jätten materialiseras/portal (akt 2→3)
 
-        // Musiken heter .ogg här även i paketet för Raspberry Pi, där filerna är wav. Se MusicFile.
+        // Musiken heter .ogg här även i ett paket som är byggt med wav. Se MusicFile.
         public const string BGSoundWorld    = "uno.ogg";
         public const string BGSoundGame     = "theone.ogg";
         public const string BGSoundFinalStage = "bossong.ogg";

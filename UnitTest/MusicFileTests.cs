@@ -5,7 +5,7 @@ using FrostyPlatformer.Core;
 
 namespace UnitTest
 {
-    /// <summary>Vilken fil en låt läses från: ogg i de vanliga paketen, wav i paketet för Raspberry Pi.</summary>
+    /// <summary>Vilken fil en låt läses från: ogg i de vanliga paketen, wav i ett paket som är byggt med det.</summary>
     [TestClass]
     public class MusicFileTests
     {

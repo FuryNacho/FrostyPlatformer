@@ -19,7 +19,6 @@ import zipfile
 ROOT    = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECT = os.path.join(ROOT, "FrostyPlatformer", "FrostyPlatformer.csproj")
 GAME    = "PenguinAfterAllRemastered"
-SOUND   = "Resources/Assets/Sound/"
 SUMS    = "SHA256SUMS.txt"
 
 # Det som ska ligga bredvid Resources. MonoGame har ingen SDL för arm64, där används systemets egen.
@@ -28,7 +27,6 @@ PROGRAM_FILES = {
     "linux-x64":   {GAME, "libSDL2-2.0.so.0", "libopenal.so"},
     "linux-arm64": {GAME, "libopenal.so"},
 }
-WAV_PACKAGE = "linux-arm64"     # csproj väljer musikformat, här kontrolleras bara att det blev rätt
 
 
 def run_dotnet(*arguments):
@@ -48,9 +46,6 @@ def files_in_git(folder):
 def expected_files(rid):
     """Precis de filer som ska finnas i paketet."""
     resources = {"Resources/" + name for name in files_in_git("FrostyPlatformer/Resources")}
-    if rid == WAV_PACKAGE:
-        resources = {name for name in resources if not (name.startswith(SOUND) and name.endswith(".ogg"))}
-        resources |= {SOUND + name for name in files_in_git("MusicOriginals")}
     return PROGRAM_FILES[rid] | resources
 
 

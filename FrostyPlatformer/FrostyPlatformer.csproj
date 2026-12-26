@@ -31,10 +31,9 @@
     </Content>
   </ItemGroup>
 
-  <!-- Musiken: ogg, utom i paketet för Raspberry Pi som får originalen i wav. Aldrig båda i samma paket.
-       Ogg till Pi som prov: dotnet publish -r linux-arm64 -p:MusicFormat=ogg -->
+  <!-- Musiken: ogg. Originalen i wav går att välja om en svag dator inte hinner packa upp ogg:
+       dotnet publish -p:MusicFormat=wav. Aldrig båda i samma paket. -->
   <PropertyGroup>
-    <MusicFormat Condition="'$(MusicFormat)' == '' and '$(RuntimeIdentifier)' == 'linux-arm64'">wav</MusicFormat>
     <MusicFormat Condition="'$(MusicFormat)' == ''">ogg</MusicFormat>
   </PropertyGroup>
 

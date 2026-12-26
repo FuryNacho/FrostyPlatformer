@@ -11,7 +11,7 @@ namespace FrostyPlatformer.Core
     /// MÖNSTER: Ren filregel utan motor.
     ///
     /// MOTIVERING:
-    /// Paketen för Windows och Linux har musiken som ogg, paketet för Raspberry Pi har den som wav.
+    /// Paketen har musiken som ogg, men det går att bygga ett paket med originalen i wav för en svag dator.
     /// Det bestäms när paketet byggs (MusicFormat i FrostyPlatformer.csproj). Spelet tittar bara på
     /// vilken fil som finns och behöver inte veta vilken dator det kör på.
     ///
