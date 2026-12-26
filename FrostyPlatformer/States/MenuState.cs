@@ -9,7 +9,7 @@ namespace FrostyPlatformer.States
 {
     /// <summary>
     /// Hanterar spelets huvudmeny och alla sub-menyer (StartMenu, SettingsMenu,
-    /// CreditsMenu). Pausen hanteras separat av PauseState.
+    /// AboutMenu). Pausen hanteras separat av PauseState.
     /// </summary>
     /// <remarks>
     /// MÖNSTER: State Machine (konkret tillstånd)
@@ -60,7 +60,7 @@ namespace FrostyPlatformer.States
             // Upp
             if (_selectedItem > 1 && _services.Input.IsUpPressed && _services.Input.ButtonsHasGoneIdle)
             {
-                if (context.MenuNavigation != Enum.MenuState.CreditsMenu)
+                if (context.MenuNavigation != Enum.MenuState.AboutMenu)
                 {
                     _selectedItem--;
                     _services.Input.ButtonsHasGoneIdle = false;
@@ -123,7 +123,7 @@ namespace FrostyPlatformer.States
                     return new List<string>
                     {
                         "Start New Game", "Load Saved Game", "View High Score",
-                        "Settings", "Credits", "Level Editor", "My Maps", "Exit Game"
+                        "Settings", "About", "Level Editor", "My Maps", "Exit Game"
                     };
 
                 case Enum.MenuState.SettingsMenu:
@@ -133,17 +133,18 @@ namespace FrostyPlatformer.States
                         "Audio", "Screen", "Clear High Score", "Clear Saved Game", "Clear My Maps", "Back"
                     };
 
-                case Enum.MenuState.CreditsMenu:
-                    header = "Credits";
-                    var credits = new List<string>
+                case Enum.MenuState.AboutMenu:
+                    header = "About";
+                    var about = new List<string>
                     {
+                        "Version " + GameVersion.Text,
+                        "",
                         "Developer:", "FuryNacho",
                         "Music and Sound:", "Fiskifickorna",
-                        "",
                         "", "Back"
                     };
-                    _selectedItem = credits.Count; // markören parkeras på sista raden ("Back")
-                    return credits;
+                    _selectedItem = about.Count; // markören parkeras på sista raden ("Back")
+                    return about;
 
                 default:
                     return new List<string>();
@@ -165,7 +166,7 @@ namespace FrostyPlatformer.States
                     break;
 
                 case Enum.MenuState.SettingsMenu:
-                case Enum.MenuState.CreditsMenu:
+                case Enum.MenuState.AboutMenu:
                     _selectedItem = 1;
                     context.MenuNavigation = Enum.MenuState.StartMenu;
                     break;
@@ -252,10 +253,10 @@ namespace FrostyPlatformer.States
                     _services.StateManager.Transition(new HighScoreState(_services), context);
                     break;
 
-                case "Credits":
+                case "About":
                     _selectedItem = 3;
                     _services.Input.ButtonsHasGoneIdle = false;
-                    context.MenuNavigation = Enum.MenuState.CreditsMenu;
+                    context.MenuNavigation = Enum.MenuState.AboutMenu;
                     break;
 
                 default:

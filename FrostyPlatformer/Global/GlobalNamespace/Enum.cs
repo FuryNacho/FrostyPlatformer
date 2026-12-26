@@ -37,7 +37,7 @@ namespace FrostyPlatformer
             ClearMyMaps,
             Load,
             Save,
-            CreditsMenu
+            AboutMenu
         }
 
         public enum Direction
